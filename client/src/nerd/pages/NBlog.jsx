@@ -40,6 +40,7 @@ export default function NBlog() {
   const [tag, setTag] = useState('');
 
   const category = searchParams.get('category') || '';
+  const hasFilters = Boolean(category || tag || search.trim());
   const ads = useBlogAds();
 
   useEffect(() => {
@@ -107,7 +108,8 @@ export default function NBlog() {
       <Seo
         title={category ? `${category} — Blog — BalochDev` : 'Blog — BalochDev'}
         description="Notes from BalochDev on AI, web and mobile development, Supabase backends, and Balochi language technology."
-        canonicalPath={category ? `/blog/?category=${encodeURIComponent(category)}` : '/blog/'}
+        canonicalPath="/blog/"
+        noindex={hasFilters}
         type="website"
       />
       <div className="ndx-container">

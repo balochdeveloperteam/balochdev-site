@@ -175,6 +175,17 @@ function transformBlogHtml(shellResponse, { headHtml, articleHtml, bootstrapScri
 }
 
 export async function onRequestGet({ request, env, params }) {
+  const requestUrl = new URL(request.url);
+  let reqPath = requestUrl.pathname || '/';
+  if (
+    reqPath !== '/' &&
+    !reqPath.endsWith('/') &&
+    !/\.[a-z0-9]{1,12}$/i.test(reqPath.split('/').filter(Boolean).pop() || '')
+  ) {
+    requestUrl.pathname = `${reqPath}/`;
+    return Response.redirect(requestUrl.toString(), 301);
+  }
+
   const slug = String(params?.slug || '').trim();
 
   async function spaShell(status = 200) {

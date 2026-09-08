@@ -4,7 +4,7 @@ import { requireBlogAdmin } from '../middleware/auth.js';
 import {
   sanitizeBlogHtml,
   computeReadingTimeMinutes,
-  slugifyTitle,
+  normalizeBlogSlug,
   normalizeTags,
   normalizeRelatedSlugs,
 } from '../services/blog.js';
@@ -14,12 +14,12 @@ const blogAdmin = new Hono();
 
 function buildBlogPostRow(body, user) {
   const title = String(body?.title || '').trim();
-  const slug = String(body?.slug || '').trim() || slugifyTitle(title);
-  if (!title || !slug) {
-    const err = new Error('title and slug required');
+  if (!title) {
+    const err = new Error('title required');
     err.status = 400;
     throw err;
   }
+  const slug = normalizeBlogSlug(body?.slug, title);
 
   const contentHtml = sanitizeBlogHtml(body.content_html || body.body_html || '');
   const status = ['draft', 'published', 'archived'].includes(body.status) ? body.status : 'draft';

@@ -1,11 +1,10 @@
 /**
- * Generate sitemap.xml, robots.txt, and llms.txt into dist/ after `vite build`
- * (Pattern B). Inputs: authoritative client/.routes/all-routes.json from routes:enumerate.
+ * Generate sitemap-routes.json, robots.txt, and llms.txt into dist/ after `vite build`.
+ * Public sitemap.xml is served dynamically by functions/sitemap.xml.js (live blog URLs).
  *
  * Sitemap lastmod policy (non-negotiable for non-blog URLs):
- * - Blog posts only: emit <lastmod> from real DB timestamps (published_at, else created_at).
- * - All other URLs: NEVER emit <lastmod>. Stamping every URL with build/deploy dates teaches
- *   crawlers the signal is noise and can reduce trust in genuine lastmod elsewhere.
+ * - Blog posts only: emit <lastmod> from real DB timestamps (via dynamic sitemap function).
+ * - All other URLs: NEVER emit <lastmod>.
  */
 
 import fs from 'node:fs';
@@ -14,7 +13,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { absoluteCanonicalUrl, normalizeCanonicalPath } from '../src/nerd/seo/canonicalUrl.js';
-import { isPrivateSitePath, PRIVATE_ROUTES, SITE_URL } from '../src/nerd/seo/siteSeo.js';
+import {
+  isPrivateSitePath,
+  isSitemapExcludedPath,
+  PRIVATE_ROUTES,
+  ROBOTS_DISALLOW_PATHS,
+  SITE_URL,
+} from '../src/nerd/seo/siteSeo.js';
 
 import { tryCreateSupabaseBuildClient } from './lib/supabaseBuildClient.mjs';
 
@@ -22,8 +27,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_ROOT = path.join(__dirname, '..');
 const DIST = path.join(CLIENT_ROOT, 'dist');
 const ROUTES_JSON = path.join(CLIENT_ROOT, '.routes', 'all-routes.json');
-
-const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+const PUBLIC_REDIRECTS = path.join(CLIENT_ROOT, 'public', '_redirects');
 
 /** Optional: mirror prerender scripts so CI / local `.env` VITE_* are visible without export. */
 function hydrateProcessEnvFromClientDotEnv() {
@@ -64,69 +68,72 @@ function blogSlugFromPathname(p) {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-function escapeXml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
+async function fetchPublishedBlogSlugs() {
+  const client = tryCreateSupabaseBuildClient(() => {});
+  if (!client) return [];
 
-/** W3C / ISO 8601 date (calendar day component is sufficient per sitemap spec). */
-function formatSitemapLastMod(value) {
-  if (value === null || value === undefined || value === '') return null;
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toISOString().slice(0, 10);
+  try {
+    const { data, error } = await client.from('blog_posts').select('slug').eq('published', true);
+    if (error) {
+      console.warn(`[seo:files] blog_posts slug query failed (${error.message})`);
+      return [];
+    }
+    return (Array.isArray(data) ? data : [])
+      .map((row) => (typeof row?.slug === 'string' ? row.slug.trim() : ''))
+      .filter(Boolean);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.warn(`[seo:files] blog_posts slug query threw (${msg})`);
+    return [];
+  }
 }
 
 /**
- * Prefer updated_at for blog sitemap lastmod; fall back to published_at, then created_at.
+ * Server-side 301s so Google sees one canonical URL (trailing slash) instead of client redirects.
+ * @param {string[]} publicUrls absolute canonical URLs
+ * @param {string[]} blogSlugs
  */
-function resolveBlogLastmodRow(row) {
-  const candidates = [row?.updated_at, row?.published_at, row?.created_at];
-  for (const v of candidates) {
-    const lm = formatSitemapLastMod(v);
-    if (lm) return lm;
+function buildTrailingSlashRedirectLines(publicUrls, blogSlugs) {
+  /** @type {string[]} */
+  const lines = ['', '# Auto-generated trailing-slash 301s (GSC "Page with redirect" cleanup)'];
+  const seen = new Set();
+
+  const addRule = (from, to) => {
+    const key = `${from}\t${to}`;
+    if (seen.has(key) || from === to) return;
+    seen.add(key);
+    lines.push(`${from}  ${to}  301`);
+  };
+
+  for (const abs of publicUrls) {
+    const canonical = pathnameFromAbsoluteUrl(abs);
+    if (canonical === '/') continue;
+    const bare = canonical.replace(/\/+$/, '');
+    if (!bare) continue;
+    addRule(bare, canonical);
   }
-  return null;
+
+  addRule('/blog', '/blog/');
+
+  for (const slug of blogSlugs) {
+    addRule(`/blog/${slug}`, `/blog/${slug}/`);
+  }
+
+  return lines;
 }
 
-async function fetchBlogSlugLastmods() {
-  /** @type {Map<string, string | null>} */
-  const slugToYM = new Map();
-
-  const client = tryCreateSupabaseBuildClient(console.warn);
-  if (!client) {
-    console.warn('[seo:files] Supabase build client unavailable — sitemap blog <lastmod> omitted.');
-    return slugToYM;
-  }
-
+async function writeMergedRedirects(publicUrls, blogSlugs) {
+  let base = '';
   try {
-    const { data, error } = await client
-      .from('blog_posts')
-      .select('slug, published_at, created_at, updated_at')
-      .eq('published', true);
-
-    if (error) {
-      console.warn(`[seo:files] blog_posts query failed (${error.message}) — sitemap blog <lastmod> omitted.`);
-      return slugToYM;
-    }
-
-    const rows = Array.isArray(data) ? data : [];
-    for (const row of rows) {
-      const slug = typeof row?.slug === 'string' ? row.slug.trim() : '';
-      if (!slug) continue;
-      const lm = resolveBlogLastmodRow(row);
-      slugToYM.set(slug, lm);
-    }
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    console.warn(`[seo:files] blog_posts threw (${msg}) — sitemap blog <lastmod> omitted.`);
+    base = await fsPromises.readFile(PUBLIC_REDIRECTS, 'utf8');
+  } catch {
+    console.warn('[seo:files] public/_redirects missing — writing generated rules only.');
   }
 
-  return slugToYM;
+  const generated = buildTrailingSlashRedirectLines(publicUrls, blogSlugs);
+  const merged = `${base.trimEnd()}\n${generated.join('\n')}\n`;
+  await fsPromises.writeFile(path.join(DIST, '_redirects'), merged, 'utf8');
+  console.info(`[seo:files] merged _redirects (+${generated.length - 1} trailing-slash rules).`);
 }
 
 /**
@@ -181,15 +188,19 @@ function assertNoPrivateInPublicUrls(publicAbsUrls, publicPathnames) {
 }
 
 function buildRobotsTxt() {
-  const disallowRoots = [PRIVATE_ROUTES.ADMIN_ROOT, PRIVATE_ROUTES.TEAM_ROOT].map((root) =>
-    root.startsWith('/') ? root : `/${root}`,
-  );
+  const disallowRoots = [
+    ...[PRIVATE_ROUTES.ADMIN_ROOT, PRIVATE_ROUTES.TEAM_ROOT].map((root) =>
+      root.startsWith('/') ? root : `/${root}`,
+    ),
+    ...ROBOTS_DISALLOW_PATHS.map((p) => (p.startsWith('/') ? p : `/${p}`)),
+  ];
+  const uniqueDisallow = [...new Set(disallowRoots)];
 
   const lines = [
     'User-agent: *',
     'Allow: /',
-    '# Disallow private admin + team workspace surfaces',
-    ...disallowRoots.map((d) => `Disallow: ${d}`),
+    '# Disallow private admin/team/login + noindex public forms',
+    ...uniqueDisallow.map((d) => `Disallow: ${d}`),
     '# Cloudflare email-protection / cdn-cgi artifacts (404 in GSC if crawled)',
     'Disallow: /cdn-cgi/',
     '',
@@ -294,43 +305,42 @@ async function main() {
 
   assertNoPrivateInPublicUrls(publicUrls, publicPaths);
 
-  const slugLastmods = await fetchBlogSlugLastmods();
-
-  /** @type {string[]} */
-  const urlFragments = [];
-
-  urlFragments.push('<?xml version="1.0" encoding="UTF-8"?>');
-  urlFragments.push(`<urlset xmlns="${escapeXml(SITEMAP_NS)}">`);
-
-  for (const absUrl of publicUrls) {
+  /** Static routes only — blog posts are merged at request time by functions/sitemap.xml.js */
+  const staticSitemapUrls = publicUrls.filter((absUrl) => {
     const pathname = pathnameFromAbsoluteUrl(absUrl);
-    urlFragments.push('  <url>');
-    urlFragments.push(`    <loc>${escapeXml(absUrl)}</loc>`);
+    if (blogSlugFromPathname(pathname)) return false;
+    if (isSitemapExcludedPath(pathname)) return false;
+    return true;
+  });
 
-    const slug = blogSlugFromPathname(pathname);
-    if (slug) {
-      const lm = slugLastmods.get(slug);
-      if (lm) {
-        urlFragments.push(`    <lastmod>${escapeXml(lm)}</lastmod>`);
-      }
-    }
+  const blogSlugs = await fetchPublishedBlogSlugs();
+  await writeMergedRedirects(publicUrls, blogSlugs);
 
-    urlFragments.push('  </url>');
-  }
+  const sitemapRoutesPayload = {
+    siteUrl: SITE_URL,
+    generatedAt: new Date().toISOString(),
+    urls: staticSitemapUrls,
+    urlCount: staticSitemapUrls.length,
+  };
+  await fsPromises.writeFile(
+    path.join(DIST, 'sitemap-routes.json'),
+    `${JSON.stringify(sitemapRoutesPayload, null, 2)}\n`,
+    'utf8',
+  );
 
-  urlFragments.push('</urlset>');
-  urlFragments.push('');
+  // Remove stale static sitemap so /sitemap.xml is handled by functions/sitemap.xml.js.
+  await fsPromises.unlink(path.join(DIST, 'sitemap.xml')).catch(() => {});
 
-  const sitemapXml = urlFragments.join('\n');
-  await fsPromises.writeFile(path.join(DIST, 'sitemap.xml'), sitemapXml, 'utf8');
   await fsPromises.writeFile(path.join(DIST, 'robots.txt'), buildRobotsTxt(), 'utf8');
 
   const blogPostsForLlms = await fetchPublishedBlogPostsForLlms();
   await fsPromises.writeFile(path.join(DIST, 'llms.txt'), buildLlmsTxt(blogPostsForLlms), 'utf8');
 
-  const blogCount = publicUrls.filter((u) => /\/blog\/[^/]+$/.test(pathnameFromAbsoluteUrl(u))).length;
+  const blogCountInManifest = publicUrls.filter((u) =>
+    /\/blog\/[^/]+$/.test(pathnameFromAbsoluteUrl(u)),
+  ).length;
   console.info(
-    `[seo:files] wrote sitemap.xml (${publicUrls.length} URLs, ${blogCount} blog posts), robots.txt, llms.txt (${blogPostsForLlms.length} articles).`,
+    `[seo:files] wrote sitemap-routes.json (${staticSitemapUrls.length} static URLs; ${blogCountInManifest} blog URLs in build manifest are served dynamically), robots.txt, llms.txt (${blogPostsForLlms.length} articles).`,
   );
 }
 

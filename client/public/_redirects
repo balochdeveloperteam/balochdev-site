@@ -45,3 +45,16 @@ http://balochdev.com/* https://balochdev.com/:splat 301
 /blogs/  /blog/  301
 /blog/why-ai-can-t-see-your-website-and-how-to-fix-it-in-5-minutes  /blog/  301
 /blog/why-ai-can-t-see-your-website-and-how-to-fix-it-in-5-minutes/  /blog/  301
+/blog/Why%20Original%20Data%20Is%20the%20Content%20AI%20Can%27t%20Copy%20From%20You  /blog/why-original-data-is-the-content-ai-cant-copy-from-you/  301
+/blog/Why%20Original%20Data%20Is%20the%20Content%20AI%20Can%27t%20Copy%20From%20You/  /blog/why-original-data-is-the-content-ai-cant-copy-from-you/  301
+
+# Legacy .html orphans (GSC 404 cleanup)
+/about.html  /about/  301
+/contact.html  /contact/  301
+/services.html  /services/  301
+/index.html  /  301
+/blog.html  /blog/  301
+/faq.html  /faq/  301
+/portfolio.html  /portfolio/  301
+/terms.html  /terms/  301
+/refund.html  /refund/  301

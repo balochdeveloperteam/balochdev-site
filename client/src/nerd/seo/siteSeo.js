@@ -17,16 +17,35 @@ export const PRIVATE_ROUTES = Object.freeze({
   TEAM_ROOT: '/team',
 });
 
+/** Public routes that must not appear in sitemap.xml (still reachable; typically noindex). */
+export const SITEMAP_EXCLUDED_PATHS = Object.freeze(['/proposal']);
+
+/** Paths blocked in robots.txt in addition to PRIVATE_ROUTES roots. */
+export const ROBOTS_DISALLOW_PATHS = Object.freeze([
+  PRIVATE_ROUTES.ADMIN_LOGIN,
+  ...SITEMAP_EXCLUDED_PATHS,
+]);
+
 function isUnderRoot(pathname, root) {
   return pathname === root || pathname.startsWith(`${root}/`);
 }
 
-/** `true` when `pathname` must never appear in a public crawl/sitemap listing. */
-export function isPrivateSitePath(pathname) {
+function normalizePathKey(pathname) {
   let p = pathname.startsWith('/') ? pathname : `/${pathname}`;
   if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return p;
+}
+
+/** `true` when `pathname` must never appear in a public crawl/sitemap listing. */
+export function isPrivateSitePath(pathname) {
+  const p = normalizePathKey(pathname);
   if (p === PRIVATE_ROUTES.ADMIN_LOGIN) return true;
   return isUnderRoot(p, PRIVATE_ROUTES.ADMIN_ROOT) || isUnderRoot(p, PRIVATE_ROUTES.TEAM_ROOT);
+}
+
+/** `true` when a public URL should be omitted from sitemap.xml. */
+export function isSitemapExcludedPath(pathname) {
+  return SITEMAP_EXCLUDED_PATHS.includes(normalizePathKey(pathname));
 }
 
 /** Stable graph id referenced by nested JSON-LD (AboutPage, CollectionPage authors, etc.). */

@@ -139,6 +139,22 @@ export function slugifyTitle(title) {
     .slice(0, 80);
 }
 
+const BLOG_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Normalize and validate URL-safe blog slugs for GSC/crawler compatibility. */
+export function normalizeBlogSlug(raw, title) {
+  let slug = String(raw || '').trim() || slugifyTitle(title);
+  if (!BLOG_SLUG_RE.test(slug)) {
+    slug = slugifyTitle(slug || title);
+  }
+  if (!slug || !BLOG_SLUG_RE.test(slug)) {
+    const err = new Error('slug must use lowercase letters, numbers, and hyphens only');
+    err.status = 400;
+    throw err;
+  }
+  return slug;
+}
+
 export function mapPublicPost(row, extras = {}) {
   if (!row) return row;
   const bodyHtml = row.content_html || row.body_html || '';

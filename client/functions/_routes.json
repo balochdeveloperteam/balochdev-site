@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "include": ["/blog/*"],
+  "include": ["/blog/*", "/sitemap.xml"],
   "exclude": [
     "/blog",
     "/login",

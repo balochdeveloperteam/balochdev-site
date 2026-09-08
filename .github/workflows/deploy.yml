@@ -68,6 +68,7 @@ jobs:
           test -f dist/admin/index.html
           test -f dist/admin/overview/index.html
           test -f dist/_redirects
+          test -f dist/sitemap-routes.json
           if grep -vE '^\s*#' dist/_redirects | grep -qE '\s+/\S+\.html\s'; then
             echo "::error::_redirects must not rewrite routes to .html files (Cloudflare 308 bug)"
             cat dist/_redirects
