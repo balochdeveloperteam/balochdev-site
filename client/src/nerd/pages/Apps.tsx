@@ -14,6 +14,7 @@ import {
 } from "react-icons/tb";
 import Seo from "../seo/Seo";
 import { ORGANIZATION_GRAPH_ID, SITE_URL } from "../seo/siteSeo";
+import { absoluteCanonicalUrl } from "../seo/canonicalUrl";
 import { STATIC_PUBLIC_PAGES_SEO } from "../seo/staticPublicPagesSeo.js";
 import { capDescription, metaTitleFromPublicBrief } from "../seo/seoFromData";
 import RichSectionIntro from "../components/RichSectionIntro";
@@ -31,7 +32,7 @@ const PATH_RN = stackToolLandingPath("frontend", "react_native") ?? "/technologi
 
 const heroStats = [
   { label: "Founded", value: "2024" },
-  { label: "Shipped shapes", value: "150+" },
+  { label: "Platforms", value: "Android · iOS" },
   { label: "Engagement", value: "Fixed-scope · Retainer" },
   { label: "Typical slice", value: "2–8 wks" },
 ];
@@ -249,7 +250,7 @@ export default function AppsPage() {
   const seoDescription = useMemo(() => capDescription(APPS_INDEX_SEO.metaDescription), []);
 
   const jsonLd = useMemo(() => {
-    const pageUrl = `${SITE_URL}${APPS_INDEX_SEO.canonicalPath}`;
+    const pageUrl = absoluteCanonicalUrl(APPS_INDEX_SEO.canonicalPath);
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -262,7 +263,7 @@ export default function AppsPage() {
           isPartOf: { "@type": "WebSite", url: SITE_URL },
         },
         {
-          "@type": "ProfessionalService",
+          "@type": "Service",
           "@id": `${pageUrl}#service`,
           name: seoTitle.replace(/\s\|\sBalochDev$/u, '').trim(),
           description: seoDescription,

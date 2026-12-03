@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { absoluteCanonicalUrl, normalizeCanonicalPath } from '../src/nerd/seo/canonicalUrl.js';
+import { RESOURCE_PAGES } from '../src/nerd/data/resourcePages.js';
 import {
   isPrivateSitePath,
   isSitemapExcludedPath,
@@ -204,27 +205,6 @@ function buildRobotsTxt() {
     '# Cloudflare email-protection / cdn-cgi artifacts (404 in GSC if crawled)',
     'Disallow: /cdn-cgi/',
     '',
-    'User-agent: Googlebot',
-    'Allow: /',
-    '',
-    'User-agent: Bingbot',
-    'Allow: /',
-    '',
-    'User-agent: GPTBot',
-    'Allow: /',
-    '',
-    'User-agent: OAI-SearchBot',
-    'Allow: /',
-    '',
-    'User-agent: ClaudeBot',
-    'Allow: /',
-    '',
-    'User-agent: PerplexityBot',
-    'Allow: /',
-    '',
-    'User-agent: Google-Extended',
-    'Allow: /',
-    '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     '',
   ];
@@ -233,13 +213,15 @@ function buildRobotsTxt() {
 }
 
 function buildLlmsTxt(blogPosts = []) {
+  const guides = Object.entries(RESOURCE_PAGES).map(([slug, guide]) => {
+    const url = absoluteCanonicalUrl(`/resources/${slug}`);
+    return `- [${guide.title}](${url}) — ${guide.description}`;
+  });
   const header = `# BalochDev
 
 BalochDev is an AI-first software studio. The team ships custom web apps, mobile apps, AI agents, RAG systems, LLM-powered chatbots, and related integrations for global clients (including the US, UK, and Canada).
 
-The same studio maintains open Balochi language technology: a Balochi keyboard, Microsoft Word support, a Balochi chatbot / LLM, and Balochi music AI tooling for the Baloch community worldwide.
-
-Statements above are factual product and scope summaries for retrieval and citation.
+The studio also develops Balochi-language products, including Bezan AI for multilingual AI tools and Suroz AI for music creation.
 
 ## Key URLs
 
@@ -254,6 +236,11 @@ Statements above are factual product and scope summaries for retrieval and citat
 - [Advertise](${absoluteCanonicalUrl('/advertise')}) — Reach the BalochDev audience.
 - [Estimate](${absoluteCanonicalUrl('/estimate')}) — AI-assisted project estimate.
 - [Contact](${absoluteCanonicalUrl('/contact')}) — Get in touch.
+- [Brand guidelines](${absoluteCanonicalUrl('/brand')}) — Official logos, colours, typography, and attribution.
+
+## Engineering guides
+
+${guides.join('\n')}
 `;
 
   if (!blogPosts.length) return header;

@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 import Seo from '../seo/Seo';
-import { SITE_URL } from '../seo/siteSeo';
+import { ORGANIZATION_GRAPH_ID, SITE_URL, organizationJsonLd } from '../seo/siteSeo';
+import { absoluteCanonicalUrl } from '../seo/canonicalUrl';
 import { STATIC_PUBLIC_PAGES_SEO } from '../seo/staticPublicPagesSeo.js';
 import { capDescription, metaTitleFromPublicBrief } from '../seo/seoFromData';
 
@@ -23,33 +24,23 @@ function absoluteBrand(u) {
   return `${SITE_URL}${basePath}${path}`;
 }
 
-const BRAND_ABS = {
-  page: `${SITE_URL}/brand`,
-  kitJson: absoluteBrand('brand-kit.json'),
-  logoBlack: absoluteBrand('logo-black.svg'),
-  logoWhite: absoluteBrand('logo-white.svg'),
-  logoOrange: absoluteBrand('logo-orange.svg'),
-  favicon: absoluteBrand('favicon.svg'),
-};
+const BRAND_PAGE_URL = absoluteCanonicalUrl(BRAND_META.canonicalPath);
 
 export default function NBrand() {
   const seoTitle = useMemo(() => metaTitleFromPublicBrief(BRAND_META.metaTitle), []);
   const seoDescription = useMemo(() => capDescription(BRAND_META.metaDescription), []);
 
   const brandJsonLd = useMemo(
-    () => ({
+    () => [organizationJsonLd, {
       '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'BalochDev',
-      alternateName: ['Baloch Dev', 'balochdev'],
-      url: `${SITE_URL}/`,
-      description:
-        'BalochDev — AI-first software and Balochi language technology. Official visuals and attribution: balochdev.com.',
-      logo: [BRAND_ABS.logoBlack, BRAND_ABS.logoWhite, BRAND_ABS.logoOrange, BRAND_ABS.favicon],
-      email: 'team@balochdev.com',
-      sameAs: [],
-    }),
-    [],
+      '@type': 'WebPage',
+      url: BRAND_PAGE_URL,
+      name: seoTitle,
+      description: seoDescription,
+      about: { '@id': ORGANIZATION_GRAPH_ID },
+      publisher: { '@id': ORGANIZATION_GRAPH_ID },
+    }],
+    [seoTitle, seoDescription],
   );
 
   const logos = [
@@ -95,16 +86,16 @@ export default function NBrand() {
       />
       <section className="ndx-section" style={{ paddingTop: '3rem', paddingBottom: '4rem' }}>
       <div className="ndx-container" style={{ maxWidth: '860px' }}>
-        <p className="ndx-eyebrow">Brand guidelines</p>
-        <h1 className="ndx-h1">BalochDev visual identity</h1>
+        <h1 className="ndx-h1">BalochDev brand guidelines</h1>
 
         <p className="ndx-lead" style={{ marginBottom: '1.25rem' }}>
-          Official reference for the <strong>BalochDev</strong> identity (often written Baloch Dev). Downloads, colours,
-          typography, and stable links live on{' '}
-          <a href={SITE_URL} rel="noreferrer">{SITE_URL}</a>. Prefer the assets below over unofficial copies —
-          cite <a href={BRAND_ABS.page}>{BRAND_ABS.page}</a> when you need a single source. Structured summary:{' '}
-          <a href={relBrand('brand-kit.json')}>{BRAND_ABS.kitJson}</a>.
+          Download the official BalochDev logos and find the colours, typography, and usage rules for partner websites, press coverage, and event materials.
         </p>
+
+        <div className="ndx-hero-btns" style={{ marginBottom: '1.5rem' }}>
+          <a href={relBrand('brand-kit.json')} download className="ndx-btn ndx-btn-primary">Download the brand kit JSON</a>
+          <a href={relBrand('favicon.svg')} download className="ndx-btn">Download the favicon</a>
+        </div>
 
         <div className="ndx-card" style={{ marginBottom: '1.25rem' }}>
           <h2 className="ndx-h2" style={{ fontSize: '1.35rem', marginBottom: '0.75rem' }}>
@@ -119,7 +110,7 @@ export default function NBrand() {
             style={{
               display: 'grid',
               gap: '1rem',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
             }}
           >
             {logos.map((L) => (
@@ -191,7 +182,7 @@ export default function NBrand() {
             style={{
               display: 'grid',
               gap: '0.75rem',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 200px), 1fr))',
               listStyle: 'none',
               padding: 0,
             }}
@@ -236,31 +227,20 @@ export default function NBrand() {
 
         <div className="ndx-card" style={{ marginBottom: '2rem' }}>
           <h2 className="ndx-h2" style={{ fontSize: '1.35rem', marginBottom: '0.75rem' }}>
-            Official links
+            Logo use and attribution
           </h2>
           <p style={{ color: 'var(--ndx-muted)', marginBottom: '0.9rem', lineHeight: 1.65 }}>
-            Use these HTTPS URLs when you cite or link to BalochDev’s official visuals and brand data.
+            Use the dark mark on light backgrounds and the white mark on dark backgrounds. Keep clear space of roughly half the mark’s width around it. Preserve its proportions and use one of the supplied colours.
           </p>
           <ul style={{ paddingLeft: '1.2rem', color: 'var(--ndx-muted)', lineHeight: 1.85, marginBottom: '0.75rem' }}>
             <li>
-              Guidelines page:&nbsp;
-              <a href={BRAND_ABS.page}>{BRAND_ABS.page}</a>
+              Credit BalochDev and link to <a href="/">the BalochDev website</a> when citing our work.
             </li>
             <li>
-              Brand kit JSON:&nbsp;
-              <a href={relBrand('brand-kit.json')}>{BRAND_ABS.kitJson}</a>
+              When mentioning the studio in text, use BalochDev. See the <Link to="/about/">company and team page</Link> for background.
             </li>
             <li>
-              Logo SVGs:&nbsp;
-              <a href={BRAND_ABS.logoBlack}>{BRAND_ABS.logoBlack}</a>
-              {' · '}
-              <a href={BRAND_ABS.logoWhite}>{BRAND_ABS.logoWhite}</a>
-              {' · '}
-              <a href={BRAND_ABS.logoOrange}>{BRAND_ABS.logoOrange}</a>
-            </li>
-            <li>
-              Tab icon:&nbsp;
-              <a href={BRAND_ABS.favicon}>{BRAND_ABS.favicon}</a>
+              Contact the team before using the logo in a way that suggests endorsement.
             </li>
           </ul>
         </div>

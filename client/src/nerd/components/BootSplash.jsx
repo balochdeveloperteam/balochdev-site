@@ -4,15 +4,18 @@ function reduceMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+const hasPrerenderedPage = typeof document !== 'undefined' &&
+  Boolean(document.getElementById('root')?.firstElementChild);
+
 /**
  * Initial skeleton / shimmer overlay until first layout + fonts settle.
  * Fades out — similar to skeleton-first paint many Next.js apps use before streaming.
  */
 export default function BootSplash() {
-  const [phase, setPhase] = useState(() => (reduceMotion() ? 'gone' : 'in'));
+  const [phase, setPhase] = useState(() => (hasPrerenderedPage || reduceMotion() ? 'gone' : 'in'));
 
   useLayoutEffect(() => {
-    if (reduceMotion()) return;
+    if (hasPrerenderedPage || reduceMotion()) return;
 
     let cancelled = false;
     const exit = () => {

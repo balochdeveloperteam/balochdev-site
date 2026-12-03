@@ -157,7 +157,7 @@ export default function NHome() {
     <div className="ndx-home ndx-studio-home">
       <Seo
         title="BalochDev | Custom Web, Mobile App & AI Development"
-        description="BalochDev builds custom websites, mobile apps, and multilingual AI products. See our work, meet the team, or request a project estimate."
+        description="BalochDev is a Balochistan-based studio for custom websites, mobile apps, and multilingual AI. Explore our projects or request an estimate."
         canonicalPath="/"
         jsonLd={[organizationJsonLd, faqPageJsonLd(HOME_FAQS)]}
       />

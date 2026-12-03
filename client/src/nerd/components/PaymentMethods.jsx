@@ -14,8 +14,21 @@ const METHODS = [
 ];
 
 export default function PaymentMethods({ compact = false }) {
+  if (compact) {
+    return (
+      <ul className="ndx-payment-icons" aria-label="Accepted payment methods" role="list">
+        {METHODS.map((method) => (
+          <li key={method.title} title={method.title}>
+            <method.Icon aria-hidden />
+            <span className="sr-only">{method.title}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
-    <div className={`ndx-payment-options${compact ? ' ndx-payment-options--compact' : ''}`}>
+    <div className="ndx-payment-options">
       <ul>
         {METHODS.map((method) => (
           <li key={method.title}>

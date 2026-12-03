@@ -844,6 +844,32 @@ html[data-theme="dusk"] .ndx-mobile-drawer {
 }
 
 /* ---------- Footer ---------- */
+.ndx-community {
+  text-align: center;
+  padding: clamp(2.4rem, 5vw, 4.5rem) 1rem;
+  border-top: 1px solid var(--ndx-border);
+  background: var(--ndx-bg-elev);
+  scroll-margin-top: var(--ndx-header-h);
+}
+
+.ndx-community p {
+  max-width: 46ch;
+  margin: 0.65rem auto 0;
+  color: var(--ndx-muted);
+}
+
+.ndx-community__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.ndx-community__links .ndx-btn {
+  min-height: 2.75rem;
+}
+
 .ndx-footer {
   border-top: 1px solid var(--ndx-border);
   background: var(--ndx-bg-elev);

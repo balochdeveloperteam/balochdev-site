@@ -44,6 +44,7 @@ import {
   type ServiceDetailSlug,
 } from "../data/serviceDetailLandings";
 import { getServicePracticeLanding } from "../data/servicePracticeLandings";
+import { RESOURCE_PAGES } from "../data/resourcePages";
 
 const SERVICE_DETAIL_HERO_ICONS: Record<ServiceDetailSlug, IconType> = {
   "ai-development": TbBrain,
@@ -472,6 +473,12 @@ export default function ServiceDetailPage() {
           </Link>
           .
         </p>
+
+        {Object.entries(RESOURCE_PAGES).filter(([, guide]) => guide.service.slug === slug).map(([guideSlug, guide]) => (
+          <p key={guideSlug} className="ndx-group-sub ndx-tech-landing__prose-tight">
+            Read the <Link to={`/resources/${guideSlug}/`} style={{ color: "var(--ndx-accent)", fontWeight: 600 }}>{guide.title}</Link>.
+          </p>
+        ))}
 
         <div className="ndx-rich-cta-box ndx-tech-landing__cta" style={{ marginTop: "2rem" }}>
           <div>

@@ -1,6 +1,20 @@
+import { useLayoutEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { absoluteCanonicalUrl } from './canonicalUrl';
 import { DEFAULT_OG_IMAGE, SITE_URL } from './siteSeo';
+
+// The client uses createRoot on prerendered pages. React 19 hoists its own
+// metadata without adopting the static head nodes already in the document.
+const initialSeoNodes = typeof document === 'undefined' ? [] : Array.from(document.head.querySelectorAll([
+  'title',
+  'link[rel="canonical"]',
+  'meta[name="description"]',
+  'meta[name="robots"]',
+  'meta[name^="twitter:"]',
+  'meta[property^="og:"]',
+  'meta[property^="article:"]',
+  'script[type="application/ld+json"]',
+].join(',')));
 
 /**
  * Canonical and og:url always use apex SITE_URL + trailing-slash path
@@ -40,6 +54,11 @@ export default function Seo({
   const imageAbsolute = resolveOgImage(ogImage);
   const ldPayload =
     jsonLd !== undefined && jsonLd !== null ? jsonLd : null;
+
+  useLayoutEffect(() => {
+    // Keep the prerendered metadata available until the first route's Helmet commits.
+    initialSeoNodes.splice(0).forEach((node) => node.remove());
+  }, []);
 
   return (
     <Helmet>

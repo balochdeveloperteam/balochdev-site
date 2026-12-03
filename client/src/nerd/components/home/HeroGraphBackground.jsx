@@ -127,7 +127,7 @@ export default function HeroGraphBackground({ className = '', reducedMotion = fa
     if (!ctx) return;
 
     const preferReduce =
-      reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches;
 
     const size = { w: 0, h: 0, dpr: 1 };
 

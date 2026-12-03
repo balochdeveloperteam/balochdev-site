@@ -17,9 +17,9 @@ export const STATIC_PUBLIC_PAGES_SEO = {
   },
   '/brand': {
     canonicalPath: '/brand',
-    metaTitle: 'Brand & Press \u2014 BalochDev',
+    metaTitle: 'BalochDev Brand Guidelines & Official Logos',
     metaDescription:
-      'BalochDev brand assets, logos and guidelines. Download official marks and learn how to represent the BalochDev identity correctly.',
+      'Download the official BalochDev logo SVGs and brand kit. Find logo usage rules, colors, typography, and attribution guidance for partners and press.',
   },
   '/technologies': {
     canonicalPath: '/technologies',

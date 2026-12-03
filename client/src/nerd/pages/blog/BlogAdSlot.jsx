@@ -1,3 +1,5 @@
+import { blogImageUrl } from '../../lib/blogImages.js';
+
 /**
  * Renders a single sponsored ad slot (client-loaded only — returns null if no ad).
  * @param {{ ad?: { image_url: string, image_alt?: string, link_url?: string }|null, variant?: 'hero'|'sidebar'|'in-content' }} props
@@ -8,7 +10,7 @@ export default function BlogAdSlot({ ad, variant = 'sidebar' }) {
   const label = 'Sponsored';
   const img = (
     <img
-      src={ad.image_url}
+      src={blogImageUrl(ad.image_url, variant === 'sidebar' ? 640 : 1200)}
       alt={ad.image_alt || 'Advertisement'}
       loading="lazy"
       decoding="async"

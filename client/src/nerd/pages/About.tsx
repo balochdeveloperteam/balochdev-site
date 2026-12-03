@@ -16,18 +16,15 @@ import { capDescription, metaTitleFromPublicBrief } from "../seo/seoFromData";
 import { TEAM_MEMBERS, FOUNDER } from "../data/team.js";
 import { ABOUT_FAQ_TEASER } from "../data/siteFaqs.js";
 import { FOUNDER_PROFILE_LINKS } from "../lib/socialLinks.js";
+import { STUDIO_OFFICES } from "../data/studio.js";
 
 const ABOUT_SEO = STATIC_PUBLIC_PAGES_SEO["/about"];
 
 const RECORD_STATS = [
-  { label: "Repeat clients", value: "80", suffix: "%" },
-  { label: "Biggest launch", value: "$330K", suffix: null },
-  { label: "Projects", value: "80", suffix: "+" },
-  {
-    label: "Fiverr + Upwork · Clutch · Trustpilot · GoodFirms",
-    value: "5.0",
-    suffix: "/ 5",
-  },
+  { label: "Founded", value: "2024" },
+  { label: "Core team", value: String(TEAM_MEMBERS.length) },
+  { label: "Office locations", value: String(STUDIO_OFFICES.length) },
+  { label: "Client handover", value: "Your repo" },
 ];
 
 const principles = [
@@ -266,9 +263,6 @@ export default function AboutPage() {
                       <span className="ndx-home-record__label">{stat.label}</span>
                       <span className="ndx-home-record__value">
                         <span className="ndx-home-record__numeral">{stat.value}</span>
-                        {stat.suffix ? (
-                          <span className="ndx-home-record__suffix">{stat.suffix}</span>
-                        ) : null}
                       </span>
                     </div>
                   ))}
@@ -445,7 +439,7 @@ export default function AboutPage() {
                 </p>
                 <h2 className="ndx-h2 ndx-about-presence__title">
                   Balochistan · Remote-first.{" "}
-                  <em>80+ projects across the US, UK, Canada &amp; EU.</em>
+                  <em>Client work across the US, UK, Canada &amp; EU.</em>
                 </h2>
                 <p className="ndx-about-presence__lead">
                   BalochDev is a remote-first custom software studio based in Balochistan. We ship web, mobile,

@@ -1,6 +1,6 @@
 {
-  "brandKitVersion": "1.1",
-  "updated": "2026-05-17",
+  "brandKitVersion": "1.2",
+  "updated": "2026-12-03",
   "organization": {
     "tradeName": "BalochDev",
     "alternateNames": ["Baloch Dev", "balochdev"],
@@ -9,7 +9,7 @@
     "emailTeam": "team@balochdev.com",
     "emailSupport": "support@balochdev.com",
     "canonicalHost": "https://balochdev.com",
-    "publicBrandPagePaths": ["https://balochdev.com/brand", "https://balochdev.com/brand/brand-kit.json"],
+    "publicBrandPagePaths": ["https://balochdev.com/brand/", "https://balochdev.com/brand/brand-kit.json"],
     "note": "Public brand assets live under balochdev.com/brand/"
   },
   "logos": {

@@ -62,7 +62,7 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/og/balochdev_og.png`;
 
 /** Organization snippet for JSON-LD (distinct from social share raster). */
 const SITE_META_DESCRIPTION =
-  'BalochDev — AI-first web & mobile, Supabase backends, Balochi language tech. Fast, SEO-aware, Cloudflare-ready.';
+  'BalochDev is a software studio based in Balochistan. We build custom websites, mobile apps, and multilingual AI products for clients worldwide.';
 
 /** Structured-data logo uses SVG (`client/public/brand/logo-orange.svg`); OG uses PNG above. */
 const LOGO_ABSOLUTE = `${SITE_URL}/brand/logo-orange.svg`;
@@ -75,6 +75,7 @@ export const organizationJsonLd = {
   '@type': 'Organization',
   '@id': ORGANIZATION_GRAPH_ID,
   name: 'BalochDev',
+  alternateName: 'Baloch Dev',
   url: SITE_URL,
   logo: LOGO_ABSOLUTE,
   description: SITE_META_DESCRIPTION,

@@ -8,7 +8,7 @@ import { capDescription, metaTitleFromPublicBrief } from '../seo/seoFromData';
 import BookCallButton from '../components/bookCall/BookCallButton';
 import PartnerBrandsGrid from '../components/PartnerBrandsGrid';
 import FaqAccordion from '../components/FaqAccordion';
-import { TEAM_MEMBERS, TEAM_STATS } from '../data/team.js';
+import { TEAM_MEMBERS } from '../data/team.js';
 import { WHATSAPP_CHAT_URL } from '../lib/socialLinks';
 import { apiUrl } from '../../lib/api';
 
@@ -56,12 +56,6 @@ const CONTACT_REPLY_TEAM = [
   {
     member: CONTACT_FACES[2],
     blurb:
-      'I keep the pipeline honest. By the second call you will have a path you can defend — not a wish list.',
-    meta: 'Growth · Client intake',
-  },
-  {
-    member: CONTACT_FACES[3],
-    blurb:
       'Brand and product design sit in the same room as engineering. You get clarity on look, voice, and UX early.',
     meta: 'Brand · Product design',
   },
@@ -69,9 +63,9 @@ const CONTACT_REPLY_TEAM = [
 
 const TRUST_STATS = [
   {
-    label: 'First reply',
+    label: 'Reply target',
     value: '< 24 hours',
-    note: 'From the team inbox — not a router. Usually sooner.',
+    note: 'A member of the team responds from our inbox.',
     accent: true,
   },
   {
@@ -81,9 +75,9 @@ const TRUST_STATS = [
     accent: true,
   },
   {
-    label: 'Repeat clients',
-    value: '80%',
-    note: 'Clients who come back for the next milestone.',
+    label: 'Project scope',
+    value: 'In writing',
+    note: 'We agree on the scope and milestones before work begins.',
     accent: true,
   },
   {
@@ -115,13 +109,6 @@ const CONTACT_FAQS = [
     q: "What if we're not the right fit?",
     a: 'You get a clear email that says so — and when we can, we point you toward a better fit. We would rather hand you off than waste your week.',
   },
-];
-
-const RECORD_STATS = [
-  { label: 'Repeat clients', value: '80', suffix: '%' },
-  { label: 'Biggest launch', value: '$330K', suffix: null },
-  { label: 'Projects', value: '80', suffix: '+' },
-  { label: 'Avg rating', value: '5.0', suffix: '/5' },
 ];
 
 function ChipGroup({ label, options, value, onChange }) {
@@ -370,7 +357,7 @@ export default function NContact() {
         <div className="ndx-container">
           <p className="ndx-eyebrow">// Who replies</p>
           <h2 className="ndx-h2 ndx-contact-reply__title">
-            Four humans, <em>one inbox.</em> One of them writes you back.
+            Meet the team <em>behind your enquiry.</em>
           </h2>
           <p className="ndx-group-sub ndx-contact-reply__lead">
             We rotate so you reach a decision-maker on day one — no SDRs, no funnel.
@@ -412,35 +399,6 @@ export default function NContact() {
           </p>
           <div className="ndx-contact-faq">
             <FaqAccordion items={CONTACT_FAQS} />
-          </div>
-        </div>
-      </section>
-
-      <section className="ndx-section ndx-contact-numbers">
-        <div className="ndx-container">
-          <p className="ndx-eyebrow">By the numbers</p>
-          <h2 className="ndx-h2">
-            Proof that travels <em>with the brief.</em>
-          </h2>
-          <div className="ndx-contact-numbers__grid">
-            {RECORD_STATS.map((stat) => (
-              <article key={stat.label} className="ndx-contact-numbers__item">
-                <p className="ndx-contact-numbers__value">
-                  {stat.value}
-                  {stat.suffix ? <span>{stat.suffix}</span> : null}
-                </p>
-                <p className="ndx-contact-numbers__label">{stat.label}</p>
-              </article>
-            ))}
-          </div>
-          <div className="ndx-contact-numbers__team">
-            {TEAM_STATS.map((s) => (
-              <div key={s.label}>
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-                <em>{s.sub}</em>
-              </div>
-            ))}
           </div>
         </div>
       </section>

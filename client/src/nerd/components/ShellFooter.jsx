@@ -1,11 +1,13 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
+import CommunitySection from './CommunitySection';
 import SocialLinksRow from './SocialLinksRow';
 import PaymentMethods from './PaymentMethods';
 import { useBookCall } from './bookCall/BookCallContext';
 import { toTrailingSlashHref } from '../seo/canonicalUrl';
+import { isPrivateSitePath } from '../seo/siteSeo';
 import { STUDIO_PROFILES } from '../data/studio';
-import { BALOCHDEV_COMMUNITY_LINKS } from '../lib/socialLinks';
+import { RESOURCE_PAGES } from '../data/resourcePages';
 
 const cols = [
   {
@@ -37,12 +39,7 @@ const cols = [
     title: 'Resources',
     links: [
       { to: '/brand', label: 'Brand guidelines' },
-      { to: '/resources/ai-enabled-tools', label: 'AI-enabled tools' },
-      { to: '/resources/rag', label: 'RAG' },
-      { to: '/resources/workflow-automation', label: 'Workflow automation' },
-      { to: '/resources/marketplace-apps', label: 'Marketplace apps' },
-      { to: '/resources/dashboards', label: 'Dashboards' },
-      { to: '/resources/mvps', label: 'MVPs' },
+      ...Object.entries(RESOURCE_PAGES).map(([slug, guide]) => ({ to: `/resources/${slug}/`, label: guide.label })),
     ],
   },
   {
@@ -76,54 +73,40 @@ function ColLink({ to, label, external, bookCall }) {
 }
 
 export default function ShellFooter() {
+  const { pathname } = useLocation();
+
   return (
-    <footer className="ndx-footer">
-      <div className="ndx-footer-inner">
-        <div>
-          <BrandLogo variant="footer" />
-          <p style={{ marginTop: '1rem', fontSize: '0.875rem', color: 'var(--ndx-muted)', maxWidth: '32ch' }}>
-            AI-first software development. We ship custom products faster with Claude Code, AI agents, and modern frameworks.
-          </p>
-          <p style={{ marginTop: '1rem', fontSize: '0.8125rem', color: 'var(--ndx-dim)' }}>
-            <a href="mailto:team@balochdev.com" style={{ color: 'inherit' }}>
-              team@balochdev.com
-            </a>
-          </p>
-          <p style={{ marginTop: '0.35rem', fontSize: '0.8125rem', color: 'var(--ndx-dim)' }}>
-            balochdev.com
-          </p>
-          <SocialLinksRow className="ndx-social-links--footer" showLabel={false} />
-          <SocialLinksRow
-            className="ndx-social-links--footer"
-            label="Join our community"
-            links={BALOCHDEV_COMMUNITY_LINKS}
-          />
-        </div>
-        {cols.map((col) => (
-          <div key={col.title}>
-            <h4>{col.title}</h4>
-            {col.links.map((l) => (
-              <ColLink key={l.label + (l.to || (l.bookCall ? 'book' : ''))} {...l} />
-            ))}
+    <>
+      {!isPrivateSitePath(pathname.toLowerCase()) && <CommunitySection />}
+      <footer className="ndx-footer">
+        <div className="ndx-footer-inner">
+          <div>
+            <BrandLogo variant="footer" />
+            <SocialLinksRow className="ndx-social-links--footer" showLabel={false} />
           </div>
-        ))}
-      </div>
-      <section className="ndx-footer-payments" aria-labelledby="footer-payment-options">
-        <h2 id="footer-payment-options">Payment options</h2>
-        <PaymentMethods compact />
-      </section>
-      <div className="ndx-footer-bottom">
-        <span>
-          © {new Date().getFullYear()} BalochDev · All rights reserved
-        </span>
-        <span className="ndx-footer-legal">
-          <NavLink to="/privacy/">Privacy</NavLink>
-          <NavLink to="/terms/">Terms</NavLink>
-          <NavLink to="/refund/">Refund</NavLink>
-          <NavLink to="/fulfilment/">Fulfilment</NavLink>
-          <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">Sitemap</a>
-        </span>
-      </div>
-    </footer>
+          {cols.map((col) => (
+            <div key={col.title}>
+              <h4>{col.title}</h4>
+              {col.links.map((link) => (
+                <ColLink key={link.label + (link.to || 'book')} {...link} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="ndx-footer-payments">
+          <PaymentMethods compact />
+        </div>
+        <div className="ndx-footer-bottom">
+          <span>© {new Date().getFullYear()} BalochDev</span>
+          <span className="ndx-footer-legal">
+            <NavLink to="/privacy/">Privacy</NavLink>
+            <NavLink to="/terms/">Terms</NavLink>
+            <NavLink to="/refund/">Refund</NavLink>
+            <NavLink to="/fulfilment/">Fulfilment</NavLink>
+            <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">Sitemap</a>
+          </span>
+        </div>
+      </footer>
+    </>
   );
 }

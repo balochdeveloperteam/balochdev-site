@@ -17,22 +17,8 @@ import { SITE_URL } from '../../src/nerd/seo/siteSeo.js';
 import { blogArticleDates, buildBlogHeadHtml, formatBlogDate } from '../../src/nerd/lib/blogSeo.js';
 import { blogImageUrl, optimizeBlogImages } from '../../src/nerd/lib/blogImages.js';
 import { blogCategoryUrl } from '../../src/nerd/lib/blogCategories.js';
+import { canonicalizeLegacyBlogLinks, legacyBlogDestination } from '../../src/nerd/lib/blogLinks.js';
 import { isFilePathname } from '../../src/nerd/seo/canonicalUrl.js';
-
-// Pages Functions take precedence over _redirects on article routes.
-const legacyDestinations = new Map([
-  ['balochdevblogs', '/blog/'],
-  ['why-ai-can-t-see-your-website-and-how-to-fix-it-in-5-minutes', '/blog/'],
-  ["why original data is the content ai can't copy from you", '/blog/why-original-data-is-the-content-ai-cant-copy-from-you/'],
-]);
-
-function legacyBlogDestination(slug) {
-  try {
-    return legacyDestinations.get(decodeURIComponent(slug).toLowerCase());
-  } catch {
-    return undefined;
-  }
-}
 
 const BLOG_POST_SELECT =
   'id, slug, title, body_html, content_html, excerpt, summary, post_type, ' +
@@ -73,7 +59,7 @@ function buildArticleBodyHtml(post) {
     : '';
 
   // Body HTML is sanitized on save by the Worker (sanitize-html allowlist).
-  const bodyHtml = optimizeBlogImages(post.content_html || post.body_html) || '<p></p>';
+  const bodyHtml = canonicalizeLegacyBlogLinks(optimizeBlogImages(post.content_html || post.body_html)) || '<p></p>';
 
   const summary = post.summary?.trim();
   return `<article class="ndx-section ndx-blog-article ndx-blog-article--reading">

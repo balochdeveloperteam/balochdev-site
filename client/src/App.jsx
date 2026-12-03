@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useParams, Navigate } from 'react-router-dom';
 import ShellHeader from './nerd/components/ShellHeader';
 import ShellFooter from './nerd/components/ShellFooter';
@@ -38,11 +39,6 @@ import NRefund from './nerd/pages/legal/NRefund';
 import NFulfilment from './nerd/pages/legal/NFulfilment';
 import AdminLogin from './nerd/pages/admin/AdminLogin';
 import AdminGuard from './nerd/pages/admin/AdminGuard';
-import AdminOverview from './nerd/pages/admin/AdminOverview';
-import AdminPostsList from './nerd/pages/admin/AdminPostsList';
-import AdminPostEditor from './nerd/pages/admin/AdminPostEditor';
-import AdminAds from './nerd/pages/admin/AdminAds';
-import AdminMedia from './nerd/pages/admin/AdminMedia';
 import TeamGuard from './nerd/pages/team/TeamGuard';
 import TeamLayout from './nerd/pages/team/TeamLayout';
 import TeamDashboard from './nerd/pages/team/TeamDashboard';
@@ -51,6 +47,20 @@ import TeamMyRole from './nerd/pages/team/TeamMyRole';
 import TeamPolicies from './nerd/pages/team/TeamPolicies';
 import TeamWeeklyHours from './nerd/pages/team/TeamWeeklyHours';
 import NNotFound from './nerd/pages/NNotFound';
+
+const AdminOverview = lazy(() => import('./nerd/pages/admin/AdminOverview'));
+const AdminPostsList = lazy(() => import('./nerd/pages/admin/AdminPostsList'));
+const AdminPostEditor = lazy(() => import('./nerd/pages/admin/AdminPostEditor'));
+const AdminAds = lazy(() => import('./nerd/pages/admin/AdminAds'));
+const AdminMedia = lazy(() => import('./nerd/pages/admin/AdminMedia'));
+
+function AdminPage({ children }) {
+  return (
+    <Suspense fallback={<p className="ndx-container" role="status">Loading admin page…</p>}>
+      {children}
+    </Suspense>
+  );
+}
 
 function NBlogPostRoute() {
   const { slug } = useParams();
@@ -122,12 +132,12 @@ function AppRoutes() {
             <Route path="/admin/login" element={<Navigate to="/login" replace />} />
             <Route path="/admin" element={<AdminGuard />}>
               <Route index element={<Navigate to="overview" replace />} />
-              <Route path="overview" element={<AdminOverview />} />
-              <Route path="posts" element={<AdminPostsList />} />
-              <Route path="posts/new" element={<AdminPostEditor />} />
-              <Route path="posts/:id/edit" element={<AdminPostEditor />} />
-              <Route path="ads" element={<AdminAds />} />
-              <Route path="media" element={<AdminMedia />} />
+              <Route path="overview" element={<AdminPage><AdminOverview /></AdminPage>} />
+              <Route path="posts" element={<AdminPage><AdminPostsList /></AdminPage>} />
+              <Route path="posts/new" element={<AdminPage><AdminPostEditor /></AdminPage>} />
+              <Route path="posts/:id/edit" element={<AdminPage><AdminPostEditor /></AdminPage>} />
+              <Route path="ads" element={<AdminPage><AdminAds /></AdminPage>} />
+              <Route path="media" element={<AdminPage><AdminMedia /></AdminPage>} />
             </Route>
             <Route path="/team" element={<TeamGuard />}>
               <Route element={<TeamLayout />}>

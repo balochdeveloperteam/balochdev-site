@@ -1,57 +1,106 @@
-import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { RESOURCE_PAGES } from '../data/resourcePages';
+import { absoluteCanonicalUrl } from '../seo/canonicalUrl';
 import Seo from '../seo/Seo';
-import { capDescription, capTitle } from '../seo/seoFromData';
+import { ORGANIZATION_GRAPH_ID, organizationJsonLd } from '../seo/siteSeo';
+import NNotFound from './NNotFound';
+import './resourceGuide.css';
+
+const GUIDE_RELEASE_DATE = '2026-12-03';
 
 export default function NResourcePage() {
   const { slug } = useParams();
-  const page = slug ? RESOURCE_PAGES[slug] : null;
+  if (!Object.hasOwn(RESOURCE_PAGES, slug)) return <NNotFound />;
 
-  const seoHead = useMemo(() => {
-    if (!page || !slug) return null;
-    const titleRaw = typeof page.title === 'string' ? page.title.trim() : '';
-    if (!titleRaw) return null;
-    const title = capTitle(`${titleRaw} | BalochDev`, 60);
-    const descRaw =
-      (typeof page.blurb === 'string' && page.blurb.trim()) || titleRaw;
-    if (!descRaw) return null;
-    const description = capDescription(descRaw, 155);
-    const canonicalPath = `/resources/${slug}`;
-    return { title, description, canonicalPath };
-  }, [page, slug]);
-
-  if (!page) {
-    return (
-      <section className="ndx-section" style={{ paddingTop: '3rem' }}>
-        <div className="ndx-container">
-          <h1 className="ndx-h1">Resource not found</h1>
-          <Link to="/technologies/" className="ndx-btn ndx-btn-primary" style={{ marginTop: '1rem' }}>
-            Technologies
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  const guide = RESOURCE_PAGES[slug];
+  const canonicalPath = `/resources/${slug}/`;
+  const url = absoluteCanonicalUrl(canonicalPath);
+  const article = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    url,
+    mainEntityOfPage: url,
+    headline: guide.title,
+    description: guide.description,
+    datePublished: GUIDE_RELEASE_DATE,
+    dateModified: GUIDE_RELEASE_DATE,
+    inLanguage: 'en',
+    author: { '@id': ORGANIZATION_GRAPH_ID },
+    publisher: { '@id': ORGANIZATION_GRAPH_ID },
+  };
 
   return (
-    <section className="ndx-section" style={{ paddingTop: '3rem' }}>
-      {seoHead ? (
-        <Seo title={seoHead.title} description={seoHead.description} canonicalPath={seoHead.canonicalPath} />
-      ) : null}
-      <div className="ndx-container" style={{ maxWidth: '720px' }}>
-        <p className="ndx-eyebrow">Resources</p>
-        <h1 className="ndx-h1">{page.title}</h1>
-        <p className="ndx-lead">{page.blurb}</p>
-        <div className="ndx-hero-btns" style={{ marginTop: '2rem' }}>
-          <Link to="/estimate/" className="ndx-btn ndx-btn-primary">
-            AI estimate
-          </Link>
-          <Link to="/contact/" className="ndx-btn">
-            Talk to us
-          </Link>
+    <>
+      <Seo
+        title={`${guide.metaTitle || guide.title} | BalochDev`}
+        description={guide.description}
+        canonicalPath={canonicalPath}
+        type="article"
+        articleDates={{ published: GUIDE_RELEASE_DATE, modified: GUIDE_RELEASE_DATE }}
+        jsonLd={[organizationJsonLd, article]}
+      />
+      <article className="ndx-section ndx-resource">
+        <div className="ndx-container ndx-resource__body">
+          <header>
+            <p className="ndx-eyebrow"><Link to="/about/">BalochDev guide</Link></p>
+            <h1 className="ndx-h1">{guide.title}</h1>
+            <p className="ndx-lead">{guide.intro}</p>
+            <p className="ndx-resource__date">Published <time dateTime={GUIDE_RELEASE_DATE}>December 3, 2026</time></p>
+          </header>
+
+          <nav className="ndx-resource__contents" aria-label="On this page">
+            <h2>On this page</h2>
+            <ul>
+              {guide.sections.map(({ heading }, index) => (
+                <li key={heading}><a href={`#guide-section-${index + 1}`}>{heading}</a></li>
+              ))}
+              <li><a href="#guide-questions">Common questions</a></li>
+            </ul>
+          </nav>
+
+          {guide.sections.map(({ heading, body }, index) => (
+            <section key={heading} id={`guide-section-${index + 1}`} className="ndx-resource__section">
+              <h2>{heading}</h2>
+              <p>{body}</p>
+            </section>
+          ))}
+
+          <aside className="ndx-resource__example">
+            <h2>See an example</h2>
+            <p>{guide.example.detail}</p>
+            <Link to={guide.example.path}>{guide.example.label}</Link>
+          </aside>
+
+          <section id="guide-questions" className="ndx-resource__section">
+            <h2>Common questions</h2>
+            <dl className="ndx-resource__questions">
+              {guide.questions.map(({ question, answer }) => (
+                <div key={question}>
+                  <dt>{question}</dt>
+                  <dd>{answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <div className="ndx-resource__services">
+            <Link to={`/services/${guide.service.slug}/`} className="ndx-btn ndx-btn-primary">{guide.service.label}</Link>
+            <Link to="/contact/" className="ndx-btn">Talk to the team</Link>
+          </div>
+
+          <nav className="ndx-resource__related" aria-label="Related guides">
+            <h2>Related guides</h2>
+            <ul>
+              {guide.related.map((relatedSlug) => (
+                <li key={relatedSlug}>
+                  <Link to={`/resources/${relatedSlug}/`}>{RESOURCE_PAGES[relatedSlug].title}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </div>
-    </section>
+      </article>
+    </>
   );
 }

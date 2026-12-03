@@ -18,8 +18,7 @@ export default function NPrivacy() {
         <p className="ndx-eyebrow">Legal</p>
         <h1 className="ndx-h1">Privacy policy</h1>
         <p className="ndx-lead" style={{ marginBottom: '1.5rem' }}>
-          BalochDev (&quot;we&quot;) processes personal data to operate balochdev.com, deliver services, and respond to enquiries.
-          A fuller policy aligned with your jurisdiction is maintained by the team — this page is a concise public summary.
+          This policy explains how BalochDev uses data to operate balochdev.com, provide services, and respond to enquiries.
         </p>
         <div className="ndx-card" style={{ marginBottom: '1rem' }}>
           <h3>What we collect</h3>
@@ -29,12 +28,15 @@ export default function NPrivacy() {
           </p>
         </div>
         <div className="ndx-card" style={{ marginBottom: '1rem' }}>
-          <h3>Cookies &amp; consent</h3>
+          <h3>Cookies, analytics and sponsored links</h3>
           <p style={{ marginTop: '0.5rem', color: 'var(--ndx-muted)' }}>
             We use Cloudflare Zaraz to manage third-party tools on balochdev.com. Non-essential analytics (Google Analytics 4)
             load only after you accept analytics cookies in the consent banner. You can reject analytics cookies; essential site
             cookies needed for security and preferences may still apply. Consent choices are stored in a cookie named{' '}
             <code>zaraz-consent</code>.
+          </p>
+          <p style={{ marginTop: '0.5rem', color: 'var(--ndx-muted)' }}>
+            Blog pages may display labeled sponsor placements. If you follow a sponsor or community link, the linked service’s own privacy policy applies.
           </p>
         </div>
         <div className="ndx-card" style={{ marginBottom: '1rem' }}>

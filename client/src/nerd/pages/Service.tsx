@@ -104,8 +104,8 @@ const whyUsItems: { icon: IconType; title: string; text: string }[] = [
 
 const heroStats = [
   { label: "Founded", value: "2024" },
-  { label: "Projects", value: "150+" },
-  { label: "Review", value: "4.8" },
+  { label: "Scope", value: "Written milestones" },
+  { label: "Handover", value: "Your repo" },
   { label: "Team", value: String(TEAM_MEMBERS.length) },
 ];
 
