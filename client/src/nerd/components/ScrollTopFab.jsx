@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { TbArrowUp } from "react-icons/tb";
 
-/** Fixed “go to top” — logical inline-end (bottom-right LTR, bottom-left RTL). */
+/** Back-to-top button shown once the visitor has scrolled down. */
 export default function ScrollTopFab() {
   const [visible, setVisible] = useState(false);
 

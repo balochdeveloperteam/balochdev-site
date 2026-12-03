@@ -5,6 +5,7 @@ import PaymentMethods from './PaymentMethods';
 import { useBookCall } from './bookCall/BookCallContext';
 import { toTrailingSlashHref } from '../seo/canonicalUrl';
 import { STUDIO_PROFILES } from '../data/studio';
+import { BALOCHDEV_COMMUNITY_LINKS } from '../lib/socialLinks';
 
 const cols = [
   {
@@ -92,6 +93,11 @@ export default function ShellFooter() {
             balochdev.com
           </p>
           <SocialLinksRow className="ndx-social-links--footer" showLabel={false} />
+          <SocialLinksRow
+            className="ndx-social-links--footer"
+            label="Join our community"
+            links={BALOCHDEV_COMMUNITY_LINKS}
+          />
         </div>
         {cols.map((col) => (
           <div key={col.title}>

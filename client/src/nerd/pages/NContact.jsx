@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FaWhatsapp } from 'react-icons/fa';
 
 import Seo from '../seo/Seo';
 import { STATIC_PUBLIC_PAGES_SEO } from '../seo/staticPublicPagesSeo.js';
@@ -8,6 +9,7 @@ import BookCallButton from '../components/bookCall/BookCallButton';
 import PartnerBrandsGrid from '../components/PartnerBrandsGrid';
 import FaqAccordion from '../components/FaqAccordion';
 import { TEAM_MEMBERS, TEAM_STATS } from '../data/team.js';
+import { WHATSAPP_CHAT_URL } from '../lib/socialLinks';
 import { apiUrl } from '../../lib/api';
 
 const CONTACT_SEO = STATIC_PUBLIC_PAGES_SEO['/contact'];
@@ -465,6 +467,10 @@ export default function NContact() {
           </div>
           <div className="ndx-contact-inbox__actions">
             <BookCallButton className="ndx-btn ndx-btn-primary">Book a call</BookCallButton>
+            <a href={WHATSAPP_CHAT_URL} className="ndx-btn" target="_blank" rel="noopener noreferrer">
+              <FaWhatsapp aria-hidden />
+              Chat on WhatsApp
+            </a>
             <a href={`mailto:${CONTACT_EMAIL}`} className="ndx-btn">
               Email the team
             </a>

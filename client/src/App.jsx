@@ -3,7 +3,7 @@ import ShellHeader from './nerd/components/ShellHeader';
 import ShellFooter from './nerd/components/ShellFooter';
 import { BookCallProvider } from './nerd/components/bookCall/BookCallContext';
 import BookCallModal from './nerd/components/bookCall/BookCallModal';
-import ScrollTopFab from './nerd/components/ScrollTopFab';
+import FloatingActions from './nerd/components/FloatingActions';
 import SmoothScroll from './nerd/components/SmoothScroll';
 import CursorGlow from './nerd/components/CursorGlow';
 import RouteNProgress from './nerd/components/RouteNProgress';
@@ -143,6 +143,7 @@ function AppRoutes() {
           <GlobalScrollReveal />
         </main>
         <ShellFooter />
+        <FloatingActions />
       </div>
     </>
   );
@@ -158,7 +159,6 @@ function App() {
           <BootSplash />
           <AppRoutes />
           <BookCallModal />
-          <ScrollTopFab />
         </div>
       </BookCallProvider>
     </Router>

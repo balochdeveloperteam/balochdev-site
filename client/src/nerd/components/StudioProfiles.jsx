@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { SiTrustpilot } from 'react-icons/si';
 import { TbArrowUpRight } from 'react-icons/tb';
 import { STUDIO_PROFILES, STUDIO_PUBLICATIONS } from '../data/studio';
-import { BALOCHDEV_SOCIAL_LINKS } from '../lib/socialLinks';
+import { BALOCHDEV_COMMUNITY_LINKS, BALOCHDEV_SOCIAL_LINKS } from '../lib/socialLinks';
 
 const PROFILE_MARKS = {
   Clutch: 'clutch',
@@ -37,6 +37,18 @@ export default function StudioProfiles() {
               <a key={profile.id} href={profile.url}><profile.Icon aria-hidden /><span>{profile.label}</span><TbArrowUpRight aria-hidden /></a>
             ))}
           </nav>
+          <div className="ndx-front-community" id="balochdev-community">
+            <h3 id="balochdev-community-title">Join our community</h3>
+            <nav className="ndx-front-social__links" aria-labelledby="balochdev-community-title">
+              {BALOCHDEV_COMMUNITY_LINKS.map((link) => (
+                <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">
+                  <link.Icon aria-hidden />
+                  <span>{link.label}</span>
+                  <TbArrowUpRight aria-hidden />
+                </a>
+              ))}
+            </nav>
+          </div>
         </div>
         <div className="ndx-front-social__publications">
           <h3>Beyond AI Chatbots</h3>

@@ -127,6 +127,10 @@
 .ndx-front-social__links a:hover { border-color: var(--ndx-accent); }
 .ndx-front-social__links a svg:first-child { font-size: 1.18rem; }
 .ndx-front-social__links a svg:last-child { color: var(--ndx-muted); }
+.ndx-front-community { margin-top: 1.65rem; scroll-margin-top: calc(var(--ndx-header-h) + 1rem); }
+.ndx-front-community h3 { margin: 0; font-size: 1.12rem; }
+.ndx-front-community .ndx-front-social__links { margin-top: .6rem; }
+.ndx-front-community .ndx-front-social__links a { min-height: 2.75rem; }
 .ndx-front-social__publications { align-self: start; padding: 1.4rem; border: 1px solid var(--front-line); border-radius: 1.1rem; background: var(--ndx-bg-elev); }
 .ndx-front-social__publications h3 { margin: 0; font-size: 1.3rem; }
 .ndx-front-articles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.2rem; }

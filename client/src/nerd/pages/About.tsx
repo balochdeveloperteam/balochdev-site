@@ -15,6 +15,7 @@ import { STATIC_PUBLIC_PAGES_SEO } from "../seo/staticPublicPagesSeo.js";
 import { capDescription, metaTitleFromPublicBrief } from "../seo/seoFromData";
 import { TEAM_MEMBERS, FOUNDER } from "../data/team.js";
 import { ABOUT_FAQ_TEASER } from "../data/siteFaqs.js";
+import { FOUNDER_PROFILE_LINKS } from "../lib/socialLinks.js";
 
 const ABOUT_SEO = STATIC_PUBLIC_PAGES_SEO["/about"];
 
@@ -316,6 +317,14 @@ export default function AboutPage() {
               <p className="ndx-about-founder__byline">
                 {FOUNDER.name} · {FOUNDER.role}
               </p>
+              <nav className="ndx-about-founder__profiles" aria-label={`${FOUNDER.name} profiles`}>
+                {FOUNDER_PROFILE_LINKS.map((link) => (
+                  <a key={link.id} className="ndx-btn" href={link.url} target="_blank" rel="noopener noreferrer">
+                    <link.Icon aria-hidden />
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
               <div className="ndx-about-ai-promo">
                 <p className="ndx-about-ai-promo__eyebrow">AI in the toolchain</p>
                 <p className="ndx-about-ai-promo__text">

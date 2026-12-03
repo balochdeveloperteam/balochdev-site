@@ -61,6 +61,7 @@ const nav = [
       { to: '/about/', label: 'Meet the team' },
       { to: '/#home-network', label: 'Global reach' },
       { to: '/#home-trust', label: 'Clients & platforms' },
+      { to: '/#balochdev-community', label: 'Community' },
       { to: '/faq/', label: 'FAQ' },
       { to: '/contact/', label: 'Contact us' },
     ],

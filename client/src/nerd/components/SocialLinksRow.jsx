@@ -1,29 +1,30 @@
 import { BALOCHDEV_SOCIAL_LINKS } from '../lib/socialLinks';
 
 /**
- * @param {{ className?: string, iconClassName?: string, label?: string, showLabel?: boolean }} props
+ * @param {{ className?: string, iconClassName?: string, label?: string, showLabel?: boolean, links?: typeof BALOCHDEV_SOCIAL_LINKS }} props
  */
 export default function SocialLinksRow({
   className = '',
   iconClassName = 'ndx-social-link',
   label = "We're also on",
   showLabel = true,
+  links = BALOCHDEV_SOCIAL_LINKS,
 }) {
   return (
     <div className={`ndx-social-links${className ? ` ${className}` : ''}`}>
       {showLabel ? <span className="ndx-social-links__label">{label}</span> : null}
       <div className="ndx-social-links__icons">
-        {BALOCHDEV_SOCIAL_LINKS.map(({ id, label: linkLabel, url, Icon }) => (
+        {links.map((link) => (
           <a
-            key={id}
-            href={url}
+            key={link.id}
+            href={link.url}
             className={iconClassName}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={linkLabel}
-            title={linkLabel}
+            aria-label={link.label}
+            title={link.label}
           >
-            <Icon size={16} aria-hidden />
+            <link.Icon size={16} aria-hidden />
           </a>
         ))}
       </div>

@@ -9,12 +9,31 @@ import {
   FaInstagram,
   FaLinkedinIn,
   FaMedium,
+  FaTelegramPlane,
+  FaWhatsapp,
 } from 'react-icons/fa';
 import { FaBluesky, FaTiktok, FaXTwitter } from 'react-icons/fa6';
 import { SiBlogger, SiGhost, SiSubstack } from 'react-icons/si';
+import { TbBriefcase } from 'react-icons/tb';
 import { STUDIO_GITHUB } from '../data/studio';
 
 /** @typedef {{ id: string, label: string, url: string, Icon: import('react').ComponentType<{ size?: number, 'aria-hidden'?: boolean }> }} SocialLink */
+
+export const WHATSAPP_CHAT_URL = 'https://wa.me/79512488443';
+
+/** @type {SocialLink[]} */
+export const BALOCHDEV_COMMUNITY_LINKS = [
+  { id: 'whatsapp-community', label: 'WhatsApp community', url: 'https://chat.whatsapp.com/CraIXDIX0wBEmPLY5xU1Bc', Icon: FaWhatsapp },
+  { id: 'telegram-community', label: 'Telegram community', url: 'https://t.me/balochdev', Icon: FaTelegramPlane },
+  { id: 'instagram-channel', label: 'Instagram channel', url: 'https://www.instagram.com/channel/xcfYrwphmDMvAlem/', Icon: FaInstagram },
+];
+
+/** @type {SocialLink[]} */
+export const FOUNDER_PROFILE_LINKS = [
+  { id: 'founder-linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/azeemadeel/', Icon: FaLinkedinIn },
+  { id: 'founder-instagram', label: 'Instagram', url: 'https://www.instagram.com/mir_baloch404/', Icon: FaInstagram },
+  { id: 'founder-profi', label: 'Profi.ru', url: 'https://profi.ru/profile/AzeemAB/', Icon: TbBriefcase },
+];
 
 /** @type {SocialLink[]} */
 export const BALOCHDEV_SOCIAL_LINKS = [
