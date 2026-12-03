@@ -1,4 +1,4 @@
-# Production: prerender client/dist on ubuntu-latest + upload static output to Pages.
+# Production: prerender client/dist on Ubuntu 24.04 + upload static output to Pages.
 # Cloudflare Pages does not run npm build; Git integration build must be disconnected.
 
 name: Deploy Pages (prerender)
@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # Keep CI on an OS supported by the Chromium version in package-lock.json.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 
