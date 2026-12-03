@@ -854,11 +854,7 @@ async function main() {
 
       const outFile = diskPathForPathname(pathname);
       await fs.mkdir(path.dirname(outFile), { recursive: true });
-      // Include Google's verification code in the served homepage without loading it during prerender.
-      const outputHtml = pathname === '/'
-        ? html.replace('</head>', `${ADSENSE_VERIFICATION_SCRIPT}</head>`)
-        : html;
-      await fs.writeFile(outFile, `<!DOCTYPE html>\n${outputHtml}\n`, 'utf8');
+      await fs.writeFile(outFile, `<!DOCTYPE html>\n${html}\n`, 'utf8');
       written += 1;
       console.info('[prerender] wrote', outFile.replace(CLIENT_ROOT, ''));
     }
@@ -878,6 +874,11 @@ async function main() {
     written += 1;
 
     await writePrivateSpaShellIndexes(privateShellHtml);
+
+    // Add the verification script after capturing fallback and private pages.
+    const homeFile = diskPathForPathname('/');
+    const homeHtml = await fs.readFile(homeFile, 'utf8');
+    await fs.writeFile(homeFile, homeHtml.replace('</head>', `${ADSENSE_VERIFICATION_SCRIPT}</head>`), 'utf8');
 
     await browser.close();
     previewProc.kill('SIGTERM');
