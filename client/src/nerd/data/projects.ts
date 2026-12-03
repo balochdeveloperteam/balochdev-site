@@ -62,6 +62,8 @@ export interface Project {
   duration?: string;
   clientLocation?: string;
   cover: string | null;
+  coverIsConcept?: boolean;
+  logo?: string;
   images?: string[];
   stack?: string[];
   featured?: boolean;
@@ -97,7 +99,9 @@ const projects: Project[] = [
     category: "balochdev",
     industry: "Commerce and fulfilment",
     year: "2026",
-    cover: null,
+    cover: PRODUCTS.mart.concept,
+    coverIsConcept: true,
+    logo: PRODUCTS.mart.logo,
     underDevelopment: true,
     seoDescription: "Baloch Mart is BalochDev’s planned shared system for orders, delivery, and customer support across its products.",
     features: [
@@ -158,11 +162,12 @@ const projects: Project[] = [
   {
     slug: "balochdev-app",
     title: PRODUCTS.balochdev.name,
-    tagline: "",
+    tagline: PRODUCTS.balochdev.description,
     category: "balochdev",
     industry: "Mobile app",
     year: "",
-    cover: null,
+    cover: PRODUCTS.balochdev.concept,
+    coverIsConcept: true,
   },
   {
     slug: "codemaster-pro",

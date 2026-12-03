@@ -10,6 +10,8 @@ import portfolioVideo from "../../assets/BalochDevLogo/portfolio.mp4";
 import AiEstimatePromo from "../components/AiEstimatePromo";
 import BookCallButton from "../components/bookCall/BookCallButton";
 import ImageLightbox from "../components/ImageLightbox";
+import GooglePlayLink from "../components/GooglePlayLink";
+import "./projectShowcase.css";
 
 function ZoomIcon() {
   return (
@@ -101,256 +103,56 @@ function ProjectCard({
   reduced: boolean | null;
   layout?: "card" | "hero";
 }) {
-  const isComingSoon = !p.slug;
-  const isHero = layout === "hero";
-  const gallery = (p.images?.length ? p.images : p.cover ? [p.cover] : []) as string[];
+  const featured = layout === "hero";
+  const gallery = p.images?.length ? p.images : p.cover ? [p.cover] : [];
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
-  const openGallery = (start = 0) => {
-    if (!gallery.length) return;
-    setLightboxIndex(start);
+  const openGallery = () => {
+    setLightboxIndex(0);
     setLightboxOpen(true);
   };
 
   return (
-    <motion.div
-      className={`ndx-card ndx-portfolio-project${isHero ? " ndx-portfolio-project--hero" : ""}`}
-      style={{
-        padding: 0,
-        overflow: "hidden",
-        display: "flex",
-        /* Default stack; hero uses CSS row on desktop (image left / text right) */
-        flexDirection: "column",
-        position: "relative",
-        gridColumn: isHero ? "1 / -1" : undefined,
-      }}
-      initial={reduced ? false : { opacity: 0, y: 14 }}
+    <motion.article
+      className={featured ? "ndx-case-card ndx-case-card--featured" : "ndx-case-card"}
+      initial={reduced ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduced ? 0 : 0.42, delay: reduced ? 0 : 0.05 * i }}
+      transition={{ duration: reduced ? 0 : 0.35, delay: reduced ? 0 : Math.min(i * 0.035, 0.25) }}
     >
-      {/* Cover image / placeholder */}
-      <div
-        className="ndx-portfolio-project__media"
-        style={{
-          width: "100%",
-          aspectRatio: "16 / 9",
-          overflow: "hidden",
-          position: "relative",
-          flexShrink: 0,
-          background: p.cover
-            ? "transparent"
-            : "linear-gradient(135deg, rgba(100,116,139,0.08) 0%, rgba(100,116,139,0.04) 100%)",
-        }}
-      >
-        {p.cover ? (
-          <>
-            <button
-              type="button"
-              aria-label={`View ${p.title} screenshots`}
-              onClick={() => openGallery(0)}
-              style={{
-                display: "block",
-                width: "100%",
-                height: "100%",
-                padding: 0,
-                border: "none",
-                background: "transparent",
-                cursor: gallery.length ? "zoom-in" : "default",
-              }}
-            >
-              <img
-                src={p.cover}
-                alt={p.title}
-                loading="lazy"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  display: "block",
-                  transition: "transform 0.4s ease",
-                }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLImageElement).style.transform = "scale(1.04)")}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLImageElement).style.transform = "scale(1)")}
-              />
-            </button>
-            {gallery.length > 0 ? (
-              <button
-                type="button"
-                className="ndx-img-zoom"
-                aria-label="Open image larger"
-                onClick={() => openGallery(0)}
-              >
-                <ZoomIcon />
-              </button>
-            ) : null}
-          </>
-        ) : (
-          <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.4rem" }}>
-            {/* subtle nested squares inside placeholder */}
-            <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden style={{ opacity: 0.15 }}>
-              <rect x="1" y="1" width="50" height="50" stroke="currentColor" strokeWidth="1" style={{ color: "var(--ndx-accent)" }} />
-              <rect x="9" y="9" width="34" height="34" stroke="currentColor" strokeWidth="1" style={{ color: "var(--ndx-accent)" }} />
-              <rect x="17" y="17" width="18" height="18" stroke="currentColor" strokeWidth="1" style={{ color: "var(--ndx-accent)" }} />
-            </svg>
-            <span style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ndx-dim)", fontFamily: "var(--ndx-font-mono)" }}>
-              {p.title}
-            </span>
-          </div>
-        )}
-
-      </div>
-
-      {/* Body */}
-      <div
-        className="ndx-portfolio-project__body"
-        style={{
-          padding: isHero ? "1.15rem 1.35rem 1.4rem" : "0.85rem 1.1rem 1.2rem",
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          minWidth: 0,
-        }}
-      >
-
-        {/* Badges row — below the image, no overlap */}
-        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.6rem", alignItems: "center" }}>
-          {isHero && (
-            <span style={{
-              fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
-              background: "color-mix(in srgb, var(--ndx-accent) 12%, transparent)",
-              border: "1px solid color-mix(in srgb, var(--ndx-accent) 35%, var(--ndx-border))",
-              borderRadius: 999, padding: "0.2rem 0.6rem", color: "var(--ndx-accent)",
-              fontFamily: "var(--ndx-font-mono)",
-            }}>
-              Featured
-            </span>
-          )}
-          <span style={{
-            fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
-            border: "1px solid var(--ndx-border)", borderRadius: 999,
-            padding: "0.2rem 0.6rem", color: "var(--ndx-accent)", fontFamily: "var(--ndx-font-mono)",
-          }}>
-            {catLabel[p.category]}
-          </span>
-          {p.underDevelopment && (
-            <span style={{
-              fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
-              background: "rgba(245,158,11,0.10)", border: "1px solid rgba(245,158,11,0.40)",
-              borderRadius: 999, padding: "0.2rem 0.6rem", color: "#d97706",
-              fontFamily: "var(--ndx-font-mono)", display: "flex", alignItems: "center", gap: "0.3rem",
-            }}>
-              <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#d97706", flexShrink: 0 }} />
-              Under development
-            </span>
-          )}
-          {!p.underDevelopment && p.live && (
-            <span style={{
-              fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
-              background: "rgba(34,197,94,0.10)", border: "1px solid rgba(34,197,94,0.35)",
-              borderRadius: 999, padding: "0.2rem 0.6rem", color: "#22c55e",
-              fontFamily: "var(--ndx-font-mono)", display: "flex", alignItems: "center", gap: "0.3rem",
-            }}>
-              <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#22c55e", flexShrink: 0 }} />
-              Live
-            </span>
-          )}
+      {p.cover && (
+        <div className="ndx-case-card__art">
+          <button type="button" className="ndx-case-card__image-button" aria-label={`View ${p.title} ${p.coverIsConcept ? "artwork" : "screenshots"}`} onClick={openGallery}>
+            <img src={p.cover} alt="" loading="lazy" decoding="async" />
+            <span className="ndx-case-card__zoom"><ZoomIcon /></span>
+          </button>
+          {p.coverIsConcept && <span className="ndx-concept-badge">Concept art</span>}
         </div>
-
-        <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
-          <span style={{ fontSize: "0.68rem", color: "var(--ndx-muted)", fontFamily: "var(--ndx-font-mono)", letterSpacing: "0.04em" }}>
-            {p.industry}
-          </span>
-          {p.year && (
-            <>
-              <span style={{ color: "var(--ndx-dim)", fontSize: "0.68rem" }}>·</span>
-              <span style={{ fontSize: "0.68rem", color: "var(--ndx-dim)", fontFamily: "var(--ndx-font-mono)" }}>{p.year}</span>
-            </>
-          )}
-        </div>
-
-        <h3 style={{
-          fontSize: isHero ? "1.5rem" : "1rem",
-          fontWeight: 700,
-          color: "var(--ndx-text)",
-          marginBottom: "0.4rem",
-          lineHeight: 1.3,
-        }}>
-          {p.title}
-        </h3>
-
-        <p style={{
-          fontSize: isHero ? "0.95rem" : "0.8125rem",
-          color: "var(--ndx-muted)",
-          lineHeight: 1.7,
-          flex: 1,
-          marginBottom: "0.9rem",
-          maxWidth: isHero ? "58ch" : undefined,
-        }}>
-          {isHero
-            ? p.tagline
-            : p.tagline.length > 130
-              ? p.tagline.slice(0, 130) + "…"
-              : p.tagline}
-        </p>
-
-        {/* Stack pills */}
-        {p.stack && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginBottom: "0.9rem" }}>
-            {p.stack.slice(0, 4).map((s) => (
-              <span key={s} style={{
-                fontSize: "0.62rem", fontWeight: 600, letterSpacing: "0.05em",
-                background: "color-mix(in srgb, var(--ndx-accent) 8%, var(--ndx-bg-elev))",
-                border: "1px solid color-mix(in srgb, var(--ndx-accent) 18%, var(--ndx-border))",
-                borderRadius: 4, padding: "0.15rem 0.45rem",
-                color: "var(--ndx-accent)", fontFamily: "var(--ndx-font-mono)",
-              }}>
-                {s}
-              </span>
-            ))}
-            {p.stack.length > 4 && (
-              <span style={{ fontSize: "0.62rem", color: "var(--ndx-dim)", fontFamily: "var(--ndx-font-mono)", padding: "0.15rem 0.3rem" }}>
-                +{p.stack.length - 4}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", alignItems: "center", marginTop: "auto" }}>
-          {p.slug ? (
-            <Link to={`/projects/${p.slug}/`} className="ndx-btn ndx-btn-primary" style={{ fontSize: "0.8125rem", alignSelf: "flex-start" }}>
-              View case study →
-            </Link>
-          ) : (
-            <span style={{ fontSize: "0.72rem", color: "var(--ndx-dim)", fontFamily: "var(--ndx-font-mono)", letterSpacing: "0.06em" }}>
-              Case study coming soon
-            </span>
-          )}
+      )}
+      <div className="ndx-case-card__copy">
+        <p className="ndx-case-card__meta">{[catLabel[p.category], p.industry, p.year].filter(Boolean).join(" · ")}</p>
+        <h3>{p.title}</h3>
+        <p className="ndx-case-card__summary">{p.tagline}</p>
+        {p.underDevelopment && <p className="ndx-case-card__status">Under development</p>}
+        {p.stack?.length ? (
+          <ul className="ndx-case-card__stack" aria-label={`Technologies used on ${p.title}`}>
+            {p.stack.slice(0, 4).map((tech) => <li key={tech}>{tech}</li>)}
+          </ul>
+        ) : null}
+        <div className="ndx-case-card__actions">
+          {p.slug && <Link className="ndx-btn ndx-btn-primary" to={`/projects/${p.slug}/`}>View case study <span aria-hidden>↗</span></Link>}
           {p.liveUrl && (
-            <a
-              href={p.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ndx-btn"
-              style={{ fontSize: "0.8125rem" }}
-            >
+            <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="ndx-btn">
               {p.previewRequiresAccess ? "Open team preview" : p.live ? "Visit project" : "Open preview"}
             </a>
           )}
-          {p.androidUrl && <a href={p.androidUrl} target="_blank" rel="noopener noreferrer" className="ndx-btn">Google Play</a>}
+          {p.androidUrl && <GooglePlayLink href={p.androidUrl} label={`${p.title} on Google Play`} newTab />}
         </div>
       </div>
-
-      {lightboxOpen && gallery.length > 0 ? (
-        <ImageLightbox
-          images={gallery}
-          index={lightboxIndex}
-          alt={p.title}
-          onClose={() => setLightboxOpen(false)}
-          onIndexChange={setLightboxIndex}
-        />
-      ) : null}
-    </motion.div>
+      {lightboxOpen && (
+        <ImageLightbox images={gallery} index={lightboxIndex} alt={p.title} onClose={() => setLightboxOpen(false)} onIndexChange={setLightboxIndex} />
+      )}
+    </motion.article>
   );
 }
 
@@ -437,7 +239,7 @@ export default function PortfolioPage() {
             transition={{ duration: reduced ? 0 : 0.6, delay: reduced ? 0 : 0.1 }}
           >
             <video
-              autoPlay
+              autoPlay={!reduced}
               loop
               muted
               playsInline
@@ -506,12 +308,13 @@ export default function PortfolioPage() {
                 key={f.id}
                 type="button"
                 onClick={() => setActive(f.id)}
+                aria-pressed={active === f.id}
                 style={{
                   fontSize: "0.8125rem", fontWeight: 600, fontFamily: "var(--ndx-font-sans)",
                   padding: "0.45rem 1.05rem", borderRadius: 999, border: "1px solid", cursor: "pointer", transition: "all 0.18s",
                   background: active === f.id ? "var(--ndx-accent)" : "transparent",
                   borderColor: active === f.id ? "var(--ndx-accent)" : "var(--ndx-border)",
-                  color: active === f.id ? "#fff" : "var(--ndx-muted)",
+                  color: active === f.id ? "var(--ndx-accent-ink)" : "var(--ndx-muted)",
                 }}
               >
                 {f.label}
@@ -526,7 +329,7 @@ export default function PortfolioPage() {
             {featuredHero.map((p, i) => (
               <ProjectCard key={p.slug ?? p.title} p={p} i={i} reduced={reduced} layout="hero" />
             ))}
-            <div style={{ display: "grid", gap: "1.25rem", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 480px), 1fr))" }}>
+            <div className="ndx-case-grid">
               {gridProjects.map((p, i) => (
                 <ProjectCard key={p.slug ?? p.title} p={p} i={i + featuredHero.length} reduced={reduced} />
               ))}

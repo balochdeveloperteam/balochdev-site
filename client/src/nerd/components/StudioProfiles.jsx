@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SiTrustpilot } from 'react-icons/si';
-import { STUDIO_GITHUB, STUDIO_PROFILES, STUDIO_PUBLICATIONS } from '../data/studio';
+import { TbArrowUpRight } from 'react-icons/tb';
+import { STUDIO_PROFILES, STUDIO_PUBLICATIONS } from '../data/studio';
 import { BALOCHDEV_SOCIAL_LINKS } from '../lib/socialLinks';
 
 const PROFILE_MARKS = {
@@ -11,26 +12,35 @@ const PROFILE_MARKS = {
   'App Development Companies': 'appdevelopmentcompanies',
 };
 
+export function StudioListings() {
+  return (
+    <nav className="ndx-front-listings" aria-label="BalochDev company listings">
+      {STUDIO_PROFILES.map(({ name, url }) => (
+        <a key={url} href={url}>
+          {PROFILE_MARKS[name] ? <img src={`/profile-marks/${PROFILE_MARKS[name]}.webp`} width={30} height={30} alt="" loading="lazy" /> : <SiTrustpilot size={24} aria-hidden />}
+          <span>{name}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 export default function StudioProfiles() {
   return (
-    <section className="ndx-studio-section" aria-labelledby="studio-profiles">
-      <div className="ndx-container">
-        <h2 className="ndx-h2" id="studio-profiles">Find BalochDev online</h2>
-        <nav className="ndx-profile-grid" aria-label="Company listings and social profiles">
-          {STUDIO_PROFILES.map(({ name, url }) => (
-            <a key={url} href={url}>
-              {PROFILE_MARKS[name] ? <img src={`/profile-marks/${PROFILE_MARKS[name]}.webp`} width={30} height={30} alt="" loading="lazy" /> : <SiTrustpilot size={24} aria-hidden="true" />}
-              <span>{name}</span>
-            </a>
-          ))}
-          {BALOCHDEV_SOCIAL_LINKS.map(({ id, label, url, Icon }) => (
-            <a key={id} href={url}><Icon size={22} aria-hidden="true" /><span>{label}</span></a>
-          ))}
-        </nav>
-        <p className="ndx-studio-github-intro">Explore our public starter templates, sample apps, and tools for developers. <a href={STUDIO_GITHUB}>Visit BalochDev on GitHub</a></p>
-        <div className="ndx-studio-publishing">
-          <h3>Beyond AI chatbots</h3>
-          <p>Read our article on all-in-one AI platforms.</p>
+    <section className="ndx-front-section" aria-labelledby="studio-profiles">
+      <div className="ndx-container ndx-front-wide ndx-front-social">
+        <div>
+          <h2 className="ndx-h2" id="studio-profiles">Follow our work</h2>
+          <p>Product updates, articles from the studio, and open-source projects on GitHub.</p>
+          <nav className="ndx-front-social__links" aria-label="BalochDev social profiles">
+            {BALOCHDEV_SOCIAL_LINKS.map((profile) => (
+              <a key={profile.id} href={profile.url}><profile.Icon aria-hidden /><span>{profile.label}</span><TbArrowUpRight aria-hidden /></a>
+            ))}
+          </nav>
+        </div>
+        <div className="ndx-front-social__publications">
+          <h3>Beyond AI Chatbots</h3>
+          <p>Read the BalochDev article on all-in-one AI platforms.</p>
           <nav className="ndx-studio-links" aria-label="Editions of Beyond AI Chatbots">
             <Link to="/blog/beyond-ai-chatbots-exploring-the-future-of-all-in-one-ai-platforms/">Original article</Link>
             <a href={STUDIO_PUBLICATIONS.substack}>Substack</a>

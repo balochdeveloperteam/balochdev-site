@@ -131,6 +131,7 @@ export default function NBlog() {
             <button
               type="button"
               className={`ndx-blog-feed__chip${!category && !tag ? ' is-active' : ''}`}
+              aria-pressed={!category && !tag}
               onClick={() => { setCategoryFilter(''); setTag(''); }}
             >
               All
@@ -140,6 +141,7 @@ export default function NBlog() {
                 key={c}
                 to={blogCategoryUrl(c)}
                 className={`ndx-blog-feed__chip${category === c ? ' is-active' : ''}`}
+                aria-current={category === c ? 'true' : undefined}
                 onClick={() => setTag('')}
               >
                 {c}
@@ -150,6 +152,7 @@ export default function NBlog() {
                 key={t}
                 type="button"
                 className={`ndx-blog-feed__chip${tag === t ? ' is-active' : ''}`}
+                aria-pressed={tag === t}
                 onClick={() => { setTag(t); setCategoryFilter(''); }}
               >
                 #{t}

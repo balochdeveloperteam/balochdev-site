@@ -3,6 +3,8 @@
  * Shape matches FaqAccordion: { q, a }.
  */
 
+import { PAYMENT_SUMMARY } from './payments';
+
 /** @typedef {{ q: string, a: string }} FaqItem */
 /** @typedef {{ id: string, title: string, blurb?: string, items: FaqItem[] }} FaqCategory */
 
@@ -246,7 +248,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         q: 'How do international payments and contracts work?',
-        a: 'Clear SOW/NDA, then milestones, deposit, or freelance platforms. International clients are normal — written English delivery and timezone overlap are standard.',
+        a: `We agree on the scope, milestones, and deposit in writing. ${PAYMENT_SUMMARY}`,
       },
       {
         q: 'Are there surprise invoices?',

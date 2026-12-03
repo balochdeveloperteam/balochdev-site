@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import Seo from '../seo/Seo';
+import PaymentMethods from '../components/PaymentMethods';
 import { STATIC_PUBLIC_PAGES_SEO } from '../seo/staticPublicPagesSeo.js';
 import { capDescription, metaTitleFromPublicBrief } from '../seo/seoFromData';
 import { AD_PLACEMENTS } from '../lib/adPlacements';
@@ -25,11 +26,9 @@ const STEPS = [
   'Choose a placement and duration ($5 / 12h or $10 / 24h).',
   'Email your ad image (correct dimensions below) and target link to team@balochdev.com.',
   'We review your creative and send an invoice.',
-  'Pay via PayPal, Stripe, or bank transfer (Qatar, Bahrain, or Pakistan).',
+  'Pay the invoice using the payment option agreed with our team.',
   'We schedule your ad and confirm when it goes live.',
 ];
-
-const PAYMENTS = ['PayPal', 'Stripe', 'Bank transfer — Qatar', 'Bank transfer — Bahrain', 'Bank transfer — Pakistan'];
 
 export default function NAdvertise() {
   const seoTitle = metaTitleFromPublicBrief(ADVERTISE_SEO.metaTitle);
@@ -88,11 +87,8 @@ export default function NAdvertise() {
 
         <section className="ndx-advertise__section" aria-labelledby="pay-heading">
           <h2 id="pay-heading" className="ndx-advertise__h2">Payment methods</h2>
-          <ul className="ndx-advertise__payments">
-            {PAYMENTS.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
+          <PaymentMethods />
+          <p>Bank transfer is also available for ad placements in Qatar, Bahrain, and Pakistan.</p>
         </section>
 
         <section className="ndx-advertise__cta">

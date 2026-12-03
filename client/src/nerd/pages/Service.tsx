@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import BookCallButton from "../components/bookCall/BookCallButton";
+import PaymentMethods from "../components/PaymentMethods";
 import { motion, useReducedMotion } from "framer-motion";
 import type { IconType } from "react-icons";
 import { useDataTheme } from "../hooks/useDataTheme";
@@ -20,9 +21,6 @@ import {
   SiFigma,
   SiZapier,
   SiDocker,
-  SiVisa,
-  SiMastercard,
-  SiPaypal,
   SiStripe,
   SiShopify,
   SiWebflow,
@@ -810,12 +808,6 @@ function PairingCard({ item }: { item: (typeof pairings)[number] }) {
 }
 
 function PaymentsAndTrust() {
-  const methods = [
-    { Icon: SiVisa, label: "Visa", hint: "Credit & debit cards" },
-    { Icon: SiMastercard, label: "Mastercard", hint: "Credit & debit cards" },
-    { Icon: SiPaypal, label: "PayPal", hint: "Wallet & PayPal balance" },
-    { Icon: SiStripe, label: "Stripe", hint: "Cards, wallets, invoicing" },
-  ];
   return (
     <div id="payments-trust" className="ndx-rich-block scroll-mt-24">
       <RichSectionIntro eyebrow="Payments & risk" title="Money, time tracking, and agreements">
@@ -823,15 +815,7 @@ function PaymentsAndTrust() {
       </RichSectionIntro>
       <div className="ndx-payment-trust-card">
         <p className="ndx-payment-methods-label">How you can pay</p>
-        <div className="ndx-payment-methods-grid">
-          {methods.map(({ Icon, label, hint }) => (
-            <div key={label} className="ndx-payment-method-cell">
-              <Icon size={26} aria-hidden style={{ color: "var(--ndx-text)" }} />
-              <span className="ndx-payment-method-name">{label}</span>
-              <span className="ndx-payment-method-hint">{hint}</span>
-            </div>
-          ))}
-        </div>
+        <PaymentMethods />
         <div className="ndx-payment-wire">
           <strong>Bank wire / SWIFT</strong> — for larger milestones or when your finance team requires it. Beneficiary details ship after a signed
           SOW.

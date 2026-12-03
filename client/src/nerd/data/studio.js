@@ -66,6 +66,8 @@ export const PRODUCTS = {
     name: 'Baloch Mart',
     description: 'In development. A shared system for orders, delivery, and customer support across BalochDev products.',
     project: '/projects/baloch-mart/',
+    logo: '/project-media/baloch-mart/logo.webp',
+    concept: '/project-media/baloch-mart/concept.webp',
   },
   codemaster: {
     name: 'CodeMaster Pro',
@@ -77,13 +79,16 @@ export const PRODUCTS = {
   },
   balochdev: {
     name: 'BalochDev app',
+    description: 'App details and store links are pending.',
     project: '/projects/balochdev-app/',
+    logo: '/brand/logo-orange.svg',
+    concept: '/project-media/balochdev-app/concept.webp',
   },
 };
 
 export const ANDROID_PUBLISHERS = [
   { name: 'Baloch devs on Google Play', url: `${GOOGLE_PLAY}dev?id=9098748007667158314` },
-  { name: 'FindUs on Google Play', url: `${GOOGLE_PLAY}dev?id=7836059851803871923` },
+  { name: 'FindUs developer on Google Play', url: `${GOOGLE_PLAY}dev?id=7836059851803871923` },
 ];
 
 export const STUDIO_PROFILES = [

@@ -4,10 +4,12 @@ import { motion, useReducedMotion } from "framer-motion";
 import projects from "../data/projects";
 import { STUDIO_GITHUB } from "../data/studio";
 import Seo from "../seo/Seo";
-import { SITE_URL } from "../seo/siteSeo";
+import { isSitemapExcludedPath, SITE_URL } from "../seo/siteSeo";
 import { capDescription, capTitle } from "../seo/seoFromData";
 import BookCallButton from "../components/bookCall/BookCallButton";
 import ImageLightbox from "../components/ImageLightbox";
+import GooglePlayLink from "../components/GooglePlayLink";
+import "./projectShowcase.css";
 
 /* ─── Image carousel ─────────────────────────────────────────────────────── */
 
@@ -239,7 +241,7 @@ export default function ProjectPage() {
   return (
     <section className="ndx-section ndx-page-rich ndx-page-rich--apps" style={{ paddingTop: "1.65rem", paddingBottom: "3.5rem" }}>
       {seoHead ? (
-        <Seo title={seoHead.title} description={seoHead.description} canonicalPath={seoHead.canonicalPath} jsonLd={seoHead.jsonLd} noindex={!project.tagline} />
+        <Seo title={seoHead.title} description={seoHead.description} canonicalPath={seoHead.canonicalPath} jsonLd={seoHead.jsonLd} noindex={!project.tagline || isSitemapExcludedPath(seoHead.canonicalPath)} />
       ) : null}
       <div className="ndx-container">
 
@@ -270,8 +272,9 @@ export default function ProjectPage() {
         </motion.div>
 
         {/* ── Hero panel ───────────────────────────────────────────────── */}
-        <div className="ndx-rich-hero">
+        <div className="ndx-rich-hero ndx-case-hero">
           <div className="ndx-rich-hero__copy">
+            {project.logo && <img className="ndx-case-hero__logo" src={project.logo} width={78} height={78} alt="" />}
             <div className="ndx-rich-pill ndx-rich-pill--minimal" style={{ marginBottom: "1rem" }}>
               <span className="ndx-rich-pill-dot" aria-hidden />
               {[project.industry, project.year].filter(Boolean).join(" · ")}
@@ -355,7 +358,7 @@ export default function ProjectPage() {
                 <a className="ndx-btn" href={STUDIO_GITHUB} target="_blank" rel="noopener noreferrer">BalochDev on GitHub</a>
               ) : null}
               {project.androidUrl && (
-                <a href={project.androidUrl} className="ndx-btn" target="_blank" rel="noopener noreferrer">Google Play</a>
+                <GooglePlayLink href={project.androidUrl} label={`${project.title} on Google Play`} newTab />
               )}
               {project.instagramUrl && (
                 <a href={project.instagramUrl} className="ndx-btn" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -377,13 +380,14 @@ export default function ProjectPage() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: reduced ? 0 : 0.6, delay: reduced ? 0 : 0.08 }}
             >
-              <div style={{ width: "100%", borderRadius: "var(--ndx-radius-lg)", overflow: "hidden", border: "1px solid var(--ndx-border)", background: "transparent" }}>
+              <figure className="ndx-case-hero__art">
                 <img
                   src={project.cover}
-                  alt={`${project.title} — ${(project.industry.split("·")[0] || project.industry).trim()}`}
-                  style={{ width: "100%", height: "auto", display: "block", objectFit: "cover" }}
+                  alt={project.coverIsConcept ? `${project.title} concept artwork` : `${project.title} project presentation`}
+                  fetchPriority="high"
                 />
-              </div>
+                {project.coverIsConcept && <figcaption className="ndx-concept-badge">Concept art</figcaption>}
+              </figure>
             </motion.div>
           )}
         </div>

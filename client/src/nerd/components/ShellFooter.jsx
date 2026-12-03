@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import SocialLinksRow from './SocialLinksRow';
+import PaymentMethods from './PaymentMethods';
 import { useBookCall } from './bookCall/BookCallContext';
 import { toTrailingSlashHref } from '../seo/canonicalUrl';
 import { STUDIO_PROFILES } from '../data/studio';
@@ -101,6 +102,10 @@ export default function ShellFooter() {
           </div>
         ))}
       </div>
+      <section className="ndx-footer-payments" aria-labelledby="footer-payment-options">
+        <h2 id="footer-payment-options">Payment options</h2>
+        <PaymentMethods compact />
+      </section>
       <div className="ndx-footer-bottom">
         <span>
           © {new Date().getFullYear()} BalochDev · All rights reserved

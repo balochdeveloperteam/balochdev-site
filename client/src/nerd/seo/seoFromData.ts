@@ -62,12 +62,12 @@ function capPlainTitle(normalizedTopic: string, max: number): string {
   const t = stripTrailingSeparators(normalizedTopic.trim());
   if (!t) return '';
   if (t.length <= max) return t;
-  /** First try a clean boundary before ellipsis (`…` consumes one visible slot toward `max`). */
-  const wordish = shortenBeforeBoundaryExclusive(t, TITLE_UNSUFFIXED_TOPIC_MAX);
-  if (wordish)
-    return stripTrailingSeparators(`${stripTrailingSeparators(wordish)}${ELLipsis}`);
-  /** One very long token: hard cap topic head + ellipsis (cannot satisfy inner word-boundary rule). */
   const headBudget = Math.max(0, max - ELLIPSIS.length);
+  /** First try a clean boundary before ellipsis (`…` consumes one visible slot toward `max`). */
+  const wordish = shortenBeforeBoundaryExclusive(t, Math.min(TITLE_UNSUFFIXED_TOPIC_MAX, headBudget));
+  if (wordish)
+    return stripTrailingSeparators(`${stripTrailingSeparators(wordish)}${ELLIPSIS}`);
+  /** One very long token: hard cap topic head + ellipsis (cannot satisfy inner word-boundary rule). */
   return stripTrailingSeparators(`${stripTrailingSeparators(t.slice(0, headBudget))}${ELLIPSIS}`);
 }
 

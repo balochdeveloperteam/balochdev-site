@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { PRODUCTS } from '../data/studio';
 import BrandLogo from './BrandLogo';
 import ThemeToggle from './ThemeToggle';
 import SocialLinksRow from './SocialLinksRow';
@@ -10,10 +11,12 @@ const nav = [
     to: '/services/',
     label: 'Services',
     children: [
-      { to: '/services/practice/ai/', label: 'AI & Intelligence' },
-      { to: '/services/practice/build/', label: 'Build · Product' },
-      { to: '/services/practice/automate/', label: 'Automate · Ops' },
-      { to: '/services/practice/design/', label: 'Design · Craft' },
+      { to: '/services/web/', label: 'Websites & SaaS' },
+      { to: '/apps/', label: 'Mobile app development' },
+      { to: '/services/ai-development/', label: 'AI & automation' },
+      { to: '/services/ecommerce/', label: 'E-commerce' },
+      { to: '/services/ux-ui/', label: 'UX and UI design' },
+      { to: '/#payment-options', label: 'Payment options' },
       { to: '/services/', label: 'View all services', viewAll: true },
     ],
   },
@@ -30,37 +33,36 @@ const nav = [
     ],
   },
   {
-    to: '/apps/',
-    label: 'Apps',
+    to: '/apps/#studio-apps',
+    label: 'Products & apps',
     children: [
-      { to: '/apps/', label: 'Mobile apps overview' },
-      { to: '/services/android-app-development/', label: 'Android development' },
-      { to: '/services/mvp-development/', label: 'MVP builds' },
-      { to: '/apps/', label: 'View all apps', viewAll: true },
+      ...[PRODUCTS.bezan, PRODUCTS.suroz, PRODUCTS.darman, PRODUCTS.findus, PRODUCTS.codemaster, PRODUCTS.mart]
+        .map(({ name, project }) => ({ to: project, label: name })),
+      { to: '/apps/#studio-apps', label: 'View all products', viewAll: true },
     ],
   },
   {
     to: '/portfolio/',
-    label: 'Portfolio',
+    label: 'Projects',
     children: [
-      { to: '/projects/soroz/', label: 'Suroz AI' },
-      { to: '/projects/mango-restaurant/', label: 'ManGo Restaurant' },
-      { to: '/projects/theory-of-you/', label: 'Theory of You' },
-      { to: '/projects/doch/', label: 'DOCH' },
-      { to: '/projects/iinta/', label: 'iinta.ca' },
-      { to: '/projects/toledo-locks/', label: 'Toledo & Co.' },
+      { to: '/projects/kebriya/', label: 'Kebriya' },
+      { to: '/projects/doha-gardening/', label: 'Doha Gardening' },
+      { to: '/projects/rimdan/', label: 'Rimdan DMS' },
       { to: '/projects/shabash/', label: 'Shbash' },
-      { to: '/portfolio/', label: 'View all portfolio', viewAll: true },
+      { to: '/projects/mango-restaurant/', label: 'ManGo Restaurant' },
+      { to: '/#portfolio-monograph', label: 'Portfolio presentation' },
+      { to: '/portfolio/', label: 'View all projects', viewAll: true },
     ],
   },
   {
     to: '/about/',
     label: 'About',
     children: [
-      { to: '/about/', label: 'About us' },
+      { to: '/about/', label: 'Meet the team' },
+      { to: '/#home-network', label: 'Global reach' },
+      { to: '/#home-trust', label: 'Clients & platforms' },
       { to: '/faq/', label: 'FAQ' },
       { to: '/contact/', label: 'Contact us' },
-      { to: '/about/', label: 'View all about', viewAll: true },
     ],
   },
   { to: '/blog/', label: 'Blog' },
@@ -70,6 +72,8 @@ export default function ShellHeader() {
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(null);
   const [desktopMenu, setDesktopMenu] = useState(null);
+  const menuToggle = useRef(null);
+  const drawerClose = useRef(null);
   const loc = useLocation();
 
   useEffect(() => {
@@ -78,12 +82,21 @@ export default function ShellHeader() {
     setDesktopMenu(null);
   }, [loc.pathname, loc.hash, loc.search]);
 
+  useEffect(() => {
+    if (open) drawerClose.current?.focus();
+  }, [open]);
+
+  const closeDrawer = () => {
+    setOpen(false);
+    setMobileOpen(null);
+    menuToggle.current?.focus();
+  };
+
   return (
     <>
       <div
         className={`ndx-mobile-backdrop ${open ? 'open' : ''}`}
-        onClick={() => setOpen(false)}
-        onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+        onClick={closeDrawer}
         role="presentation"
       />
       <header className="ndx-header">
@@ -97,33 +110,49 @@ export default function ShellHeader() {
                   key={item.to}
                   className={`ndx-nav-item ndx-nav-item--has-menu${desktopMenu === item.to ? ' is-open' : ''}`}
                   onMouseEnter={() => setDesktopMenu(item.to)}
-                  onMouseLeave={() => setDesktopMenu(null)}
+                  onMouseLeave={(event) => {
+                    if (!event.currentTarget.contains(document.activeElement)) setDesktopMenu(null);
+                  }}
+                  onFocus={() => setDesktopMenu(item.to)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setDesktopMenu(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape') return;
+                    event.currentTarget.querySelector('.ndx-nav-link')?.focus();
+                    setDesktopMenu(null);
+                  }}
                 >
                   <NavLink
                     to={item.to}
                     className={({ isActive }) => `ndx-nav-link${isActive ? ' active' : ''}`}
                     onClick={() => setDesktopMenu(null)}
+                    aria-expanded={desktopMenu === item.to}
                   >
                     {item.label}
                     <span className="bx bx-chevron-down ndx-nav-caret" aria-hidden />
                   </NavLink>
-                  <div className="ndx-nav-dropdown" role="menu">
-                    {item.children.map((child) => (
-                      <NavLink
-                        key={`${child.to}-${child.label}`}
-                        to={child.to}
-                        role="menuitem"
-                        onClick={() => setDesktopMenu(null)}
-                        className={({ isActive }) =>
-                          `ndx-nav-dropdown__link${child.viewAll ? ' ndx-nav-dropdown__link--all' : ''}${
-                            isActive && !child.viewAll ? ' active' : ''
-                          }`
-                        }
-                      >
-                        <span>{child.label}</span>
-                        {child.viewAll ? <span className="bx bx-right-arrow-alt" aria-hidden /> : null}
-                      </NavLink>
-                    ))}
+                  <div className="ndx-nav-dropdown">
+                    {item.children.map((child) => {
+                      const fragment = child.to.split('#')[1];
+                      const matchingSection = !fragment || loc.hash === `#${fragment}`;
+                      return (
+                        <NavLink
+                          key={`${child.to}-${child.label}`}
+                          to={child.to}
+                          aria-current={fragment ? (matchingSection ? 'location' : false) : 'page'}
+                          onClick={() => setDesktopMenu(null)}
+                          className={({ isActive }) => {
+                            const modifier = child.viewAll ? ' ndx-nav-dropdown__link--all' : '';
+                            const active = isActive && matchingSection && !child.viewAll ? ' active' : '';
+                            return `ndx-nav-dropdown__link${modifier}${active}`;
+                          }}
+                        >
+                          <span>{child.label}</span>
+                          {child.viewAll ? <span className="bx bx-right-arrow-alt" aria-hidden /> : null}
+                        </NavLink>
+                      );
+                    })}
                   </div>
                 </div>
               ) : (
@@ -145,9 +174,11 @@ export default function ShellHeader() {
                 AI estimate
               </NavLink>
               <button
+                ref={menuToggle}
                 type="button"
                 className="ndx-menu-toggle"
                 aria-expanded={open}
+                aria-controls="mobile-nav"
                 aria-label={open ? 'Close menu' : 'Open menu'}
                 onClick={() => setOpen((v) => !v)}
               >
@@ -162,11 +193,12 @@ export default function ShellHeader() {
         <ThemeToggle />
       </aside>
 
-      <div className={`ndx-mobile-drawer ${open ? 'open' : ''}`} id="mobile-nav">
+      <nav className={`ndx-mobile-drawer ${open ? 'open' : ''}`} id="mobile-nav" aria-label="Mobile navigation" inert={!open} onKeyDown={(event) => event.key === 'Escape' && closeDrawer()}>
         <button
+          ref={drawerClose}
           type="button"
           className="ndx-mobile-drawer__close"
-          onClick={() => setOpen(false)}
+          onClick={closeDrawer}
           aria-label="Close menu"
         >
           <span className="bx bx-x" aria-hidden />
@@ -247,7 +279,7 @@ export default function ShellHeader() {
         <NavLink to="/login" className="ndx-mobile-drawer__admin" onClick={() => setOpen(false)}>
           Admin
         </NavLink>
-      </div>
+      </nav>
     </>
   );
 }

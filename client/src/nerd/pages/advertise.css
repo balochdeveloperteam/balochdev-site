@@ -99,15 +99,6 @@
   color: var(--ndx-dim);
 }
 
-.ndx-advertise__payments {
-  margin: 0;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.9375rem;
-  color: var(--ndx-dim);
-}
 
 .ndx-advertise__cta {
   margin-top: 3rem;

@@ -1,26 +1,122 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { TbArrowUpRight, TbBrain, TbBrowser, TbDeviceMobile, TbFileText, TbShoppingBag } from 'react-icons/tb';
 import { fetchPublishedPosts } from '../../lib/blogData';
 import { blogImageUrl } from '../lib/blogImages.js';
 import BookCallButton from '../components/bookCall/BookCallButton';
-import ProductDirectory from '../components/ProductDirectory';
+import FaqAccordion, { faqPageJsonLd } from '../components/FaqAccordion';
+import HomeHero from '../components/home/HomeHero';
+import HomeNetwork from '../components/home/HomeNetwork';
+import HomeProducts from '../components/home/HomeProducts';
+import RecognitionBadges from '../components/home/RecognitionBadges';
+import PartnerBrandsGrid from '../components/PartnerBrandsGrid';
+import PaymentMethods from '../components/PaymentMethods';
 import PortfolioMonograph from '../components/PortfolioMonograph';
-import StudioProfiles from '../components/StudioProfiles';
+import StudioProfiles, { StudioListings } from '../components/StudioProfiles';
+import { HOME_FAQS } from '../data/homeFaqs';
 import projects from '../data/projects';
-import { CLIENT_DOCUMENTS, PRODUCTS, STUDIO_OFFICES } from '../data/studio';
+import { CLIENT_DOCUMENTS } from '../data/studio';
 import Seo from '../seo/Seo';
 import { organizationJsonLd } from '../seo/siteSeo';
+import './home.css';
 
 const SERVICES = [
-  { title: 'Web and SaaS development', href: '/services/web/', description: 'Custom websites, customer portals, dashboards, and full-stack applications.' },
-  { title: 'Mobile app development', href: '/apps/', description: 'Android, iOS, and cross-platform development, from design to store release.' },
-  { title: 'AI development and integration', href: '/services/ai-development/', description: 'AI assistants, document search, multilingual features, and workflow automation.' },
-  { title: 'E-commerce development', href: '/services/ecommerce/', description: 'Storefronts, checkout, payment integrations, and order management.' },
+  { title: 'Website development', href: '/services/web/', Icon: TbBrowser, description: 'Custom websites, SaaS products, customer portals, and dashboards.' },
+  { title: 'Mobile app development', href: '/apps/', Icon: TbDeviceMobile, description: 'Android, iOS, and cross-platform apps, from design to store release.' },
+  { title: 'AI & automation', href: '/services/ai-development/', Icon: TbBrain, description: 'AI assistants, document search, multilingual features, and workflow automation.' },
+  { title: 'E-commerce', href: '/services/ecommerce/', Icon: TbShoppingBag, description: 'Storefronts, checkout, payment integrations, and order management.' },
 ];
 
 const WORK = ['kebriya', 'doha-gardening', 'rimdan', 'shabash']
   .map((slug) => projects.find((project) => project.slug === slug))
   .filter(Boolean);
+
+function HomeTrust() {
+  return (
+    <section className="ndx-front-section ndx-front-trust" aria-labelledby="home-trust">
+      <div className="ndx-container ndx-front-wide">
+        <h2 className="ndx-h2" id="home-trust">Clients, collaborators &amp; platforms</h2>
+        <RecognitionBadges />
+        <PartnerBrandsGrid className="ndx-front-partner-logos" />
+        <StudioListings />
+      </div>
+    </section>
+  );
+}
+
+function HomeServices() {
+  return (
+    <section className="ndx-front-section" aria-labelledby="our-services">
+      <div className="ndx-container ndx-front-wide">
+        <header className="ndx-front-section__head">
+          <div>
+            <h2 className="ndx-h2" id="our-services">Website, app &amp; software development</h2>
+            <p>Launch a new product or improve the one you have. We handle design, development, and ongoing support.</p>
+          </div>
+          <Link className="ndx-btn ndx-btn-primary" to="/services/">Explore all services <TbArrowUpRight aria-hidden /></Link>
+        </header>
+        <div className="ndx-front-services__list">
+          {SERVICES.map((service) => (
+            <Link to={service.href} key={service.href} className="ndx-front-service">
+              <span className="ndx-front-service__icon"><service.Icon aria-hidden /></span>
+              <div><h3>{service.title}</h3><p>{service.description}</p></div>
+              <TbArrowUpRight className="ndx-front-service__arrow" aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomeProjects() {
+  return (
+    <section className="ndx-front-section" aria-labelledby="selected-work">
+      <div className="ndx-container ndx-front-wide">
+        <header className="ndx-front-section__head">
+          <h2 className="ndx-h2" id="selected-work">Selected client projects</h2>
+          <Link className="ndx-btn" to="/portfolio/">See all projects <TbArrowUpRight aria-hidden /></Link>
+        </header>
+        <div className="ndx-front-projects">
+          {WORK.map((project) => (
+            <article key={project.slug}>
+              <Link to={'/projects/' + project.slug + '/'} className="ndx-front-project">
+                <div className="ndx-front-project__art">
+                  {project.cover && <img src={project.cover} alt="" loading="lazy" decoding="async" />}
+                </div>
+                <div className="ndx-front-project__copy">
+                  <p className="ndx-front-kicker">{project.industry}</p>
+                  <h3>{project.title}</h3>
+                  <p className="ndx-front-project__summary">{project.tagline}</p>
+                </div>
+                <TbArrowUpRight className="ndx-front-project__arrow" aria-hidden />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomeFaq() {
+  return (
+    <section className="ndx-front-section" aria-labelledby="home-faq">
+      <div className="ndx-container ndx-front-wide ndx-front-faq">
+        <div>
+          <h2 className="ndx-h2" id="home-faq">Before we work together</h2>
+          <div className="ndx-front-documents">
+            <h3>What you receive</h3>
+            <ul>
+              {CLIENT_DOCUMENTS.map(({ title }) => <li key={title}><TbFileText aria-hidden /> {title}</li>)}
+            </ul>
+          </div>
+        </div>
+        <FaqAccordion items={HOME_FAQS} defaultOpenIndex={0} />
+      </div>
+    </section>
+  );
+}
 
 function RecentArticles() {
   const [articles, setArticles] = useState([]);
@@ -37,18 +133,20 @@ function RecentArticles() {
   }, []);
 
   return (
-    <section className="ndx-studio-section" aria-labelledby="recent-articles">
-      <div className="ndx-container">
-        <h2 className="ndx-h2" id="recent-articles">Recent articles</h2>
-        <div className="ndx-studio-grid">
+    <section className="ndx-front-section" aria-labelledby="recent-articles">
+      <div className="ndx-container ndx-front-wide">
+        <header className="ndx-front-section__head">
+          <h2 className="ndx-h2" id="recent-articles">Recent articles</h2>
+          <Link className="ndx-btn" to="/blog/">Read the blog <TbArrowUpRight aria-hidden /></Link>
+        </header>
+        <div className="ndx-front-articles">
           {articles.map((article) => (
-            <article key={article.slug} className="ndx-studio-card">
+            <article key={article.slug}>
               {article.cover_image_url && <img src={blogImageUrl(article.cover_image_url, 640)} alt={article.cover_image_alt || ''} loading="lazy" width={640} height={360} />}
               <h3><Link to={'/blog/' + article.slug + '/'}>{article.title}</Link></h3>
             </article>
           ))}
         </div>
-        <Link className="ndx-btn" to="/blog/">Read the blog</Link>
       </div>
     </section>
   );
@@ -56,121 +154,34 @@ function RecentArticles() {
 
 export default function NHome() {
   return (
-    <div className="ndx-studio-home">
+    <div className="ndx-home ndx-studio-home">
       <Seo
         title="BalochDev | Custom Web, Mobile App & AI Development"
         description="BalochDev builds custom websites, mobile apps, and multilingual AI products. See our work, meet the team, or request a project estimate."
         canonicalPath="/"
-        jsonLd={organizationJsonLd}
+        jsonLd={[organizationJsonLd, faqPageJsonLd(HOME_FAQS)]}
       />
-      <section className="ndx-studio-hero">
-        <div className="ndx-container">
-          <h1 className="ndx-h1">Custom web, mobile, and AI development</h1>
-          <p className="ndx-lead">We help businesses turn a brief into a working product. Get a clear scope, meet the team doing the work, and keep ownership of your code.</p>
-          <div className="ndx-rich-actions">
-            <BookCallButton className="ndx-btn ndx-btn-primary" />
-            <Link to="/portfolio/" className="ndx-btn">See our work</Link>
-            <Link to="/estimate/" className="ndx-btn">Get a project estimate</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="ndx-studio-section" aria-labelledby="bezan-launch">
-        <div className="ndx-container">
-          <div className="ndx-studio-banner">
-            <div>
-              <img className="ndx-studio-banner__logo" src={PRODUCTS.bezan.logo} alt="" width={48} height={48} loading="lazy" />
-              <h2 className="ndx-h2" id="bezan-launch">Meet Bezan AI</h2>
-              <p>{PRODUCTS.bezan.description}</p>
-              <a className="ndx-btn ndx-btn-primary" href={PRODUCTS.bezan.website}>Open Bezan AI</a>
-            </div>
-            <img className="ndx-studio-banner__art" src="/project-media/bezan-ai/01.webp" alt="Bezan AI workspace on a laptop and phone" width={1366} height={768} loading="lazy" />
-          </div>
-        </div>
-      </section>
-
-      <section className="ndx-studio-section" aria-labelledby="our-mission">
-        <div className="ndx-container ndx-studio-split">
-          <h2 className="ndx-h2" id="our-mission">Useful software in more languages</h2>
-          <div>
-            <p className="ndx-lead">Our mission is to build practical products for clients worldwide and make Balochi easier to use in digital life. Our work spans multilingual AI, music, healthcare, and local services.</p>
-            <Link to="/about/" className="ndx-btn">Meet BalochDev</Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="ndx-studio-section" aria-labelledby="our-services">
-        <div className="ndx-container">
-          <h2 className="ndx-h2" id="our-services">Services</h2>
-          <div className="ndx-studio-grid">
-            {SERVICES.map(({ title, href, description }) => (
-              <article className="ndx-studio-card" key={href}>
-                <h3><Link to={href}>{title}</Link></h3>
-                <p>{description}</p>
-              </article>
-            ))}
-          </div>
-          <Link className="ndx-btn" to="/services/">Explore all services</Link>
-        </div>
-      </section>
-
-      <section className="ndx-studio-section" aria-labelledby="our-products">
-        <div className="ndx-container">
-          <h2 className="ndx-h2" id="our-products">Our products</h2>
-          <ProductDirectory compact />
-          <Link className="ndx-btn" to="/apps/#studio-apps">See all products and apps</Link>
-        </div>
-      </section>
-
-      <section className="ndx-studio-section" aria-labelledby="selected-work">
-        <div className="ndx-container">
-          <h2 className="ndx-h2" id="selected-work">Selected projects</h2>
-          <div className="ndx-studio-grid">
-            {WORK.map((project) => (
-              <article className="ndx-studio-card" key={project.slug}>
-                {project.cover && <img src={project.cover} alt={project.title} loading="lazy" />}
-                <h3><Link to={'/projects/' + project.slug + '/'}>{project.title}</Link></h3>
-                <p>{project.industry}</p>
-              </article>
-            ))}
-          </div>
-          <Link className="ndx-btn" to="/portfolio/">See all projects</Link>
-        </div>
-      </section>
-
+      <HomeHero />
+      <HomeTrust />
+      <HomeServices />
+      <HomeProducts />
+      <HomeProjects />
       <PortfolioMonograph />
-
-      <section className="ndx-studio-section" aria-labelledby="client-documents">
-        <div className="ndx-container">
-          <h2 className="ndx-h2" id="client-documents">What you receive as a client</h2>
-          <div className="ndx-studio-grid">
-            {CLIENT_DOCUMENTS.map(({ title, description }) => (
-              <article className="ndx-studio-card" key={title}>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
-          </div>
+      <HomeNetwork />
+      <section className="ndx-front-section" aria-labelledby="payment-options">
+        <div className="ndx-container ndx-front-wide">
+          <header className="ndx-front-section__head"><h2 className="ndx-h2" id="payment-options">How you can pay</h2></header>
+          <PaymentMethods />
         </div>
       </section>
-
-      <section className="ndx-studio-section" aria-labelledby="our-offices">
-        <div className="ndx-container">
-          <h2 className="ndx-h2" id="our-offices">Where to meet us</h2>
-          <div className="ndx-studio-locations">
-            {STUDIO_OFFICES.map(({ id, city, region }) => <div key={id}><strong>{city}</strong><p>{region}</p></div>)}
-          </div>
-        </div>
-      </section>
-
+      <HomeFaq />
       <StudioProfiles />
-
       <RecentArticles />
-
-      <section className="ndx-studio-section">
-        <div className="ndx-container">
-          <h2 className="ndx-h2">Tell us what you want to build</h2>
-          <div className="ndx-rich-actions">
+      <section className="ndx-front-section ndx-front-cta" aria-labelledby="home-contact">
+        <div className="ndx-container ndx-front-wide">
+          <h2 className="ndx-h2" id="home-contact">Tell us what you want to build</h2>
+          <p>We build software for clients worldwide and make Balochi easier to use in digital life.</p>
+          <div className="ndx-front-actions">
             <BookCallButton className="ndx-btn ndx-btn-primary" />
             <Link className="ndx-btn" to="/proposal/">Send a project brief</Link>
           </div>
