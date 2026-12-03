@@ -67,7 +67,7 @@ export const STATIC_PUBLIC_PAGES_SEO = {
     canonicalPath: '/terms',
     metaTitle: 'Terms of Service \u2014 BalochDev',
     metaDescription:
-      'The terms governing use of BalochDev services and website. Read our service terms and conditions.',
+      'Read the terms for using BalochDev’s website and contracting our software services. The terms cover project scope, intellectual property, and liability.',
   },
   '/refund': {
     canonicalPath: '/refund',
@@ -79,7 +79,7 @@ export const STATIC_PUBLIC_PAGES_SEO = {
     canonicalPath: '/fulfilment',
     metaTitle: 'Fulfilment Policy \u2014 BalochDev',
     metaDescription:
-      'How BalochDev delivers and fulfils contracted software services, including timelines and handoff.',
+      'See how BalochDev delivers contracted software projects, from kickoff and milestone reviews to client acceptance, launch, and project handover.',
   },
   '/advertise': {
     canonicalPath: '/advertise',

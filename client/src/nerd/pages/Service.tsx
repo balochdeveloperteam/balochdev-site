@@ -850,7 +850,7 @@ export default function ServicesPage() {
   const reduced = useReducedMotion();
   const servicesTitle = "Services — AI, RAG, Web & App Development | BalochDev";
   const servicesDesc =
-    "Full-stack development services: AI agents, RAG pipelines, LLM chatbots, web apps, Android, SaaS and automation. Scoped delivery, weekly demos, clear handoff for international clients.";
+    "Explore BalochDev services for custom websites, mobile apps, SaaS, AI agents, RAG, and workflow automation. See what each project includes.";
 
   const jsonLd = useMemo(() => {
     let position = 0;

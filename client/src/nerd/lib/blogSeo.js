@@ -122,7 +122,7 @@ export function buildBlogBreadcrumbJsonLd(post) {
 
 export function blogSeoTitle(post) {
   const t = (post.meta_title || post.title || 'Blog').trim();
-  return t.includes('BalochDev') ? t : `${t} — BalochDev`;
+  return /\bBaloch\s*Dev\b/i.test(t) ? t : `${t} — BalochDev`;
 }
 
 export function blogSeoDescription(post) {
