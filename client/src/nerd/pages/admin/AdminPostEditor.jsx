@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { TbArrowLeft, TbSettings } from 'react-icons/tb';
 import { apiUrl } from '../../../lib/api';
 import { useAdmin } from './AdminContext';
+import { BLOG_IMAGE_ACCEPT, uploadBlogImage } from './blogImageUpload.js';
 import BlogBlockEditor, { BlogEditorToolbar, useBlogBlockEditor } from './components/BlogBlockEditor';
 import AdminEditorErrorBoundary from './components/AdminEditorErrorBoundary';
 import PostMetaDrawer from './components/PostMetaDrawer';
@@ -52,6 +53,7 @@ function emptyForm() {
     related_slugs: [],
     status: 'draft',
     published_at_local: '',
+    published_at_original: '',
     author_name: 'BalochDev',
     author_member_id: null,
     caption_text: '',
@@ -78,25 +80,13 @@ function postToForm(post) {
     related_slugs: post.related_slugs || [],
     status: post.status || (post.published ? 'published' : 'draft'),
     published_at_local: toLocalInput(post.published_at),
+    published_at_original: post.published_at || '',
     author_name: post.author_name || 'BalochDev',
     author_member_id: post.author_member_id || null,
     caption_text: post.excerpt || '',
     caption_image_url: post.cover_image_url || '',
     caption_image_alt: post.cover_image_alt || '',
   };
-}
-
-async function uploadImage(token, file, folder = 'balochdev/blog') {
-  const formData = new FormData();
-  formData.append('image', file);
-  formData.append('folder', folder);
-  const res = await fetch(apiUrl('/api/uploads/image'), {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
-    body: formData,
-  });
-  if (!res.ok) throw new Error('Upload failed');
-  return res.json();
 }
 
 function statusLabel(status) {
@@ -310,6 +300,13 @@ export default function AdminPostEditor() {
         : '';
     }
 
+    let publishedAt;
+    if (form.published_at_local) {
+      publishedAt = form.published_at_local === toLocalInput(form.published_at_original)
+        ? form.published_at_original
+        : new Date(form.published_at_local).toISOString();
+    }
+
     return {
       title: form.title.trim(),
       slug: (form.slug || slugifyTitle(form.title)).trim(),
@@ -328,9 +325,7 @@ export default function AdminPostEditor() {
       status,
       author_name: form.author_name,
       author_member_id: form.author_member_id,
-      published_at: form.published_at_local
-        ? new Date(form.published_at_local).toISOString()
-        : undefined,
+      published_at: publishedAt,
     };
   };
 
@@ -400,15 +395,15 @@ export default function AdminPostEditor() {
     if (!token) return;
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    input.accept = BLOG_IMAGE_ACCEPT;
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
       try {
-        const { secureUrl } = await uploadImage(token, file);
+        const { secureUrl } = await uploadBlogImage(token, file);
         setForm((prev) => ({ ...prev, cover_image_url: secureUrl }));
-      } catch {
-        setErr('Cover upload failed');
+      } catch (error) {
+        setErr(error.message || 'Cover upload failed');
       }
     };
     input.click();
@@ -418,15 +413,15 @@ export default function AdminPostEditor() {
     if (!token) return;
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    input.accept = BLOG_IMAGE_ACCEPT;
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
       try {
-        const { secureUrl } = await uploadImage(token, file);
+        const { secureUrl } = await uploadBlogImage(token, file);
         setForm((prev) => ({ ...prev, caption_image_url: secureUrl }));
-      } catch {
-        setErr('Image upload failed');
+      } catch (error) {
+        setErr(error.message || 'Image upload failed');
       }
     };
     input.click();
@@ -501,7 +496,7 @@ export default function AdminPostEditor() {
         </div>
         {form.post_type === 'article' && editor ? (
           <div className="ndx-admin-editor-chrome-row ndx-admin-editor-chrome-row--toolbar">
-            <BlogEditorToolbar editor={editor} token={token} onNotify={(msg) => setErr(msg)} />
+            <BlogEditorToolbar editor={editor} token={token} />
           </div>
         ) : form.post_type === 'article' ? (
           <div className="ndx-admin-editor-chrome-row ndx-admin-editor-chrome-row--toolbar">

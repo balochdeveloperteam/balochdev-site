@@ -4,7 +4,9 @@ import { Link, useParams } from 'react-router-dom';
 import { apiUrl } from '../../lib/api';
 import { fetchPublishedPostBySlug, normalizePost } from '../../lib/blogData';
 import { blogCategoryUrl } from '../lib/blogCategories';
+import { blogImageUrl } from '../lib/blogImages.js';
 import {
+  blogArticleDates,
   blogSeoDescription,
   blogSeoTitle,
   buildBlogArticleJsonLd,
@@ -19,12 +21,11 @@ import BlogCard from './blog/BlogCard';
 import BlogComments from './blog/BlogComments';
 import BlogLikeButton from './blog/BlogLikeButton';
 import BlogArticleBody from './blog/BlogArticleBody';
-import BlogPostSidebar from './blog/BlogPostSidebar';
+import BlogAdSlot from './blog/BlogAdSlot';
 import BlogShareRow from './blog/BlogShareRow';
 import SocialLinksRow from '../components/SocialLinksRow';
 import { useBlogAds } from '../lib/useBlogAds';
 import './blog/blog.css';
-import BlogAdvertiseCta from './blog/BlogAdvertiseCta';
 
 const BOOTSTRAP_ID = 'balochdev-blog-bootstrap';
 
@@ -102,18 +103,13 @@ export default function NBlogPost() {
     if (!post) return [];
     const items = [
       { label: 'Home', to: '/' },
-      { label: 'Blog', to: '/blog' },
+      { label: 'Blog', to: '/blog/' },
     ];
     if (post.category) {
       items.push({ label: post.category, to: blogCategoryUrl(post.category) });
     }
     items.push({ label: post.title });
     return items;
-  }, [post]);
-
-  const sidebarRelated = useMemo(() => {
-    if (!post?.related_posts?.length) return [];
-    return post.related_posts.map((r) => ({ slug: r.slug, title: r.title }));
   }, [post]);
 
   if (missing) {
@@ -138,33 +134,25 @@ export default function NBlogPost() {
     );
   }
 
-  const ogImage = post.og_image_url || post.cover_image_url || undefined;
+  const ogImage = blogImageUrl(post.og_image_url || post.cover_image_url) || undefined;
+  const articleDates = blogArticleDates(post);
+  const publishedLabel = formatBlogDate(articleDates.published);
+  const modifiedLabel = formatBlogDate(articleDates.modified);
   const isImageCaption = post.post_type === 'image_caption';
 
   return (
-    <article className="ndx-section ndx-blog-article">
+    <article className="ndx-section ndx-blog-article ndx-blog-article--reading">
       <Seo
         title={blogSeoTitle(post)}
         description={blogSeoDescription(post)}
         canonicalPath={`/blog/${slug}`}
         ogImage={ogImage}
         type="article"
+        articleDates={articleDates}
         jsonLd={jsonLd}
       />
       <div className="ndx-container ndx-blog-article__wrap">
         <BlogBreadcrumb items={breadcrumbItems} />
-
-        {post.cover_image_url ? (
-          <div className="ndx-blog-article__hero">
-            <img
-              src={post.cover_image_url}
-              alt={post.cover_image_alt || post.title}
-              width={1200}
-              height={630}
-              loading="eager"
-            />
-          </div>
-        ) : null}
 
         <div className="ndx-blog-article__layout">
           <div className="ndx-blog-article__main">
@@ -182,10 +170,16 @@ export default function NBlogPost() {
               <div className="ndx-blog-article__byline">
                 <BlogAvatar name={post.author_name} url={post.author_avatar_url} />
                 <span>{post.author_name}</span>
-                {post.published_at ? (
+                {publishedLabel ? (
                   <>
                     <span aria-hidden>·</span>
-                    <time dateTime={post.published_at}>{formatBlogDate(post.published_at)}</time>
+                    <span>Published <time dateTime={articleDates.published}>{publishedLabel}</time></span>
+                  </>
+                ) : null}
+                {modifiedLabel && modifiedLabel !== publishedLabel ? (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span>Updated <time dateTime={articleDates.modified}>{modifiedLabel}</time></span>
                   </>
                 ) : null}
                 {post.reading_time_minutes ? (
@@ -196,6 +190,20 @@ export default function NBlogPost() {
                 ) : null}
               </div>
             </header>
+
+            {post.cover_image_url ? (
+              <div className="ndx-blog-article__hero">
+                <img
+                  src={blogImageUrl(post.cover_image_url)}
+                  alt={post.cover_image_alt || post.title}
+                  width={1200}
+                  height={630}
+                  loading="eager"
+                />
+              </div>
+            ) : null}
+
+            {post.summary?.trim() && <p className="ndx-blog-article__summary">{post.summary.trim()}</p>}
 
             <BlogArticleBody
               html={post.body_html}
@@ -222,14 +230,9 @@ export default function NBlogPost() {
             />
           </div>
 
-          <BlogPostSidebar
-            summary={post.summary}
-            relatedPosts={sidebarRelated}
-            sidebarAdA={ads?.post_sidebar_a}
-          />
         </div>
 
-        <BlogAdvertiseCta />
+        <BlogAdSlot ad={ads?.post_sidebar_a} variant="sidebar" />
 
         {post.related_posts?.length ? (
           <section className="ndx-blog-related" aria-labelledby="related-heading">

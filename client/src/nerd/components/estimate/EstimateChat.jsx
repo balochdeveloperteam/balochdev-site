@@ -14,6 +14,7 @@ import {
   utcDayKey,
 } from '../../lib/estimateSession';
 import { isSkip, validateEstimateField } from '../../lib/estimateValidation';
+import { estimateTotals, formatUsd } from '../../lib/estimateTotals';
 import { useBookCall } from '../bookCall/BookCallContext';
 import botLogo from '../../../assets/BalochDevLogo/botlogo.webp';
 
@@ -99,14 +100,14 @@ function buildFileContext(attachments) {
 const STEPS = [
   {
     id: 'name',
-    bot: 'Hi — I’m the BalochDev estimate assistant. What’s your full name? (first and last)',
+    bot: 'What name should we use for your estimate?',
     placeholder: 'e.g. Sara Khan',
     required: true,
     inputType: 'text',
   },
   {
     id: 'email',
-    bot: (answers) => `Nice to meet you${answers.name ? `, ${answers.name}` : ''}. What’s the best email for the report?`,
+    bot: (answers) => `Nice to meet you${answers.name ? `, ${answers.name}` : ''}. What’s your email for this project request?`,
     placeholder: 'you@company.com',
     required: true,
     inputType: 'email',
@@ -129,8 +130,8 @@ const STEPS = [
   },
   {
     id: 'budget',
-    bot: 'Any budget band in mind? Optional — helps us match our catalog (entry work from about $300).',
-    placeholder: 'e.g. $300–$2k or $5k–$15k (optional)',
+    bot: 'Do you have a budget range in mind? You can skip this if you’re unsure.',
+    placeholder: 'Budget range (optional)',
     required: false,
     inputType: 'text',
     optional: true,
@@ -148,18 +149,8 @@ function resolveBotText(step, answers) {
   return typeof step.bot === 'function' ? step.bot(answers) : step.bot;
 }
 
-function formatUsd(n) {
-  const v = Number(n);
-  if (!Number.isFinite(v)) return '—';
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(v);
-}
-
 function defaultMessages() {
-  return [{ id: 'b0', role: 'bot', text: resolveBotText(STEPS[0], {}) }];
+  return [{ id: 'welcome', role: 'bot', text: 'What are you building? Ask about scope or options, or choose Create estimate when you’re ready for a priced report.' }];
 }
 
 function readChatFromSession() {
@@ -251,6 +242,8 @@ export default function EstimateChat({
   const [draft, setDraft] = useState(() => restored?.draft ?? '');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(() => restored?.done ?? false);
+  const [creating, setCreating] = useState(() =>
+    Boolean(restored?.answers?.name || restored?.messages?.some((message) => message.channel === 'estimate' || message.id === 'b0')));
   const [projects, setProjects] = useState(() => listEstimateProjects());
   const [attachments, setAttachments] = useState([]);
   const [attachBusy, setAttachBusy] = useState(false);
@@ -261,7 +254,7 @@ export default function EstimateChat({
 
   const step = STEPS[stepIndex];
   // Allow attaching anytime during an open chat (used when the brief is submitted).
-  const canAttachFiles = !done;
+  const canAttachFiles = !done && creating;
   const dailyLimit = typeof limit === 'number' && limit > 0 ? limit : 3;
   const remainingCount = typeof remaining === 'number' ? remaining : null;
   const usedCount =
@@ -304,7 +297,7 @@ export default function EstimateChat({
 
   useEffect(() => {
     if (!loading && !done) inputRef.current?.focus();
-  }, [stepIndex, loading, done, projectId]);
+  }, [stepIndex, loading, done, projectId, creating]);
 
   const append = (msg) => {
     setMessages((prev) => [...prev, { id: `${msg.role}-${Date.now()}-${prev.length}`, ...msg }]);
@@ -419,13 +412,18 @@ export default function EstimateChat({
       applyResponseQuota(data);
       if (!res.ok) {
         const errMsg = data.error || 'Something went wrong';
+        setDraft(finalAnswers.brief);
         onError?.(errMsg);
         append({ role: 'bot', text: errMsg });
         return;
       }
       const report = data.report;
-      const low = formatUsd(report?.totals?.low);
-      const high = formatUsd(report?.totals?.high);
+      if (!report || typeof report !== 'object') throw new Error('Empty estimate');
+      const totals = estimateTotals(report);
+      const oneTime = totals.high > 0 ? `${formatUsd(totals.low)}–${formatUsd(totals.high)} one-time` : '';
+      const monthly = totals.monthlyHigh > 0
+        ? `${formatUsd(totals.monthlyLow)}–${formatUsd(totals.monthlyHigh)} per month` : '';
+      const prices = [oneTime, monthly].filter(Boolean).join(' plus ');
       const title = report?.meta?.projectTitle || 'your project';
       const left = typeof data.remaining === 'number' ? data.remaining : remainingCount;
       const fileNote = attachments.length
@@ -433,7 +431,7 @@ export default function EstimateChat({
         : '';
       append({
         role: 'bot',
-        text: `Here’s a catalog-based ballpark for ${title}: ${low}–${high} USD. Full breakdown is below — this isn’t a formal quote.${fileNote}${
+        text: `Your estimate for ${title} is ready.${prices ? ` The range is ${prices} in USD.` : ''} You can review the scope and download the PDF below.${fileNote}${
           typeof left === 'number' ? ` You have ${left} of ${dailyLimit} free estimates left today.` : ''
         }`,
       });
@@ -443,7 +441,8 @@ export default function EstimateChat({
       onReport?.(report);
       refreshProjects();
     } catch {
-      const errMsg = 'Network error — try again or email team@balochdev.com';
+      setDraft(finalAnswers.brief);
+      const errMsg = 'The estimate could not be generated. Your brief is ready to retry, or you can email team@balochdev.com.';
       onError?.(errMsg);
       append({ role: 'bot', text: errMsg });
     } finally {
@@ -479,15 +478,55 @@ export default function EstimateChat({
     if (nextIndex < STEPS.length) {
       setStepIndex(nextIndex);
       append({ role: 'bot', text: resolveBotText(STEPS[nextIndex], nextAnswers) });
+      if (STEPS[nextIndex].id === 'brief') {
+        const briefFromChat = messages
+          .filter((message) => message.channel === 'question' && message.role === 'user')
+          .map(({ text }) => text)
+          .join('\n')
+          .slice(0, 4000);
+        setDraft(briefFromChat);
+      }
       return;
     }
 
     await submitEstimate(nextAnswers);
   };
 
+  const sendQuestion = async () => {
+    const text = draft.trim();
+    if (!text || loading) return;
+    const question = { role: 'user', text, channel: 'question' };
+    const history = messages.filter((message) => message.channel === 'question');
+    append(question);
+    setDraft('');
+    setLoading(true);
+    try {
+      const res = await fetch(apiUrl('/api/estimate/chat'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [...history, question].slice(-12).map(({ role, text }) => ({ role, text })) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.reply) throw new Error(data.error || 'Chat is temporarily unavailable. You can still create an estimate.');
+      append({ role: 'bot', text: data.reply, channel: 'question' });
+    } catch (error) {
+      append({ role: 'bot', text: error.message || 'Chat is temporarily unavailable.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startEstimate = () => {
+    setCreating(true);
+    if (draft.trim()) append({ role: 'user', text: draft.trim(), channel: 'question' });
+    setDraft('');
+    append({ role: 'bot', text: resolveBotText(step, answers), channel: 'estimate' });
+  };
+
   const onFormSubmit = (e) => {
     e.preventDefault();
-    advance(draft);
+    if (creating) advance(draft);
+    else sendQuestion();
   };
 
   return (
@@ -556,7 +595,6 @@ export default function EstimateChat({
                 <>{dailyLimit} / day</>
               )}
             </span>
-            <span className="ndx-estimate-chat__status">Online</span>
           </div>
         </header>
 
@@ -592,6 +630,11 @@ export default function EstimateChat({
 
         {!done ? (
           <form className="ndx-estimate-chat__composer" onSubmit={onFormSubmit}>
+            {!creating && (
+              <button type="button" className="ndx-btn ndx-estimate-chat__create" disabled={loading || quotaExhausted} onClick={startEstimate}>
+                Create estimate
+              </button>
+            )}
             {canAttachFiles && attachments.length > 0 ? (
               <ul className="ndx-estimate-chat__files" aria-label="Attached files for this chat">
                 {attachments.map((a) => (
@@ -637,15 +680,16 @@ export default function EstimateChat({
                   </button>
                 </>
               ) : null}
-              {step?.inputType === 'textarea' ? (
+              {!creating || step?.inputType === 'textarea' ? (
                 <textarea
                   ref={inputRef}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder={step.placeholder}
-                  rows={4}
+                  placeholder={creating ? step.placeholder : 'Ask about your project'}
+                  rows={creating ? 4 : 2}
+                  maxLength={creating ? 4000 : 1200}
                   disabled={loading}
-                  aria-label={step.placeholder}
+                  aria-label={creating ? step.placeholder : 'Ask about your project'}
                 />
               ) : (
                 <input

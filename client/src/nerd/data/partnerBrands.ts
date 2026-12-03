@@ -1,3 +1,5 @@
+import { PRODUCTS } from "./studio";
+
 export type PartnerBrand = {
   id: string;
   name: string;
@@ -62,10 +64,10 @@ export const PARTNER_BRANDS: PartnerBrand[] = [
   },
   {
     id: "soroz-ai",
-    name: "Soroz AI",
-    href: "https://zahirok-ai-frontend-bwhlov9xg-jaberb281-arts-projects.vercel.app/",
-    src: "/partners/soroz-ai.svg",
-    alt: "Soroz AI — multilingual music generation by BalochDev",
+    name: PRODUCTS.suroz.name,
+    href: PRODUCTS.suroz.website,
+    src: PRODUCTS.suroz.logo,
+    alt: "Suroz AI — multilingual music generation by BalochDev",
   },
   {
     id: "adam-holland",

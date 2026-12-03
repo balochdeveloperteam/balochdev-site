@@ -160,7 +160,6 @@ function TeamPhoto({ name, role, image }: { name: string; role: string; image: s
   return (
     <div className="ndx-about-team-photo ndx-about-team-photo--placeholder" aria-hidden>
       <span className="ndx-about-team-photo__initials">{initials}</span>
-      <span className="ndx-about-team-photo__soon">Photo soon</span>
     </div>
   );
 }
@@ -218,7 +217,7 @@ export default function AboutPage() {
                 >
                   Since 2024 we have shipped production web, mobile, and AI products for clients worldwide —
                   while advancing <strong>Balochi language technology</strong> with community partners. 20+ senior
-                  specialists. A 14+ core team you actually meet.
+                  specialists. Meet the core team responsible for your project.
                 </motion.p>
                 <motion.div
                   className="ndx-rich-actions"
@@ -309,7 +308,7 @@ export default function AboutPage() {
                 the process is tighter, not because we skip craft.
               </p>
               <p className="ndx-about-founder__story">
-                The part I am proudest of is quieter: a core team of 14+ people who stay on the work, 20+
+                The part I am proudest of is quieter: a core team that stays on the work and 20+
                 senior specialists we can call in, and partners who trust us with real products. If you are
                 reading this far, thank you. Tell us what you want to ship — we will tell you honestly whether
                 we can help. — Adeel
@@ -401,11 +400,10 @@ export default function AboutPage() {
               Meet our team
             </p>
             <h2 className="ndx-h2" style={{ marginBottom: "0.4rem" }}>
-              14+ core. <em>20+ specialists.</em>
+              Meet the core team
             </h2>
             <p className="ndx-group-sub" style={{ maxWidth: "42rem", marginBottom: "1.75rem" }}>
-              Senior people on every project. One client at a time when it matters. Photos are our real team —
-              say hello if you want to collaborate.
+              Meet the engineers, designers, and creators behind our work.
             </p>
             <div className="ndx-about-team-grid">
               {TEAM_MEMBERS.map((m, i) => (
@@ -419,8 +417,9 @@ export default function AboutPage() {
                   <TeamPhoto name={m.name} role={m.role} image={m.image} />
                   <div className="ndx-about-team-card__body">
                     <h3>{m.name}</h3>
-                    <p className="ndx-about-team-card__role">{m.role}</p>
-                    <p className="ndx-about-team-card__bio">{m.bio}</p>
+                    {m.role && <p className="ndx-about-team-card__role">{m.role}</p>}
+                    {m.bio && <p className="ndx-about-team-card__bio">{m.bio}</p>}
+                    {!m.image && <p className="ndx-about-team-card__role">Photo coming soon</p>}
                   </div>
                 </motion.article>
               ))}
@@ -441,10 +440,8 @@ export default function AboutPage() {
                 </h2>
                 <p className="ndx-about-presence__lead">
                   BalochDev is a remote-first custom software studio based in Balochistan. We ship web, mobile,
-                  and AI products for international clients — with async delivery across time zones and optional
-                  in-person meetups in Qatar, Bahrain, UAE, Iran, Russia, and Balochistan. Most of our client
-                  work comes from the United States, United Kingdom, Canada, and Europe, with 80+ projects
-                  completed since 2024.
+                  and AI products for international clients. We have offices in Quetta, Chabahar, Doha, and
+                  Chelyabinsk, with remote delivery across time zones.
                 </p>
                 <p className="ndx-about-presence__hint">
                   Hover any location to pin it on the map.
@@ -452,7 +449,7 @@ export default function AboutPage() {
 
                 <div className="ndx-about-presence__groups">
                   <div>
-                    <p className="ndx-about-presence__group-label">Meet in person</p>
+                    <p className="ndx-about-presence__group-label">Offices</p>
                     <div className="ndx-about-presence__pills" role="list">
                       {MEET_LOCATIONS.map((loc) => (
                         <button

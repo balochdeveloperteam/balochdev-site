@@ -6,6 +6,7 @@ import type { IconType } from "react-icons";
 import { useDataTheme } from "../hooks/useDataTheme";
 import Seo from "../seo/Seo";
 import { SITE_URL } from "../seo/siteSeo";
+import { TEAM_MEMBERS } from "../data/team.js";
 import logoBlack from "../../assets/BalochDevLogo/logo_black.svg";
 import logoWhite from "../../assets/BalochDevLogo/logo_white.svg";
 import logoOrange from "../../assets/BalochDevLogo/logo_orange.svg";
@@ -107,7 +108,7 @@ const heroStats = [
   { label: "Founded", value: "2024" },
   { label: "Projects", value: "150+" },
   { label: "Review", value: "4.8" },
-  { label: "Team", value: "14+" },
+  { label: "Team", value: String(TEAM_MEMBERS.length) },
 ];
 
 const practices: Practice[] = [

@@ -215,7 +215,7 @@ export default function ServiceDetailPage() {
               <Link to="/estimate/" className="ndx-btn">
                 AI estimate
               </Link>
-              <Link to={`/services#${page.practiceId}/`} className="ndx-btn">
+              <Link to={`/services/#${page.practiceId}`} className="ndx-btn">
                 View practice on services →
               </Link>
             </div>

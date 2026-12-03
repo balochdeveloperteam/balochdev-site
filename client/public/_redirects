@@ -37,6 +37,14 @@ http://balochdev.com/* https://balochdev.com/:splat 301
 /projects/toledo/  /projects/toledo-locks/  301
 /projects/soroz-ai  /projects/soroz/  301
 /projects/soroz-ai/  /projects/soroz/  301
+/projects/suroz  /projects/soroz/  301
+/projects/suroz/  /projects/soroz/  301
+/projects/suroz-ai  /projects/soroz/  301
+/projects/suroz-ai/  /projects/soroz/  301
+/soroz  /projects/soroz/  301
+/soroz/  /projects/soroz/  301
+/suroz  /projects/soroz/  301
+/suroz/  /projects/soroz/  301
 /projects/doch.com  /projects/doch/  301
 /projects/doch.com/  /projects/doch/  301
 

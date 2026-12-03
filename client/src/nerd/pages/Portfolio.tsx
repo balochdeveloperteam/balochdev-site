@@ -194,7 +194,7 @@ function ProjectCard({
               <rect x="17" y="17" width="18" height="18" stroke="currentColor" strokeWidth="1" style={{ color: "var(--ndx-accent)" }} />
             </svg>
             <span style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ndx-dim)", fontFamily: "var(--ndx-font-mono)" }}>
-              Coming soon
+              {p.title}
             </span>
           </div>
         )}
@@ -334,9 +334,10 @@ function ProjectCard({
               className="ndx-btn"
               style={{ fontSize: "0.8125rem" }}
             >
-              Open live preview →
+              {p.previewRequiresAccess ? "Open team preview" : p.live ? "Visit project" : "Open preview"}
             </a>
           )}
+          {p.androidUrl && <a href={p.androidUrl} target="_blank" rel="noopener noreferrer" className="ndx-btn">Google Play</a>}
         </div>
       </div>
 
@@ -417,10 +418,10 @@ export default function PortfolioPage() {
           {/* Left — copy */}
           <div className="ndx-rich-hero__copy">
             <motion.h1 className="ndx-h1" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.55 }}>
-              Work we're <em>proud of.</em>
+              Our projects
             </motion.h1>
             <motion.p className="ndx-lead" style={{ maxWidth: "52ch" }} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.07 }}>
-              Client deliveries, partner language-technology initiatives, and internal BalochDev products — all shipped, all in production. Honest case studies with measurable outcomes.
+              Explore client work, language technology, and products we’re building at BalochDev.
             </motion.p>
             <motion.div className="ndx-rich-actions" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.14 }}>
               <Link to="/proposal/" className="ndx-btn ndx-btn-primary">Start a project →</Link>

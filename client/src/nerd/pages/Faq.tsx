@@ -7,13 +7,14 @@ import FaqAccordion, { faqPageJsonLd } from "../components/FaqAccordion";
 import { STATIC_PUBLIC_PAGES_SEO } from "../seo/staticPublicPagesSeo.js";
 import { capDescription, metaTitleFromPublicBrief } from "../seo/seoFromData";
 import { FAQ_CATEGORIES, SITE_FAQS } from "../data/siteFaqs.js";
+import { TEAM_MEMBERS } from "../data/team.js";
 
 const FAQ_SEO = STATIC_PUBLIC_PAGES_SEO["/faq"];
 
 const HERO_STATS = [
   { value: "2024", label: "Founded" },
   { value: "20+", label: "Specialists" },
-  { value: "14+", label: "Core team" },
+  { value: String(TEAM_MEMBERS.length), label: "Core team" },
   { value: "AI", label: "In the toolchain" },
 ];
 

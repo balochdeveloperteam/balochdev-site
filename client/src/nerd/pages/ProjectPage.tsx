@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import projects from "../data/projects";
-import { initialsFromName, reviewsForProject } from "../data/projectReviews";
+import { STUDIO_GITHUB } from "../data/studio";
 import Seo from "../seo/Seo";
 import { SITE_URL } from "../seo/siteSeo";
 import { capDescription, capTitle } from "../seo/seoFromData";
@@ -215,9 +215,14 @@ export default function ProjectPage() {
       (typeof project.seoDescription === "string" && project.seoDescription.trim()) ||
       (typeof project.tagline === "string" && project.tagline.trim()) ||
       "";
-    if (!descRaw) return null;
+    const canonicalPath = `/projects/${project.slug}/`;
+    if (!descRaw) return {
+      title,
+      description: `${displayName} in the BalochDev project portfolio.`,
+      canonicalPath,
+      jsonLd: undefined,
+    };
     const description = capDescription(descRaw, 155);
-    const canonicalPath = `/projects/${project.slug}`;
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "CreativeWork",
@@ -230,12 +235,11 @@ export default function ProjectPage() {
 
   if (!project) return <Navigate to="/portfolio/" replace />;
 
-  const clientReviews = reviewsForProject(project.slug);
 
   return (
     <section className="ndx-section ndx-page-rich ndx-page-rich--apps" style={{ paddingTop: "1.65rem", paddingBottom: "3.5rem" }}>
       {seoHead ? (
-        <Seo title={seoHead.title} description={seoHead.description} canonicalPath={seoHead.canonicalPath} jsonLd={seoHead.jsonLd} />
+        <Seo title={seoHead.title} description={seoHead.description} canonicalPath={seoHead.canonicalPath} jsonLd={seoHead.jsonLd} noindex={!project.tagline} />
       ) : null}
       <div className="ndx-container">
 
@@ -270,7 +274,7 @@ export default function ProjectPage() {
           <div className="ndx-rich-hero__copy">
             <div className="ndx-rich-pill ndx-rich-pill--minimal" style={{ marginBottom: "1rem" }}>
               <span className="ndx-rich-pill-dot" aria-hidden />
-              {project.industry} · {project.year}
+              {[project.industry, project.year].filter(Boolean).join(" · ")}
             </div>
 
             <motion.h1
@@ -304,7 +308,7 @@ export default function ProjectPage() {
                 ...(project.duration ? [{ label: "Delivered in", value: project.duration }] : []),
                 ...(project.clientLocation ? [{ label: "Client region", value: project.clientLocation }] : []),
                 { label: "Category", value: project.industry },
-              ].map((m) => (
+              ].filter(({ value }) => Boolean(value)).map((m) => (
                 <div key={m.label}>
                   <p style={{ fontSize: "0.62rem", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--ndx-dim)", fontFamily: "var(--ndx-font-mono)", marginBottom: "0.25rem" }}>
                     {m.label}
@@ -345,16 +349,24 @@ export default function ProjectPage() {
                   rel="noopener noreferrer"
                   className="ndx-btn ndx-btn-primary"
                 >
-                  Open live preview →
+                  {project.previewRequiresAccess ? "Open team preview" : project.live ? "Visit project" : "Open preview"}
                 </a>
-              ) : (
-                <Link to="/proposal/" className="ndx-btn ndx-btn-primary">Build something similar →</Link>
-              )}
-              {project.liveUrl ? (
-                <Link to="/proposal/" className="ndx-btn">Build something similar →</Link>
+              ) : !project.androidUrl ? (
+                <a className="ndx-btn" href={STUDIO_GITHUB} target="_blank" rel="noopener noreferrer">BalochDev on GitHub</a>
               ) : null}
+              {project.androidUrl && (
+                <a href={project.androidUrl} className="ndx-btn" target="_blank" rel="noopener noreferrer">Google Play</a>
+              )}
+              {project.instagramUrl && (
+                <a href={project.instagramUrl} className="ndx-btn" target="_blank" rel="noopener noreferrer">Instagram</a>
+              )}
+              <Link to="/proposal/" className="ndx-btn">Build something similar</Link>
+              {project.articlePath && (
+                <Link to={project.articlePath} className="ndx-btn">Read about {project.title}</Link>
+              )}
               <BookCallButton className="ndx-btn">Book a call</BookCallButton>
             </motion.div>
+            {project.previewRequiresAccess && <p className="ndx-group-sub">The team preview requires an access code.</p>}
           </div>
 
           {/* Right — cover image */}
@@ -615,44 +627,6 @@ export default function ProjectPage() {
                   <span style={{ color: "#22c55e", flexShrink: 0, fontWeight: 700, fontSize: "0.85rem", marginTop: "0.1em" }} aria-hidden>✓</span>
                   <span style={{ fontSize: "0.8125rem", color: "var(--ndx-text)", lineHeight: 1.55, fontWeight: 500 }}>{r}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── Client stories (dummy until platform links) ─────────────── */}
-        {clientReviews.length > 0 && (
-          <div className="ndx-rich-block ndx-glass-section ndx-project-reviews" style={{ marginTop: "3rem" }}>
-            <p className="ndx-rich-pill ndx-rich-pill--minimal" style={{ marginBottom: "1rem" }}>
-              <span className="ndx-rich-pill-dot" aria-hidden />
-              Client stories
-            </p>
-            <h2 className="ndx-h2" style={{ maxWidth: "36rem", marginBottom: "0.45rem" }}>
-              What clients said about <em>this build.</em>
-            </h2>
-            <p style={{ fontSize: "0.875rem", color: "var(--ndx-muted)", maxWidth: "40rem", marginBottom: "1.35rem", lineHeight: 1.65 }}>
-              Placeholder quotes for layout — we will replace these with live Clutch, Upwork, GoodFirms, Trustpilot, and Fiverr reviews.
-            </p>
-            <div className="ndx-project-reviews__grid">
-              {clientReviews.map((r) => (
-                <blockquote key={r.id} className="ndx-project-reviews__card">
-                  <p className="ndx-project-reviews__stars" aria-label={`${r.rating} out of 5`}>
-                    {"★".repeat(r.rating)}
-                  </p>
-                  <p className="ndx-project-reviews__quote">“{r.quote}”</p>
-                  <footer className="ndx-project-reviews__author">
-                    <span className="ndx-project-reviews__avatar" aria-hidden>
-                      {initialsFromName(r.name)}
-                    </span>
-                    <span>
-                      <strong>{r.name}</strong>
-                      <span>
-                        {r.role} — {r.company}
-                      </span>
-                      <span className="ndx-project-reviews__platform">{r.platform} · draft</span>
-                    </span>
-                  </footer>
-                </blockquote>
               ))}
             </div>
           </div>

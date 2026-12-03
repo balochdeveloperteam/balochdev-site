@@ -7,7 +7,7 @@ export const STATIC_PUBLIC_PAGES_SEO = {
     canonicalPath: '/about',
     metaTitle: 'About BalochDev \u2014 Our Team & Mission',
     metaDescription:
-      'BalochDev — remote-first software studio in Balochistan. 80+ web, mobile & AI projects for clients in the US, UK, Canada & EU. In-person meets in Qatar, Bahrain, UAE, Iran, Russia & Balochistan.',
+      'Meet BalochDev’s web, mobile, and AI development team. We work worldwide with offices in Quetta, Chabahar, Doha, and Chelyabinsk.',
   },
   '/faq': {
     canonicalPath: '/faq',
@@ -29,9 +29,9 @@ export const STATIC_PUBLIC_PAGES_SEO = {
   },
   '/apps': {
     canonicalPath: '/apps',
-    metaTitle: 'Our Apps \u2014 BalochDev',
+    metaTitle: 'BalochDev Apps & Mobile App Development',
     metaDescription:
-      'Applications built and published by BalochDev, including Balochi language tools and Android apps. Real products, shipped and maintained.',
+      'Explore Bezan AI, Suroz AI, Darman, FindUs, and CodeMaster Pro. BalochDev also builds Android, iOS, and cross-platform apps for clients.',
   },
   '/portfolio': {
     canonicalPath: '/portfolio',
@@ -43,13 +43,13 @@ export const STATIC_PUBLIC_PAGES_SEO = {
     canonicalPath: '/contact',
     metaTitle: 'Contact BalochDev \u2014 Book a Call or Write the Team',
     metaDescription:
-      'Tell BalochDev what is on your roadmap. Book a 30-minute call or email team@balochdev.com — founder and senior engineers on the first conversation.',
+      'Tell us about your software project. Request a 30-minute call or email the BalochDev team. Offices in Quetta, Chabahar, Doha, and Chelyabinsk.',
   },
   '/estimate': {
     canonicalPath: '/estimate',
     metaTitle: 'Get a Project Estimate \u2014 BalochDev',
     metaDescription:
-      'Request a scoped estimate for your software project from BalochDev \u2014 AI, web, mobile or automation. Clear pricing, milestones and delivery expectations.',
+      'Discuss your web, mobile, or AI project with BalochDev’s estimate assistant and download an itemized PDF with one-time and monthly pricing.',
   },
   '/proposal': {
     canonicalPath: '/proposal',

@@ -21,6 +21,7 @@ import {
   TbTypography,
 } from 'react-icons/tb';
 import { apiUrl } from '../../../../lib/api';
+import { BLOG_IMAGE_ACCEPT, uploadBlogImage } from '../blogImageUpload.js';
 import AdminEditorModal from './editor/AdminEditorModal';
 import EditorToolbarPopover from './editor/EditorToolbarPopover';
 import { sanitizeBlogEditorHtml } from './editor/editorSanitize';
@@ -79,6 +80,9 @@ function ImageModalFields({
   imageUrl,
   imageAlt,
   imageCaption,
+  imageFile,
+  imageError,
+  onFileChange,
   libraryAssets,
   libraryLoading,
   libraryError,
@@ -91,6 +95,15 @@ function ImageModalFields({
   return (
     <>
       <div className="ndx-blog-editor-image-modes" role="tablist" aria-label="Image source">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'upload'}
+          className={`ndx-blog-editor-image-mode${mode === 'upload' ? ' is-active' : ''}`}
+          onClick={() => onModeChange('upload')}
+        >
+          Upload
+        </button>
         <button
           type="button"
           role="tab"
@@ -111,7 +124,20 @@ function ImageModalFields({
         </button>
       </div>
 
-      {mode === 'url' ? (
+      {mode === 'upload' ? (
+        <label className="ndx-admin-field">
+          <span>Image file</span>
+          <input
+            className="ndx-admin-input"
+            type="file"
+            accept={BLOG_IMAGE_ACCEPT}
+            onChange={(e) => onFileChange(e.target.files?.[0] || null)}
+          />
+          <p className="ndx-admin-field-hint">
+            {imageFile ? imageFile.name : 'JPEG, PNG, WebP, or GIF. Up to 10 MB.'}
+          </p>
+        </label>
+      ) : mode === 'url' ? (
         <label className="ndx-admin-field">
           <span>Image URL (required)</span>
           <input
@@ -119,12 +145,9 @@ function ImageModalFields({
             type="url"
             value={imageUrl}
             onChange={(e) => onUrlChange(e.target.value)}
-            placeholder="Paste image URL from Media library"
+            placeholder="https://example.com/image.webp"
             autoFocus
           />
-          <p className="ndx-admin-field-hint">
-            Upload images in <strong>Admin → Media</strong>, then click <strong>Copy URL</strong> and paste here.
-          </p>
         </label>
       ) : (
         <div className="ndx-admin-field">
@@ -164,6 +187,7 @@ function ImageModalFields({
           placeholder="Describe the image for SEO and accessibility"
         />
       </label>
+      {imageError && <p role="alert" className="ndx-admin-field-hint">{imageError}</p>}
       <label className="ndx-admin-field">
         <span>Caption (optional)</span>
         <input
@@ -313,38 +337,36 @@ function FontSizeSelect({ editor }) {
   );
 }
 
-export function BlogEditorToolbar({ editor, token, onNotify }) {
+export function BlogEditorToolbar({ editor, token }) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [imageOpen, setImageOpen] = useState(false);
-  const [imageMode, setImageMode] = useState('url'); // 'url' | 'library'
+  const [imageMode, setImageMode] = useState('upload');
   const [imageUrl, setImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState(null);
+  const [imageError, setImageError] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
   const [imageAlt, setImageAlt] = useState('');
   const [imageCaption, setImageCaption] = useState('');
+  const imageUpload = useRef(null);
+  const imageSelection = useRef(null);
   const [libraryAssets, setLibraryAssets] = useState([]);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [libraryError, setLibraryError] = useState('');
   const [selectedAssetId, setSelectedAssetId] = useState(null);
   const [htmlOpen, setHtmlOpen] = useState(false);
   const [htmlInput, setHtmlInput] = useState('');
-  const [alertOpen, setAlertOpen] = useState(false);
-  const [alertMessage, setAlertMessage] = useState('');
-
-  const notify = useCallback(
-    (message) => {
-      if (onNotify) onNotify(message);
-      else {
-        setAlertMessage(message);
-        setAlertOpen(true);
-      }
-    },
-    [onNotify],
-  );
 
   const closeLink = useCallback(() => setLinkOpen(false), []);
-  const closeImage = useCallback(() => setImageOpen(false), []);
+  const closeImage = useCallback(() => {
+    imageUpload.current?.abort();
+    imageUpload.current = null;
+    setImageUploading(false);
+    setImageOpen(false);
+  }, []);
   const closeHtml = useCallback(() => setHtmlOpen(false), []);
-  const closeAlert = useCallback(() => setAlertOpen(false), []);
+
+  useEffect(() => () => imageUpload.current?.abort(), []);
 
   const openLink = useCallback(() => {
     if (!editor) return;
@@ -386,23 +408,31 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
   }, [token]);
 
   const openImage = useCallback(() => {
-    setImageMode('url');
+    imageSelection.current = editor.state.selection.getBookmark();
+    setImageMode(token ? 'upload' : 'url');
     setImageUrl('');
+    setImageFile(null);
+    setImageError('');
     setImageAlt('');
     setImageCaption('');
     setSelectedAssetId(null);
     setLibraryError('');
     setImageOpen(true);
-  }, []);
+  }, [editor, token]);
 
   const onModeChange = useCallback(
     (next) => {
+      if (next === imageMode || imageUploading) return;
       setImageMode(next);
+      setImageUrl('');
+      setImageFile(null);
+      setImageError('');
+      setSelectedAssetId(null);
       if (next === 'library' && libraryAssets.length === 0 && !libraryLoading) {
         loadLibrary();
       }
     },
-    [libraryAssets.length, libraryLoading, loadLibrary],
+    [imageMode, imageUploading, libraryAssets.length, libraryLoading, loadLibrary],
   );
 
   const onPickAsset = useCallback((asset) => {
@@ -412,32 +442,40 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
     setImageCaption((prev) => prev || asset.caption || '');
   }, []);
 
-  const confirmImage = useCallback(() => {
-    if (!editor) return;
-    const url = imageUrl.trim();
-    if (!url) {
-      notify('Paste an image URL or pick from the library first.');
-      return;
+  const confirmImage = async () => {
+    if (!editor || imageUpload.current) return;
+    setImageError('');
+    const upload = new AbortController();
+
+    try {
+      let src = imageUrl.trim();
+      if (imageMode === 'upload') {
+        imageUpload.current = upload;
+        setImageUploading(true);
+        ({ secureUrl: src } = await uploadBlogImage(token, imageFile, upload.signal));
+        if (upload.signal.aborted) return;
+      }
+      const url = URL.canParse(src) ? new URL(src) : null;
+      if (!url || !['https:', 'http:'].includes(url.protocol)) {
+        throw new Error('Enter a working image URL starting with https:// or http://.');
+      }
+
+      const inserted = insertBlogFigure(editor, {
+        src: url.href,
+        alt: imageAlt.trim(),
+        caption: imageCaption.trim(),
+      }, imageSelection.current);
+      if (!inserted) throw new Error('Could not insert the image. Select a paragraph and try again.');
+      setImageOpen(false);
+    } catch (error) {
+      if (!upload.signal.aborted) setImageError(error.message || 'Could not insert the image.');
+    } finally {
+      if (imageUpload.current === upload) {
+        imageUpload.current = null;
+        setImageUploading(false);
+      }
     }
-    if (!/^https?:\/\//i.test(url)) {
-      notify('Image URL must start with http:// or https://');
-      return;
-    }
-    if (!imageAlt.trim()) {
-      notify('Alt text is required for SEO.');
-      return;
-    }
-    const inserted = insertBlogFigure(editor, {
-      src: url,
-      alt: imageAlt.trim(),
-      caption: imageCaption.trim(),
-    });
-    if (!inserted) {
-      notify('Could not insert image into the editor.');
-      return;
-    }
-    setImageOpen(false);
-  }, [editor, imageAlt, imageCaption, imageUrl, notify]);
+  };
 
   const openHtml = useCallback(() => {
     setHtmlInput('');
@@ -452,11 +490,10 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
     editor
       .chain()
       .focus()
-      .insertContent({
-        type: BlogRawHtml.name,
-        attrs: { html: sanitized },
-      })
-      .insertContent({ type: 'paragraph' })
+      .insertContent([
+        { type: BlogRawHtml.name, attrs: { html: sanitized } },
+        { type: 'paragraph' },
+      ])
       .run();
     setHtmlOpen(false);
   }, [editor, htmlInput]);
@@ -592,7 +629,7 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
           <ToolbarButton onClick={openLink} active={editor.isActive('link')} title="Insert link">
             <TbLink aria-hidden />
           </ToolbarButton>
-          <ToolbarButton onClick={openImage} title="Insert inline image">
+          <ToolbarButton onMouseDown={preventToolbarFocusSteal} onClick={openImage} title="Insert inline image">
             <TbPhoto aria-hidden />
           </ToolbarButton>
         </div>
@@ -629,10 +666,10 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
             <button
               type="button"
               className="ndx-btn ndx-btn-primary"
-              disabled={!imageUrl.trim() || !imageAlt.trim()}
+              disabled={imageUploading || !imageAlt.trim() || !(imageMode === 'upload' ? imageFile : imageUrl.trim())}
               onClick={confirmImage}
             >
-              Insert
+              {imageUploading ? 'Uploading…' : 'Insert image'}
             </button>
           </>
         }
@@ -643,6 +680,9 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
           imageUrl={imageUrl}
           imageAlt={imageAlt}
           imageCaption={imageCaption}
+          imageFile={imageFile}
+          imageError={imageError}
+          onFileChange={setImageFile}
           libraryAssets={libraryAssets}
           libraryLoading={libraryLoading}
           libraryError={libraryError}
@@ -673,24 +713,12 @@ export function BlogEditorToolbar({ editor, token, onNotify }) {
         <HtmlEmbedModalFields htmlInput={htmlInput} onHtmlInputChange={setHtmlInput} />
       </AdminEditorModal>
 
-      <AdminEditorModal
-        open={alertOpen}
-        title="Notice"
-        onClose={closeAlert}
-        footer={
-          <button type="button" className="ndx-btn ndx-btn-primary" onClick={closeAlert}>
-            OK
-          </button>
-        }
-      >
-        <p>{alertMessage}</p>
-      </AdminEditorModal>
     </>
   );
 }
 
 export function useBlogBlockEditor({ contentHtml, onChange, disabled }) {
-  const isEditorUpdate = useRef(false);
+  const lastEmittedHtml = useRef(null);
 
   const editor = useEditor({
     extensions: createBlogEditorExtensions(),
@@ -698,8 +726,9 @@ export function useBlogBlockEditor({ contentHtml, onChange, disabled }) {
     editable: !disabled,
     immediatelyRender: false,
     onUpdate: ({ editor: ed }) => {
-      isEditorUpdate.current = true;
-      onChange(serializeBlogEditorHtml(ed));
+      const html = serializeBlogEditorHtml(ed);
+      lastEmittedHtml.current = html;
+      onChange(html);
     },
   });
 
@@ -710,19 +739,18 @@ export function useBlogBlockEditor({ contentHtml, onChange, disabled }) {
 
   useEffect(() => {
     if (!editor || contentHtml === undefined) return;
-    if (isEditorUpdate.current) {
-      isEditorUpdate.current = false;
-      return;
-    }
+    const matchesEditorUpdate = lastEmittedHtml.current === contentHtml;
+    lastEmittedHtml.current = null;
+    if (matchesEditorUpdate) return;
     const serialized = serializeBlogEditorHtml(editor);
     if (serialized === contentHtml) return;
-    editor.commands.setContent(contentHtml || '', false);
+    editor.commands.setContent(contentHtml || '', { emitUpdate: false });
   }, [editor, contentHtml]);
 
   return editor;
 }
 
-export default function BlogBlockEditor({ editor, token, showToolbar = true, onNotify }) {
+export default function BlogBlockEditor({ editor, token, showToolbar = true }) {
   if (!editor) {
     return (
       <div className="ndx-blog-editor ndx-blog-editor--focus ndx-blog-editor--loading" aria-busy="true">
@@ -733,7 +761,7 @@ export default function BlogBlockEditor({ editor, token, showToolbar = true, onN
 
   return (
     <div className="ndx-blog-editor ndx-blog-editor--focus">
-      {showToolbar && <BlogEditorToolbar editor={editor} token={token} onNotify={onNotify} />}
+      {showToolbar && <BlogEditorToolbar editor={editor} token={token} />}
       <div className="ndx-blog-editor-content">
         <EditorContent editor={editor} />
       </div>

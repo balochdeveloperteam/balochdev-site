@@ -4,7 +4,7 @@ import { useDataTheme } from '../hooks/useDataTheme';
 import './estimate.css';
 
 const LEAD =
-  'AI-first software development. We ship custom products faster with modern agents, careful architecture, and a stack you can run — web, mobile, and Balochi-language initiatives included.';
+  'Describe what you want to build, ask about your options, and download an itemized PDF estimate when you’re ready.';
 
 function cssColorToInt(cssValue, fallback = 0x2dd4bf) {
   if (typeof document === 'undefined' || !cssValue) return fallback;

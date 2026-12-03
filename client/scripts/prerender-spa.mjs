@@ -95,9 +95,9 @@ function canonUrlKey(u) {
   }
 }
 
-const HOME_HELMET_TITLE = 'BalochDev — AI, Web & Mobile Development Studio';
+const HOME_HELMET_TITLE = 'BalochDev | Custom Web, Mobile App & AI Development';
 const HOME_META_DESC_NEEDLE =
-  'BalochDev builds AI-native products, web and mobile apps, RAG systems and chatbots for global clients';
+  'BalochDev builds custom websites, mobile apps, and multilingual AI products';
 
 /** React 19 + react-helmet-async can temporarily leave overlapping <Seo /> tags; prune to this route before saving HTML. */
 async function stabilizeHeadTags(page, pageAbsoluteUrl) {
@@ -350,7 +350,7 @@ async function installBlogBootstrapInitScript(page, postsBySlug) {
 
   await page.addInitScript(({ posts }) => {
     function injectForPathname() {
-      const m = /^\/blog\/([^/?#]+)$/.exec(window.location.pathname || '');
+      const m = /^\/blog\/([^/?#]+)\/?$/.exec(window.location.pathname || '');
       if (!m) return;
       let slug;
       try {
@@ -375,11 +375,17 @@ async function installBlogBootstrapInitScript(page, postsBySlug) {
       (document.body || document.documentElement).appendChild(script);
     }
 
-    /** Run immediately (before deferred React bundle) and once more on DOMContentLoaded if body was not ready. */
-    injectForPathname();
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', injectForPathname, { once: true });
+    if (document.documentElement) {
+      injectForPathname();
+      return;
     }
+
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      observer.disconnect();
+      injectForPathname();
+    });
+    observer.observe(document, { childList: true });
   }, { posts: payload });
 }
 
@@ -601,6 +607,9 @@ async function main() {
   const privateShellHtml = await ensureSpaShellHtml();
 
   const { bySlug: supabasePosts, querySucceeded } = await loadSanitizedBlogPostsMap();
+  if (process.env.REQUIRE_PUBLISHED_BLOG_DATA === '1' && !querySucceeded) {
+    throw new Error('[prerender] Published blog data was unavailable. Refusing to deploy.');
+  }
   console.info(
     '[prerender] Supabase blog rows (sanitized map size / query ok):',
     supabasePosts.size,
@@ -637,7 +646,9 @@ async function main() {
   const shouldPrerenderPath = createShouldPrerenderPath(blogSlugWhitelist);
   const visits = urls
     .map((u) => ({ url: String(u).trim(), path: pathnameFromAbsoluteUrl(String(u).trim()) }))
-    .filter((x) => shouldPrerenderPath(x.path));
+    .filter((x) => shouldPrerenderPath(x.path))
+    // Keep Vite's fallback document an empty SPA shell until all other routes are captured.
+    .sort((a, b) => Number(a.path === '/') - Number(b.path === '/'));
 
   const manifestBlogSlugCount = urls.filter((u) => /^\/blog\/.+$/.test(pathnameFromAbsoluteUrl(String(u).trim())))
     .length;
@@ -656,6 +667,13 @@ async function main() {
 
   const eligiblePostsForMock = new Map();
   for (const slug of blogSlugWhitelist) eligiblePostsForMock.set(slug, supabasePosts.get(slug));
+  const blogIndexPosts = [...eligiblePostsForMock.values()]
+    .map(({ post }) => {
+      const { body_html: _body, content_html: _content, ...summary } = post;
+      return summary;
+    })
+    .sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0))
+    .slice(0, 100);
 
   const previewPort = PREVIEW_PORT ?? (await allocatePreviewPortFallback());
   console.info('[prerender] vite preview port:', previewPort);
@@ -687,6 +705,32 @@ async function main() {
           req = new URL(route.request().url());
         } catch {
           await route.continue();
+          return;
+        }
+
+        const isWorkerBlogList = /^\/api\/blog\/?$/.test(req.pathname);
+        const isSupabaseBlogList =
+          req.pathname === '/rest/v1/blog_posts' &&
+          req.searchParams.get('order') === 'published_at.desc' &&
+          req.searchParams.get('limit') === '100';
+        const method = route.request().method();
+        if ((isWorkerBlogList || isSupabaseBlogList) && method === 'OPTIONS') {
+          await route.fulfill({
+            status: 204,
+            headers: {
+              'access-control-allow-origin': '*',
+              'access-control-allow-methods': 'GET, OPTIONS',
+              'access-control-allow-headers': route.request().headers()['access-control-request-headers'] || '*',
+            },
+          });
+          return;
+        }
+        if ((isWorkerBlogList || isSupabaseBlogList) && method === 'GET') {
+          await route.fulfill({
+            status: 200,
+            json: isSupabaseBlogList ? blogIndexPosts : { posts: blogIndexPosts },
+            headers: { 'access-control-allow-origin': '*' },
+          });
           return;
         }
 
@@ -731,7 +775,8 @@ async function main() {
     }
 
     for (const { url: absUrlFromManifest, path: pathname } of visits) {
-      const navigateTo = pathname === '/' ? `${base}/` : `${base}${pathname}`;
+      const visitPath = pathname === '/' ? '/' : `${pathname}/`;
+      const navigateTo = `${base}${visitPath}`;
       await page.goto(navigateTo, { waitUntil: 'domcontentloaded', timeout: 120_000 });
 
       await page.waitForFunction(
@@ -743,6 +788,27 @@ async function main() {
       );
 
       await page.waitForFunction(() => !document.querySelector('.ndx-boot'), { timeout: 12_000 });
+
+      if (pathname === '/blog' && blogIndexPosts.length) {
+        await page.waitForFunction(
+          (slugs) => {
+            const hrefs = new Set(
+              [...document.querySelectorAll('.ndx-blog-feed a.ndx-blog-card')]
+                .map((link) => link.getAttribute('href')),
+            );
+            return slugs.every((slug) => hrefs.has(`/blog/${slug}/`));
+          },
+          blogIndexPosts.map(({ slug }) => slug),
+          { timeout: 15_000 },
+        );
+      }
+      if (pathname === '/' && blogIndexPosts.length) {
+        await page.waitForFunction(
+          (count) => document.querySelectorAll('[aria-labelledby="recent-articles"] h3 a[href^="/blog/"]').length === count,
+          Math.min(3, blogIndexPosts.length),
+          { timeout: 15_000 },
+        );
+      }
 
       /** Helmet + layout settles after boot */
       await page.waitForTimeout(400);

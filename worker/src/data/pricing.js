@@ -135,6 +135,8 @@ export function recomputeFromIds(selectedIds) {
   const lineItems = [];
   let low = 0;
   let high = 0;
+  let monthlyLow = 0;
+  let monthlyHigh = 0;
   let calendarDaysLow = 0;
   let calendarDaysHigh = 0;
   let hasCalendar = false;
@@ -160,15 +162,19 @@ export function recomputeFromIds(selectedIds) {
       billing: item.category === 'support' ? 'monthly' : 'project',
     });
 
-    low += item.low;
-    high += item.high;
     if (item.requiresCall) requiresCall = true;
     if (item.category === 'support') {
       hasMonthly = true;
-    } else if (item.calendarDaysLow != null && item.calendarDaysHigh != null) {
-      hasCalendar = true;
-      calendarDaysLow += item.calendarDaysLow;
-      calendarDaysHigh += item.calendarDaysHigh;
+      monthlyLow += item.low;
+      monthlyHigh += item.high;
+    } else {
+      low += item.low;
+      high += item.high;
+      if (item.calendarDaysLow != null && item.calendarDaysHigh != null) {
+        hasCalendar = true;
+        calendarDaysLow += item.calendarDaysLow;
+        calendarDaysHigh += item.calendarDaysHigh;
+      }
     }
   }
 
@@ -182,8 +188,10 @@ export function recomputeFromIds(selectedIds) {
       currency: 'USD',
       low,
       high,
+      monthlyLow,
+      monthlyHigh,
       notes: hasMonthly
-        ? 'Totals include monthly retainer line(s); project fees are one-time studio bands.'
+        ? 'Monthly support is billed separately. This estimate is a planning range.'
         : 'Ballpark from BalochDev catalog bands — not a formal quote.',
       requiresCall,
     },

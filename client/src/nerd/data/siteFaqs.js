@@ -19,7 +19,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         q: 'Where is BalochDev based?',
-        a: 'We are a remote-first studio rooted in Balochistan, working with clients across the Middle East, Europe, North America, and beyond. Optional meetups in Qatar, Dubai, Bahrain, and the region when face-to-face helps.',
+        a: 'We have offices in Quetta, Chabahar, Doha, and Chelyabinsk, and work remotely with clients worldwide.',
       },
       {
         q: 'When was BalochDev founded?',
@@ -27,7 +27,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         q: 'How big is the team?',
-        a: 'We work with 20+ senior specialists across engineering, design, content, and ops. Our core delivery team is 14+ people — the same faces in kickoff as in standups months later. No junior bench shuffled onto your project.',
+        a: 'Our core team covers engineering, product design, and content, with additional specialists available depending on what your project needs.',
       },
       {
         q: 'What does “AI-first” actually mean here?',

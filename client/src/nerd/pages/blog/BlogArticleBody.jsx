@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { splitHtmlAtMidpoint } from '../../lib/splitHtmlAtMidpoint';
+import { optimizeBlogImages } from '../../lib/blogImages.js';
 import BlogAdSlot from './BlogAdSlot';
 
 /**
@@ -10,7 +11,7 @@ import BlogAdSlot from './BlogAdSlot';
  */
 export default function BlogArticleBody({ html, inContentAd = null, isImageCaption = false }) {
   const proseClass = `ndx-blog-prose ndx-blog-prose--in-main${isImageCaption ? ' ndx-blog-prose--caption' : ''}`;
-  const bodyHtml = html || '<p></p>';
+  const bodyHtml = useMemo(() => optimizeBlogImages(html) || '<p></p>', [html]);
 
   const split = useMemo(() => {
     if (!inContentAd?.image_url) return null;

@@ -22,6 +22,7 @@ function resolveOgImage(img) {
  * @param {string} props.canonicalPath — path only, e.g. `/` or `/blog/my-slug` (slash normalized)
  * @param {string} [props.ogImage]
  * @param {string} [props.type='website'] — forwarded to og:type
+ * @param {{published?: string, modified?: string}} [props.articleDates]
  * @param {boolean} [props.noindex=false]
  * @param {object | object[]} [props.jsonLd] — serialized into one application/ld+json script
  */
@@ -31,6 +32,7 @@ export default function Seo({
   canonicalPath,
   ogImage,
   type = 'website',
+  articleDates,
   noindex = false,
   jsonLd,
 }) {
@@ -51,6 +53,8 @@ export default function Seo({
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={imageAbsolute} />
+      {articleDates?.published && <meta property="article:published_time" content={articleDates.published} />}
+      {articleDates?.modified && <meta property="article:modified_time" content={articleDates.modified} />}
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />

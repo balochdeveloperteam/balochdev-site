@@ -6,9 +6,19 @@ import { useLocation } from "react-router-dom";
  * Uses Lenis when SmoothScroll installed it on window.ndxLenis.
  */
 export default function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useLayoutEffect(() => {
+    if (hash) {
+      let id = hash.slice(1);
+      try { id = decodeURIComponent(id); } catch { /* use the literal fragment */ }
+      const target = document.getElementById(id);
+      if (target) {
+        const frame = requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+        return () => cancelAnimationFrame(frame);
+      }
+    }
+
     const lenis = typeof window !== "undefined" ? window.ndxLenis : null;
     if (lenis && typeof lenis.scrollTo === "function") {
       try {
@@ -23,7 +33,7 @@ export default function ScrollToTop() {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 }

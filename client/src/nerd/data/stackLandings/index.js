@@ -66,7 +66,7 @@ export function getStackLandingPage(categoryId, slug) {
 export function stackToolLandingPath(categoryId, iconKey) {
   const slug = stackIconKeyToSlug(categoryId, iconKey);
   const cat = STACK_TECH_LANDINGS[categoryId];
-  return cat?.[slug] ? `/technologies/${categoryId}/${slug}` : undefined;
+  return cat?.[slug] ? `/technologies/${categoryId}/${slug}/` : undefined;
 }
 
 /** @param {string | undefined} categoryId */

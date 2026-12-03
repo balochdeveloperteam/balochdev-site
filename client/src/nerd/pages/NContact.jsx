@@ -25,7 +25,7 @@ const WORK_SHAPES = [
 const BUDGETS = ['From $300', '$300–5k', '$5–25k', '$25–75k', '$75k +', 'Not sure yet'];
 const TIMELINES = ['ASAP', '< 1 month', '1–3 months', '3–6 months', 'Just planning'];
 
-const CONTACT_FACES = ['Adeel Baloch', 'Jaber Baloch', 'Makhdoom Baloch', 'Tayaab Baloch']
+const CONTACT_FACES = ['Adeel Baloch', 'Jaber Baloch', 'Tayaab Baloch']
   .map((name) => TEAM_MEMBERS.find((m) => m.name === name))
   .filter(Boolean);
 
@@ -251,7 +251,7 @@ export default function NContact() {
         </div>
       </section>
 
-      <section className="ndx-section ndx-section-tight ndx-contact-form-sec">
+      <section id="contact-form" className="ndx-section ndx-section-tight ndx-contact-form-sec scroll-mt-24">
         <div className="ndx-container ndx-contact-form-layout">
           <div className="ndx-contact-form-intro">
             <p className="ndx-eyebrow">Start the conversation</p>

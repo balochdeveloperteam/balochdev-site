@@ -22,11 +22,12 @@ import AiEstimatePromo from "../components/AiEstimatePromo";
 import SelectedWorkGrid from "../components/SelectedWorkGrid";
 import FaqAccordion from "../components/FaqAccordion";
 import { stackToolLandingPath } from "../data/stackLandings";
+import ProductDirectory from "../components/ProductDirectory";
 
 const APPS_INDEX_SEO = STATIC_PUBLIC_PAGES_SEO["/apps"];
 
-const PATH_FLUTTER = stackToolLandingPath("frontend", "flutter") ?? "/technologies";
-const PATH_RN = stackToolLandingPath("frontend", "react_native") ?? "/technologies";
+const PATH_FLUTTER = stackToolLandingPath("frontend", "flutter") ?? "/technologies/";
+const PATH_RN = stackToolLandingPath("frontend", "react_native") ?? "/technologies/";
 
 const heroStats = [
   { label: "Founded", value: "2024" },
@@ -53,7 +54,7 @@ const whatWeBuild: BuildCard[] = [
     blurb: "Production Android in Kotlin with Jetpack Compose (or mature View-based codebases), Play Console pipelines, ProGuard rules, and billing where you need it.",
     bullets: ["Internal & Play tracks", "Background work & notifications", "Material 3 UX"],
     stack: "Kotlin · Jetpack Compose · Gradle",
-    href: "/services/android-app-development",
+    href: "/services/android-app-development/",
     cta: "Android development →",
     Icon: SiAndroid,
   },
@@ -63,7 +64,7 @@ const whatWeBuild: BuildCard[] = [
     blurb: "iPhone and iPad apps in Swift and SwiftUI: Apple Sign-In, push, subscriptions, and TestFlight before App Store review — aligned with your Apple developer accounts.",
     bullets: ["TestFlight & App Store listings", "StoreKit flows", "Privacy labels documented"],
     stack: "Swift · SwiftUI · Xcode",
-    href: "/contact",
+    href: "/contact/",
     cta: "Discuss an iOS build →",
     Icon: SiSwift,
   },
@@ -93,7 +94,7 @@ const whatWeBuild: BuildCard[] = [
     blurb: "Backends mobile clients rely on: auth-aware REST or GraphQL, versioning, idempotent webhooks, and logs you can trace when a build fails in the field.",
     bullets: ["Mobile-friendly payloads", "Push & device registration", "Rate limits & backoff"],
     stack: "Node · Python · Postgres",
-    href: "/services/api-integrations",
+    href: "/services/api-integrations/",
     cta: "API & integrations →",
     Icon: TbApi,
   },
@@ -103,7 +104,7 @@ const whatWeBuild: BuildCard[] = [
     blurb: "Store submissions, phased rollouts, crash and ANR triage, dependency bumps, and small feature lanes after v1 — so your app does not rot after launch week.",
     bullets: ["Release trains", "Monitoring hooks", "Retainer-friendly backlog"],
     stack: "Play Console · App Store Connect",
-    href: "/services/maintenance-support",
+    href: "/services/maintenance-support/",
     cta: "Maintenance & support →",
     Icon: TbRocket,
   },
@@ -305,9 +306,7 @@ export default function AppsPage() {
         <div className="ndx-rich-hero">
           <div className="ndx-rich-hero__copy">
             <motion.h1 className="ndx-h1" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.55 }}>
-              Mobile apps,
-              <br />
-              engineered to <em>ship</em>.
+              Our apps and mobile development services
             </motion.h1>
             <motion.p
               className="ndx-lead"
@@ -320,7 +319,8 @@ export default function AppsPage() {
               <strong>Flutter</strong> or <strong>React Native</strong> — plus the <strong>APIs</strong>, auth, and store releases those clients need in the real world.
             </motion.p>
             <motion.div className="ndx-rich-actions" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.12 }}>
-              <Link to="/contact/" className="ndx-btn ndx-btn-primary">
+              <a href="#studio-apps" className="ndx-btn ndx-btn-primary">Browse our apps</a>
+              <Link to="/contact/" className="ndx-btn">
                 Start a project →
               </Link>
               <Link to="/estimate/" className="ndx-btn">
@@ -393,6 +393,11 @@ export default function AppsPage() {
             <Link to="/estimate/">AI estimate</Link>
           </nav>
         </div>
+
+        <section id="studio-apps" className="ndx-rich-block ndx-studio-section scroll-mt-24" aria-labelledby="studio-apps-title">
+          <h2 id="studio-apps-title" className="ndx-h2">BalochDev products and apps</h2>
+          <ProductDirectory />
+        </section>
 
         <div id="what-we-build" className="ndx-rich-block scroll-mt-24" style={{ marginTop: "2rem" }}>
           <RichSectionIntro eyebrow="/01 · What we build" title="Six ways we help you ship mobile">

@@ -18,12 +18,15 @@ export const PRIVATE_ROUTES = Object.freeze({
 });
 
 /** Public routes that must not appear in sitemap.xml (still reachable; typically noindex). */
-export const SITEMAP_EXCLUDED_PATHS = Object.freeze(['/proposal']);
+export const SITEMAP_EXCLUDED_PATHS = Object.freeze([
+  '/proposal',
+  '/projects/balochdev-app',
+]);
 
 /** Paths blocked in robots.txt in addition to PRIVATE_ROUTES roots. */
 export const ROBOTS_DISALLOW_PATHS = Object.freeze([
   PRIVATE_ROUTES.ADMIN_LOGIN,
-  ...SITEMAP_EXCLUDED_PATHS,
+  '/proposal',
 ]);
 
 function isUnderRoot(pathname, root) {
@@ -76,12 +79,19 @@ export const organizationJsonLd = {
   logo: LOGO_ABSOLUTE,
   description: SITE_META_DESCRIPTION,
   sameAs: [
-    'https://github.com/balochdeveloperteam',
+    'https://github.com/BalochDevOrg',
     'https://www.linkedin.com/company/balochdev/',
     'https://x.com/BalochDev404',
     'https://www.instagram.com/balochdev_',
     'https://medium.com/@balochdev',
+    'https://dev.to/baloch_dev',
+    'https://www.sortlist.com/agency/balochdev',
     'https://www.facebook.com/Balochdev/',
+    'https://bsky.app/profile/balochdev.bsky.social',
+    'https://www.tiktok.com/@baloch.dev/',
+    'https://balochdev.substack.com/',
+    'https://baloch-dev.ghost.io/',
+    'https://balochdev.blogspot.com/',
   ],
 };
 

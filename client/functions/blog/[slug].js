@@ -9,18 +9,35 @@
  * Shell: always use dist/spa-shell.html (bare Vite empty #root + hashed assets),
  * NEVER the prerendered homepage dist/index.html.
  *
- * Env: SUPABASE_URL + SUPABASE_ANON_KEY (or VITE_* equivalents). If missing,
- * serves spa-shell so client-side fetch still works.
+ * Env: SUPABASE_URL + SUPABASE_ANON_KEY (or VITE_* equivalents).
  */
 
 import { createClient } from '@supabase/supabase-js';
 import { SITE_URL } from '../../src/nerd/seo/siteSeo.js';
-import { buildBlogHeadHtml } from '../../src/nerd/lib/blogSeo.js';
+import { blogArticleDates, buildBlogHeadHtml, formatBlogDate } from '../../src/nerd/lib/blogSeo.js';
+import { blogImageUrl, optimizeBlogImages } from '../../src/nerd/lib/blogImages.js';
+import { blogCategoryUrl } from '../../src/nerd/lib/blogCategories.js';
+import { isFilePathname } from '../../src/nerd/seo/canonicalUrl.js';
+
+// Pages Functions take precedence over _redirects on article routes.
+const legacyDestinations = new Map([
+  ['balochdevblogs', '/blog/'],
+  ['why-ai-can-t-see-your-website-and-how-to-fix-it-in-5-minutes', '/blog/'],
+  ["why original data is the content ai can't copy from you", '/blog/why-original-data-is-the-content-ai-cant-copy-from-you/'],
+]);
+
+function legacyBlogDestination(slug) {
+  try {
+    return legacyDestinations.get(decodeURIComponent(slug).toLowerCase());
+  } catch {
+    return undefined;
+  }
+}
 
 const BLOG_POST_SELECT =
   'id, slug, title, body_html, content_html, excerpt, summary, post_type, ' +
   'cover_image_url, cover_image_alt, meta_title, meta_description, og_image_url, ' +
-  'reading_time_minutes, author_name, author_member_id, published_at, updated_at, ' +
+  'reading_time_minutes, author_name, author_member_id, published_at, updated_at, created_at, ' +
   'like_count, comment_count, tags, category, related_slugs';
 
 function escapeHtml(s) {
@@ -36,19 +53,6 @@ function escapeJsonForScript(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-function formatDate(iso) {
-  if (!iso) return '';
-  try {
-    return new Date(iso).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch {
-    return '';
-  }
-}
-
 /**
  * Server-rendered article block — mirrors NBlogPost.jsx's primary DOM so bots
  * see the post body in raw HTML. React hydrates over this on the client.
@@ -56,25 +60,25 @@ function formatDate(iso) {
 function buildArticleBodyHtml(post) {
   const title = escapeHtml(post.title);
   const author = escapeHtml(post.author_name || 'BalochDev');
-  const dateIso = post.published_at || '';
-  const dateLabel = formatDate(post.published_at);
+  const { published, modified } = blogArticleDates(post);
+  const dateLabel = formatBlogDate(published);
+  const modifiedLabel = formatBlogDate(modified);
   const readingTime =
     Number(post.reading_time_minutes) > 0 ? `${post.reading_time_minutes} min read` : '';
   const category = post.category ? escapeHtml(post.category) : '';
-  const categoryHref = post.category
-    ? `/blog?category=${encodeURIComponent(post.category)}`
-    : '';
+  const categoryHref = post.category ? blogCategoryUrl(post.category) : '';
 
   const coverImg = post.cover_image_url
-    ? `<div class="ndx-blog-article__hero"><img src="${escapeHtml(post.cover_image_url)}" alt="${escapeHtml(post.cover_image_alt || post.title)}" width="1200" height="630" loading="eager" /></div>`
+    ? `<div class="ndx-blog-article__hero"><img src="${escapeHtml(blogImageUrl(post.cover_image_url))}" alt="${escapeHtml(post.cover_image_alt || post.title)}" width="1200" height="630" loading="eager" /></div>`
     : '';
 
   // Body HTML is sanitized on save by the Worker (sanitize-html allowlist).
-  const bodyHtml = post.content_html || post.body_html || '<p></p>';
+  const bodyHtml = optimizeBlogImages(post.content_html || post.body_html) || '<p></p>';
 
-  return `<article class="ndx-section ndx-blog-article">
+  const summary = post.summary?.trim();
+  return `<article class="ndx-section ndx-blog-article ndx-blog-article--reading">
   <div class="ndx-container ndx-blog-article__wrap">
-    ${coverImg}
+    <nav class="ndx-blog-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
     <div class="ndx-blog-article__layout">
       <div class="ndx-blog-article__main">
         <header class="ndx-blog-article__header">
@@ -88,7 +92,12 @@ function buildArticleBodyHtml(post) {
             <span>${author}</span>
             ${
               dateLabel
-                ? `<span aria-hidden="true">·</span><time datetime="${escapeHtml(dateIso)}">${escapeHtml(dateLabel)}</time>`
+                ? `<span aria-hidden="true">·</span><span>Published <time datetime="${published}">${escapeHtml(dateLabel)}</time></span>`
+                : ''
+            }
+            ${
+              modifiedLabel && modifiedLabel !== dateLabel
+                ? `<span aria-hidden="true">·</span><span>Updated <time datetime="${modified}">${escapeHtml(modifiedLabel)}</time></span>`
                 : ''
             }
             ${
@@ -98,6 +107,8 @@ function buildArticleBodyHtml(post) {
             }
           </div>
         </header>
+        ${coverImg}
+        ${summary ? `<p class="ndx-blog-article__summary">${escapeHtml(summary)}</p>` : ''}
         <div class="ndx-blog-prose ndx-blog-prose--in-main">${bodyHtml}</div>
       </div>
     </div>
@@ -151,6 +162,7 @@ function transformBlogHtml(shellResponse, { headHtml, articleHtml, bootstrapScri
     .on('meta[name="description"]', removeEl)
     .on('meta[name="robots"]', removeEl)
     .on('meta[property^="og:"]', removeEl)
+    .on('meta[property^="article:"]', removeEl)
     .on('meta[name^="twitter:"]', removeEl)
     .on('script[type="application/ld+json"]', removeEl)
     .on('script#balochdev-blog-bootstrap', removeEl)
@@ -176,34 +188,30 @@ function transformBlogHtml(shellResponse, { headHtml, articleHtml, bootstrapScri
 
 export async function onRequestGet({ request, env, params }) {
   const requestUrl = new URL(request.url);
-  let reqPath = requestUrl.pathname || '/';
-  if (
-    reqPath !== '/' &&
-    !reqPath.endsWith('/') &&
-    !/\.[a-z0-9]{1,12}$/i.test(reqPath.split('/').filter(Boolean).pop() || '')
-  ) {
-    requestUrl.pathname = `${reqPath}/`;
-    return Response.redirect(requestUrl.toString(), 301);
+  const slug = String(params?.slug || '').trim();
+  const legacyDestination = legacyBlogDestination(slug);
+  const pathname = requestUrl.pathname;
+  const canonicalPath = legacyDestination ||
+    (pathname.endsWith('/') || isFilePathname(pathname) ? pathname : `${pathname}/`);
+  const site = new URL(SITE_URL);
+  const isProductionHost =
+    requestUrl.hostname === site.hostname || requestUrl.hostname === `www.${site.hostname}`;
+  const redirectUrl = new URL(isProductionHost ? SITE_URL : requestUrl.origin);
+  redirectUrl.pathname = canonicalPath;
+  redirectUrl.search = requestUrl.search;
+  if (legacyDestination || requestUrl.origin !== redirectUrl.origin || pathname !== canonicalPath) {
+    return Response.redirect(redirectUrl, 301);
   }
 
-  const slug = String(params?.slug || '').trim();
-
-  async function spaShell(status = 200) {
+  async function temporarilyUnavailable() {
     const shellResp = await fetchSpaShell(env, request);
-    if (shellResp) {
-      return new Response(shellResp.body, {
-        status,
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'cache-control': 'no-store',
-          'x-robots-tag': status >= 400 ? 'noindex, nofollow' : 'index, follow',
-        },
-      });
-    }
-    console.error('[blog SSR] spa-shell.html missing from ASSETS');
-    return new Response('Service unavailable', {
+    return new Response(shellResp?.body ?? 'Service unavailable', {
       status: 503,
-      headers: { 'cache-control': 'no-store' },
+      headers: {
+        'content-type': shellResp ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8',
+        'cache-control': 'no-store',
+        'retry-after': '300',
+      },
     });
   }
 
@@ -223,7 +231,7 @@ export async function onRequestGet({ request, env, params }) {
   const supaAnon = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
   if (!supaUrl || !supaAnon) {
     console.error('[blog SSR] missing SUPABASE_URL/ANON (or VITE_*) — serving SPA shell');
-    return spaShell(200);
+    return temporarilyUnavailable();
   }
 
   const supabase = createClient(supaUrl, supaAnon, {
@@ -239,7 +247,7 @@ export async function onRequestGet({ request, env, params }) {
 
   if (error) {
     console.error('[blog SSR] supabase error', error.message);
-    return spaShell(200);
+    return temporarilyUnavailable();
   }
 
   if (!data) {
@@ -267,7 +275,7 @@ export async function onRequestGet({ request, env, params }) {
   const shellResp = await fetchSpaShell(env, request);
   if (!shellResp) {
     console.error('[blog SSR] spa-shell.html not fetched');
-    return spaShell(200);
+    return temporarilyUnavailable();
   }
 
   const headHtml = buildBlogHeadHtml(post);

@@ -6,7 +6,7 @@
 const EMAIL_RE =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
-const NAME_WORD_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’-]*$/;
+const NAME_RE = /^[\p{L}\p{M} .'’\-\u200c\u200d]+$/u;
 
 function isSkip(value) {
   const v = String(value || '').trim().toLowerCase();
@@ -19,80 +19,18 @@ function collapseSpaces(value) {
     .replace(/\s+/g, ' ');
 }
 
-/** Title-case each word lightly (keeps Mc/O' patterns simple). */
-function normalizeName(value) {
-  return collapseSpaces(value)
-    .split(' ')
-    .map((w) => {
-      if (!w) return w;
-      if (w.includes("'")) {
-        return w
-          .split("'")
-          .map((p) => (p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : p))
-          .join("'");
-      }
-      if (w.includes('-')) {
-        return w
-          .split('-')
-          .map((p) => (p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : p))
-          .join('-');
-      }
-      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-    })
-    .join(' ');
-}
-
 export function validateName(raw) {
   const value = collapseSpaces(raw);
-  if (!value) {
-    return { ok: false, message: 'I’ll need your name to personalize the estimate — please type it below.' };
+  if (!value || value.length > 120 || !/\p{L}/u.test(value) || !NAME_RE.test(value)) {
+    return { ok: false, message: 'Please enter the name you’d like us to use.' };
   }
-  if (value.length < 3) {
-    return { ok: false, message: 'That name looks too short. Please enter your full name (first and last).' };
-  }
-  if (/\d/.test(value) || /@/.test(value)) {
-    return {
-      ok: false,
-      message: 'That doesn’t look like a person name. Please use letters only — e.g. “Sara Khan”.',
-    };
-  }
-
-  const words = value.split(' ').filter(Boolean);
-  if (words.length < 2) {
-    return {
-      ok: false,
-      message: 'Please enter your full name with at least first and last name (two words), e.g. “Ali Hassan”.',
-    };
-  }
-  if (words.length > 5) {
-    return {
-      ok: false,
-      message: 'Please keep it to a normal full name (first + last, optionally middle) — up to a few words.',
-    };
-  }
-
-  for (const word of words) {
-    if (word.length < 2) {
-      return {
-        ok: false,
-        message: 'Each part of your name should be at least 2 letters. Example: “Mia Chen”.',
-      };
-    }
-    if (!NAME_WORD_RE.test(word)) {
-      return {
-        ok: false,
-        message: 'Please use a proper name with letters only (hyphens or apostrophes are fine), e.g. “Jean-Luc O’Brien”.',
-      };
-    }
-  }
-
-  return { ok: true, value: normalizeName(value) };
+  return { ok: true, value };
 }
 
 export function validateEmail(raw) {
   const value = collapseSpaces(raw).toLowerCase();
   if (!value) {
-    return { ok: false, message: 'I’ll need a valid email so we can send the report — please try again.' };
+    return { ok: false, message: 'Please enter a valid email for your estimate request.' };
   }
   if (/\s/.test(String(raw || '').trim())) {
     return { ok: false, message: 'Emails can’t contain spaces. Example: you@company.com' };

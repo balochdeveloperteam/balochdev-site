@@ -1,17 +1,17 @@
 import { useId, useState } from 'react';
+import { STUDIO_OFFICES } from '../data/studio';
 
 /**
  * Approximate equirectangular positions for presence markers.
  * x/y are percentages of the map frame.
  */
-export const MEET_LOCATIONS = [
-  { id: 'qatar', name: 'Qatar', x: 64.3, y: 39.5, kind: 'meet' },
-  { id: 'bahrain', name: 'Bahrain', x: 63.8, y: 38.8, kind: 'meet' },
-  { id: 'uae', name: 'United Arab Emirates', x: 65.2, y: 40.2, kind: 'meet' },
-  { id: 'iran', name: 'Iran', x: 64.8, y: 35.5, kind: 'meet' },
-  { id: 'russia', name: 'Russia', x: 62.5, y: 22.5, kind: 'meet' },
-  { id: 'balochistan', name: 'Balochistan', x: 67.5, y: 38.5, kind: 'meet' },
-];
+export const MEET_LOCATIONS = STUDIO_OFFICES.map(({ id, city, region, lat, lon }) => ({
+  id,
+  name: `${city}, ${region}`,
+  x: (lon + 180) * 100 / 360,
+  y: (90 - lat) * 100 / 180,
+  kind: 'meet',
+}));
 
 export const CLIENT_LOCATIONS = [
   { id: 'usa', name: 'United States', x: 22, y: 36, kind: 'client' },

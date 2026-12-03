@@ -165,7 +165,7 @@ export default function ServicePracticeLanding() {
               <Link to="/estimate/" className="ndx-btn">
                 AI estimate
               </Link>
-              <Link to={`/services#${page.id}/`} className="ndx-btn">
+              <Link to={`/services/#${page.id}`} className="ndx-btn">
                 View cards on services →
               </Link>
             </div>

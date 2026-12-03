@@ -43,7 +43,7 @@ const nav = [
     to: '/portfolio/',
     label: 'Portfolio',
     children: [
-      { to: '/projects/soroz/', label: 'Soroz AI' },
+      { to: '/projects/soroz/', label: 'Suroz AI' },
       { to: '/projects/mango-restaurant/', label: 'ManGo Restaurant' },
       { to: '/projects/theory-of-you/', label: 'Theory of You' },
       { to: '/projects/doch/', label: 'DOCH' },

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import { formatBlogDate } from '../../lib/blogSeo';
+import { blogImageUrl } from '../../lib/blogImages.js';
 import BlogAvatar from './BlogAvatar';
 
 function statIcon(label) {
@@ -21,7 +22,7 @@ export default function BlogCard({ post }) {
     >
       {post.cover_image_url ? (
         <div className="ndx-blog-card__cover">
-          <img src={post.cover_image_url} alt={post.cover_image_alt || post.title} loading="lazy" />
+          <img src={blogImageUrl(post.cover_image_url, 640)} alt={post.cover_image_alt || post.title} loading="lazy" />
         </div>
       ) : null}
       <div className="ndx-blog-card__body">

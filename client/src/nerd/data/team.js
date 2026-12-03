@@ -1,22 +1,15 @@
 /**
  * Core team roster — photos from `client/src/assets/our team/`.
- * Source copy mirrors `rols.json`. Jalal stays last in the grid.
  */
 import founderPortrait from '../../assets/our team/Founder.webp';
 import imgAdeel from '../../assets/our team/Adeel baloch.webp';
 import imgJaber from '../../assets/our team/Jaber.webp';
-import imgFazeela from '../../assets/our team/Fazeela Manager.webp';
-import imgMakhdoom from '../../assets/our team/Makhdoom.webp';
-import imgSohail from '../../assets/our team/Sohail.webp';
 import imgMeer from '../../assets/our team/Meer Dost Rahim.webp';
 import imgNabeel from '../../assets/our team/Nabeel.webp';
 import imgJawad from '../../assets/our team/Jawad.webp';
 import imgTayaab from '../../assets/our team/Tayaab.webp';
 import imgShams from '../../assets/our team/shams.webp';
-import imgIqra from '../../assets/our team/Iqra.webp';
 import imgMehlab from '../../assets/our team/Mehlab.webp';
-import imgAbdulhaq from '../../assets/our team/Abdulhaq.webp';
-import imgJalal from '../../assets/our team/Jalal.webp';
 
 /** Large founder portrait used in the About story block (Adeel Baloch). */
 export const FOUNDER_PORTRAIT = founderPortrait;
@@ -40,10 +33,16 @@ export const TEAM_MEMBERS = [
     image: imgJaber,
   },
   {
-    name: 'Fazeela Baloch',
-    role: 'Team Manager',
-    bio: 'The organizational backbone — ensuring every team member has what they need to thrive and deliver their best work.',
-    image: imgFazeela,
+    name: 'Shaban Baloch',
+    role: 'Product Designer & UI Expert',
+    bio: 'Designs product interfaces and works on front-end development for BalochDev products.',
+    image: null,
+  },
+  {
+    name: 'Nazish Baloch',
+    role: 'BalochDev Manager',
+    bio: 'Manages the BalochDev team and coordinates day-to-day project work.',
+    image: null,
   },
   {
     name: 'Tayaab Baloch',
@@ -58,28 +57,10 @@ export const TEAM_MEMBERS = [
     image: imgMehlab,
   },
   {
-    name: 'Iqra Baloch',
-    role: 'Content Maker',
-    bio: 'Crafting compelling, scroll‑stopping content that educates, engages, and amplifies our brand across every platform.',
-    image: imgIqra,
-  },
-  {
     name: 'Shamuddin Baluch',
     role: 'YouTube Content Manager',
     bio: 'Owning our YouTube presence from strategy to storytelling — growing our audience with every authentic upload.',
     image: imgShams,
-  },
-  {
-    name: 'Makhdoom Baloch',
-    role: 'Lead Generator',
-    bio: 'Unlocking new opportunities daily — his lead generation expertise keeps our pipeline healthy, growing, and conversion‑ready.',
-    image: imgMakhdoom,
-  },
-  {
-    name: 'Sohail Baloch',
-    role: 'Lead Generator',
-    bio: 'Driving business growth through strategic outreach — turning cold prospects into lasting, meaningful partnerships.',
-    image: imgSohail,
   },
   {
     name: 'Meer Dost Rahim',
@@ -99,18 +80,6 @@ export const TEAM_MEMBERS = [
     bio: 'Crafting pixel‑perfect interfaces that balance beauty, speed, and accessibility for every screen and every user.',
     image: imgJawad,
   },
-  {
-    name: 'Abdulhaq Baloch',
-    role: 'Video Editor',
-    bio: 'Polishing every cut, color, and transition — turning hours of raw footage into seconds of pure impact.',
-    image: imgAbdulhaq,
-  },
-  {
-    name: 'Jalal Baloch',
-    role: 'Video Editor',
-    bio: 'Bringing visual stories to life with precision editing and a sharp eye for detail that makes every video shine.',
-    image: imgJalal,
-  },
 ];
 
 export const TEAM_STATS = [
@@ -120,7 +89,7 @@ export const TEAM_STATS = [
     sub: 'Senior engineers, designers & creators',
   },
   {
-    value: '14+',
+    value: String(TEAM_MEMBERS.length),
     label: 'Core team',
     sub: 'The people you meet on every project',
   },

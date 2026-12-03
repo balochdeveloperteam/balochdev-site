@@ -546,6 +546,52 @@
   margin: 0;
 }
 
+.ndx-blog-article--reading .ndx-blog-article__wrap {
+  max-width: 52rem;
+}
+
+.ndx-blog-article--reading .ndx-blog-article__layout {
+  display: block;
+}
+
+.ndx-blog-article--reading .ndx-blog-article__main {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.ndx-blog-article--reading .ndx-blog-article__title {
+  font-size: clamp(2rem, 5vw, 3.65rem);
+  line-height: 1.12;
+}
+
+.ndx-blog-article--reading .ndx-blog-article__hero {
+  height: auto;
+}
+
+.ndx-blog-article--reading .ndx-blog-article__hero img {
+  width: 100%;
+  max-height: 27rem;
+}
+
+.ndx-blog-article--reading .ndx-blog-prose--in-main {
+  max-width: 68ch;
+  font-size: clamp(1.0625rem, 2vw, 1.1875rem);
+  line-height: 1.8;
+}
+
+.ndx-blog-article__summary {
+  border-inline-start: 3px solid var(--ndx-accent);
+  color: var(--ndx-muted);
+  margin: 0 0 1.75rem;
+  padding-inline-start: 1rem;
+  white-space: pre-line;
+  line-height: 1.65;
+}
+
+.ndx-blog-feed__main > .ndx-ad-slot--sidebar {
+  margin-top: 1.5rem;
+}
+
 .ndx-blog-prose h2 {
   font-family: var(--ndx-font-serif);
   font-size: 1.5rem;

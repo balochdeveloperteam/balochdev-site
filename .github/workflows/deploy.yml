@@ -59,6 +59,8 @@ jobs:
       # If this exits non‑zero (including prerender/playwright failures), deployment never runs.
       - name: Production build + prerender
         run: npm run prerender && npm run seo:files
+        env:
+          REQUIRE_PUBLISHED_BLOG_DATA: '1'
 
       - name: Verify dist artifact
         run: |

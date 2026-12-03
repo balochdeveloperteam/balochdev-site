@@ -1,9 +1,9 @@
-import { CAL_URL, openCalInNewTab } from '../../lib/bookCall';
+import { CAL_URL, openCalInNewTab, REQUEST_CALL_URL } from '../../lib/bookCall';
 import { useBookCall } from './BookCallContext';
 
 /**
  * Primary CTA: opens in-page Cal.com modal.
- * Pass `newTab` to open https://cal.com/baloch-dev/30min in a separate tab instead.
+ * Pass `newTab` to open the public booking destination in a separate tab.
  */
 export default function BookCallButton({
   children = 'Book a call',
@@ -17,7 +17,7 @@ export default function BookCallButton({
   if (newTab) {
     return (
       <a
-        href={CAL_URL}
+        href={CAL_URL || REQUEST_CALL_URL}
         target="_blank"
         rel="noopener noreferrer"
         className={className}

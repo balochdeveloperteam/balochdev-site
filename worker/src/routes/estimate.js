@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { getAdmin } from '../db.js';
 import { rateLimit } from '../middleware/rateLimit.js';
-import { generateEstimate } from '../services/gemini.js';
+import { estimateChatReply, generateEstimate } from '../services/gemini.js';
 import {
   hashClientIp,
   isValidEmail,
@@ -60,6 +60,32 @@ async function countTodayOkGenerations(admin, ipHash, visitorKey) {
 }
 
 const estimate = new Hono();
+
+estimate.post(
+  '/chat',
+  rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 15,
+    scope: 'estimate-chat',
+    message: { error: 'You’ve sent several messages. Try again in a few minutes.' },
+  }),
+  async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const messages = Array.isArray(body?.messages) ? body.messages.slice(-12).flatMap((message) => {
+      if (!['user', 'bot'].includes(message?.role) || typeof message.text !== 'string') return [];
+      const text = message.text.trim().slice(0, 1200);
+      return text ? [{ role: message.role, text }] : [];
+    }) : [];
+    if (messages.at(-1)?.role !== 'user') return c.json({ error: 'Enter a question about your project.' }, 400);
+
+    try {
+      return c.json({ reply: await estimateChatReply(c.env, messages) });
+    } catch (error) {
+      console.error('[estimate chat]', error?.status || error?.message || 'Unavailable');
+      return c.json({ error: 'Chat is temporarily unavailable. You can try again or create an estimate.' }, 503);
+    }
+  },
+);
 
 /** Current daily quota for this visitor / IP (used by the estimator UI). */
 estimate.get(

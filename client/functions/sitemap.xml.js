@@ -65,26 +65,21 @@ function buildSitemapXml(entries) {
 async function fetchStaticRouteUrls(env, request) {
   const resp = await env.ASSETS.fetch(new URL('/sitemap-routes.json', request.url));
   if (!resp.ok) {
-    console.error('[sitemap] missing sitemap-routes.json', resp.status);
-    return [];
+    throw new Error(`Static sitemap routes unavailable (${resp.status})`);
   }
 
-  try {
-    const data = await resp.json();
-    const urls = Array.isArray(data?.urls) ? data.urls.map((u) => String(u).trim()) : [];
-    return urls.filter((u) => u.startsWith(`${SITE_URL}/`) && !isIndividualBlogPostPath(new URL(u).pathname));
-  } catch (e) {
-    console.error('[sitemap] invalid sitemap-routes.json', e?.message || e);
-    return [];
-  }
+  const data = await resp.json();
+  if (!Array.isArray(data?.urls) || !data.urls.length) throw new Error('Empty sitemap routes');
+  return data.urls.filter((url) =>
+    typeof url === 'string' && url.startsWith(`${SITE_URL}/`) &&
+    !isIndividualBlogPostPath(new URL(url).pathname));
 }
 
 async function fetchPublishedBlogRows(env) {
   const supaUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
   const supaAnon = env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
   if (!supaUrl || !supaAnon) {
-    console.error('[sitemap] missing Supabase env — blog URLs omitted');
-    return [];
+    throw new Error('Missing Supabase configuration');
   }
 
   const supabase = createClient(supaUrl, supaAnon, {
@@ -98,16 +93,27 @@ async function fetchPublishedBlogRows(env) {
     .order('published_at', { ascending: false });
 
   if (error) {
-    console.error('[sitemap] blog_posts query failed', error.message);
-    return [];
+    throw new Error(`Blog sitemap query failed: ${error.message}`);
   }
 
   return Array.isArray(data) ? data : [];
 }
 
 export async function onRequestGet({ request, env }) {
-  const staticUrls = await fetchStaticRouteUrls(env, request);
-  const blogRows = await fetchPublishedBlogRows(env);
+  let staticUrls;
+  let blogRows;
+  try {
+    [staticUrls, blogRows] = await Promise.all([
+      fetchStaticRouteUrls(env, request),
+      fetchPublishedBlogRows(env),
+    ]);
+  } catch (error) {
+    console.error('[sitemap]', error.message);
+    return new Response('Sitemap temporarily unavailable', {
+      status: 503,
+      headers: { 'cache-control': 'no-store', 'retry-after': '300' },
+    });
+  }
 
   /** @type {Map<string, { loc: string, lastmod?: string }>} */
   const byLoc = new Map();

@@ -34,31 +34,38 @@ export const BlogFigure = Node.create({
       src: { default: null },
       alt: { default: '' },
       caption: { default: '' },
+      width: { default: null },
+      height: { default: null },
     };
   },
   parseHTML() {
+    const imageAttrs = (img) => ({
+      src: img.getAttribute('src'),
+      alt: img.getAttribute('alt') || '',
+      width: img.getAttribute('width'),
+      height: img.getAttribute('height'),
+    });
     return [
       {
-        tag: 'figure.blog-figure',
+        tag: 'figure',
         getAttrs: (node) => {
-          const el = node;
-          const img = el.querySelector('img');
-          const cap = el.querySelector('figcaption');
+          const img = node.querySelector(':scope > img[src]');
+          if (!img) return false;
           return {
-            src: img?.getAttribute('src') || null,
-            alt: img?.getAttribute('alt') || '',
-            caption: cap?.textContent || '',
+            ...imageAttrs(img),
+            caption: node.querySelector(':scope > figcaption')?.textContent || '',
           };
         },
       },
+      { tag: 'img[src]', getAttrs: imageAttrs },
     ];
   },
   renderHTML({ node }) {
-    const { src, alt, caption } = node.attrs;
+    const { src, alt, caption, width, height } = node.attrs;
     return [
       'figure',
       { class: 'blog-figure' },
-      ['img', { src, alt: alt || '', loading: 'lazy' }],
+      ['img', { src, alt: alt || '', width, height, loading: 'lazy', decoding: 'async' }],
       ['figcaption', {}, caption || ''],
     ];
   },
@@ -198,13 +205,21 @@ export function buildBlogFigureHtml({ src, alt, caption = '' }) {
 }
 
 /** Insert an inline blog figure at the current selection. Returns false if insert failed. */
-export function insertBlogFigure(editor, { src, alt, caption = '' }) {
+export function insertBlogFigure(editor, { src, alt, caption = '' }, selection) {
   if (!editor || !src) return false;
-  return editor
-    .chain()
+  const chain = editor.chain();
+  if (selection) {
+    chain.command(({ tr }) => {
+      tr.setSelection(selection.resolve(tr.doc));
+      return true;
+    });
+  }
+  return chain
     .focus()
-    .insertContent({ type: 'blogFigure', attrs: { src, alt: alt || '', caption: caption || '' } })
-    .insertContent({ type: 'paragraph' })
+    .insertContent([
+      { type: 'blogFigure', attrs: { src, alt: alt || '', caption: caption || '' } },
+      { type: 'paragraph' },
+    ])
     .run();
 }
 

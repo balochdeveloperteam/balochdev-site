@@ -2,18 +2,22 @@ import { NavLink } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import SocialLinksRow from './SocialLinksRow';
 import { useBookCall } from './bookCall/BookCallContext';
+import { toTrailingSlashHref } from '../seo/canonicalUrl';
+import { STUDIO_PROFILES } from '../data/studio';
 
 const cols = [
   {
     title: 'Company',
     links: [
       { to: '/about', label: 'About us' },
+      { to: '/portfolio', label: 'Portfolio' },
       { to: '/faq', label: 'FAQ' },
       { to: '/apps', label: 'Apps & software' },
       { to: '/blog', label: 'Blog' },
       { to: '/advertise', label: 'Advertise' },
       { to: '/contact', label: 'Contact us' },
       { to: '/estimate', label: 'AI estimate' },
+      ...STUDIO_PROFILES.map(({ name, url }) => ({ to: url, label: name, external: true })),
     ],
   },
   {
@@ -66,7 +70,7 @@ function ColLink({ to, label, external, bookCall }) {
       </a>
     );
   }
-  return <NavLink to={to}>{label}</NavLink>;
+  return <NavLink to={toTrailingSlashHref(to)}>{label}</NavLink>;
 }
 
 export default function ShellFooter() {

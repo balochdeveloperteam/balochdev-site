@@ -40,6 +40,12 @@ import shabash4 from "../../assets/Projects/shabash/4.webp";
 import shabash5 from "../../assets/Projects/shabash/5.webp";
 import shabash6 from "../../assets/Projects/shabash/6.webp";
 import shabash7 from "../../assets/Projects/shabash/7.webp";
+import { PRODUCTS } from "./studio";
+
+const projectScreens = (slug: string, count: number) => Array.from(
+  { length: count },
+  (_, index) => `/project-media/${slug}/${String(index + 1).padStart(2, "0")}.webp`,
+);
 
 export interface ProjectTeamMember {
   name: string;
@@ -64,6 +70,10 @@ export interface Project {
   live?: boolean;
   /** Public preview / production URL (no repo when private) */
   liveUrl?: string;
+  previewRequiresAccess?: boolean;
+  androidUrl?: string;
+  instagramUrl?: string;
+  articlePath?: string;
   underDevelopment?: boolean;
   challenge?: string;
   solution?: string[];
@@ -81,8 +91,161 @@ export interface Project {
 
 const projects: Project[] = [
   {
+    slug: "baloch-mart",
+    title: PRODUCTS.mart.name,
+    tagline: PRODUCTS.mart.description,
+    category: "balochdev",
+    industry: "Commerce and fulfilment",
+    year: "2026",
+    cover: null,
+    underDevelopment: true,
+    seoDescription: "Baloch Mart is BalochDev’s planned shared system for orders, delivery, and customer support across its products.",
+    features: [
+      "A central order management and customer support system for Bezan AI, Darman, Suroz AI, and BalochDev.",
+      "Planned fulfilment from Karachi and Quetta to Gwadar, Chabahar, and Iranshahr.",
+      "A planned Darman workflow for products recommended by a doctor, subject to availability and local requirements.",
+    ],
+  },
+  {
+    slug: "kebriya",
+    title: "Kebriya",
+    tagline: "A café and bakery website with a product catalogue and a layout built for desktop and mobile browsing.",
+    category: "client",
+    industry: "Café and bakery",
+    year: "",
+    cover: "/project-media/kebriya/01.webp",
+    images: projectScreens("kebriya", 4),
+    liveUrl: "https://kebria-preview-team-preview.up.railway.app/en/",
+    previewRequiresAccess: true,
+    features: [
+      "Browse cakes, pastries, and other products in the online catalogue.",
+      "Product pages and layouts for desktop and mobile.",
+      "Dashboard screens for the bakery team.",
+    ],
+  },
+  {
+    slug: "doha-gardening",
+    title: "Doha Gardening",
+    tagline: "A responsive site that helps customers explore landscaping and garden care services across Doha.",
+    category: "client",
+    industry: "Landscaping services",
+    year: "",
+    cover: "/project-media/doha-gardening/01.webp",
+    images: projectScreens("doha-gardening", 3),
+    live: true,
+    liveUrl: "https://dohagardening.com/en",
+    features: [
+      "Service pages for garden care and landscaping.",
+      "Examples of completed work and a contact form for new enquiries.",
+    ],
+  },
+  {
+    slug: "rimdan",
+    title: "Rimdan DMS",
+    tagline: "A document management system for creating, organizing, finding, and tracking company documents.",
+    category: "client",
+    industry: "Business software",
+    year: "",
+    cover: "/project-media/rimdan/01.webp",
+    images: projectScreens("rimdan", 3),
+    liveUrl: "https://rimdan-dms-git-feature-rimdan-ux-626d65-jaberb281-arts-projects.vercel.app/",
+    features: [
+      "Create and organize documents in one workspace.",
+      "Search, retrieve, and track company documents.",
+      "Control access across desktop and mobile.",
+    ],
+  },
+  {
+    slug: "balochdev-app",
+    title: PRODUCTS.balochdev.name,
+    tagline: "",
+    category: "balochdev",
+    industry: "Mobile app",
+    year: "",
+    cover: null,
+  },
+  {
+    slug: "codemaster-pro",
+    title: PRODUCTS.codemaster.name,
+    tagline: PRODUCTS.codemaster.description,
+    category: "balochdev",
+    industry: "Education",
+    year: "2026",
+    cover: "/project-media/codemaster-pro/01.webp",
+    images: projectScreens("codemaster-pro", 4),
+    live: true,
+    androidUrl: PRODUCTS.codemaster.android,
+    features: [
+      "Practice HTML, CSS, JavaScript, Python, and C++ with beginner-friendly quizzes.",
+      "Review progress and continue practicing offline.",
+    ],
+  },
+  {
+    slug: "findus",
+    title: "FindUs",
+    tagline: "An Android marketplace for finding and booking verified tradespeople in Karachi.",
+    category: "balochdev",
+    industry: "Local services",
+    year: "2026",
+    cover: "/project-media/findus/01.webp",
+    images: projectScreens("findus", 3),
+    live: true,
+    liveUrl: PRODUCTS.findus.website,
+    androidUrl: PRODUCTS.findus.android,
+    articlePath: "/blog/the-hidden-businesses-of-the-internet-why-millions-of-local-businesses-remain-in/",
+    seoDescription: "Explore FindUs, a Karachi home-services marketplace that shows worker identity, labour prices, and expected arrival times before booking.",
+    challenge: "Households need a way to find nearby tradespeople and compare the details of a job before sending a request.",
+    features: [
+      "Compare worker identity, labour price, distance, and expected arrival time.",
+      "Follow the worker’s progress from preparing to arriving.",
+      "Request help in the app after a job.",
+    ],
+  },
+  {
+    slug: "darman",
+    title: "Darman",
+    tagline: "An Android telemedicine app for finding doctors, booking consultations, and talking by video or chat.",
+    category: "balochdev",
+    industry: "Digital healthcare",
+    year: "2026",
+    cover: "/project-media/darman/01.webp",
+    images: projectScreens("darman", 3),
+    live: true,
+    androidUrl: PRODUCTS.darman.android,
+    instagramUrl: PRODUCTS.darman.instagram,
+    articlePath: "/blog/the-future-of-digital-healthcare-how-telemedicine-is-connecting-doctors-and-pati/",
+    seoDescription: "Explore Darman, an Android app for browsing doctors, booking online consultations, and connecting through in-app video or chat.",
+    challenge: "Finding a doctor and comparing available services can take several steps, especially when an in-person visit is difficult.",
+    features: [
+      "Browse doctor profiles, specialties, fees, and patient reviews.",
+      "Book a consultation and connect by video or in-app chat.",
+      "View past consultations in the app.",
+    ],
+  },
+  {
+    slug: "bezan-ai",
+    title: "Bezan AI",
+    tagline: "A multilingual AI project focused on Balochi alongside Persian, Arabic, Urdu, and English.",
+    category: "balochdev",
+    industry: "Multilingual AI",
+    year: "2026",
+    cover: "/project-media/bezan-ai/01.webp",
+    images: projectScreens("bezan-ai", 4),
+    live: true,
+    liveUrl: PRODUCTS.bezan.website,
+    instagramUrl: PRODUCTS.bezan.instagram,
+    articlePath: "/blog/bezan-ai-multilingual-ai-platform-balochi/",
+    seoDescription: "Explore Bezan AI, BalochDev’s multilingual assistant project for chat, media creation, and file tools with a focus on Balochi.",
+    challenge: "Balochi speakers have fewer AI tools that support them in their own language.",
+    features: [
+      "Multilingual AI chat with a focus on Balochi.",
+      "Image and video generation tools.",
+      "Background removal and file conversion utilities.",
+    ],
+  },
+  {
     slug: "soroz",
-    title: "Soroz AI",
+    title: PRODUCTS.suroz.name,
     tagline:
       "AI music generation for any language — with stronger results for languages and traditions that tools like Suno underserve. Built and powered by BalochDev; still under active development.",
     category: "balochdev",
@@ -104,9 +267,10 @@ const projects: Project[] = [
     featuredHero: true,
     underDevelopment: true,
     live: false,
-    liveUrl: "https://zahirok-ai-frontend-bwhlov9xg-jaberb281-arts-projects.vercel.app/",
+    liveUrl: PRODUCTS.suroz.website,
+    instagramUrl: PRODUCTS.suroz.instagram,
     seoDescription:
-      "Soroz AI by BalochDev — under-development AI music generation for any language, with stronger results for languages and traditions global tools like Suno often miss. Powered by a large-level LLM model for music.",
+      "Suroz AI by BalochDev — under-development AI music generation for any language, with stronger results for languages and traditions global tools like Suno often miss. Powered by a large-level LLM model for music.",
     challenge:
       "Global AI music tools generate songs in many languages — but quality collapses for languages, dialects, and musical traditions they under-train. Creators who need Balochi, Makkuran, coastal folk, and other underserved voices are left with generic pastiche or nothing usable at all.",
     solution: [
@@ -132,7 +296,7 @@ const projects: Project[] = [
     caseStudyPanel: {
       image: soroz3,
       heading: "Any language. Better where others fail.",
-      body: "Soroz is not only a Balochi music tool — it generates songs across languages from a mood, a lyric, or an instrument cue. The product goal is simple: usable drafts for creators who today get weak or empty results from global generators.\n\nWhere Suno-style platforms underserve certain languages, dialects, and folk traditions, Soroz is built to go deeper — Balochi and coastal folk sound included, without locking the product to one culture only. The Drift, studio flows, and listening surface are shipping while the music LLM keeps improving.\n\nPowered by BalochDev. Still under active development — the live preview shows the direction, not a finished catalogue of every language yet.",
+      body: "Suroz is not only a Balochi music tool — it generates songs across languages from a mood, a lyric, or an instrument cue. The product goal is simple: usable drafts for creators who today get weak or empty results from global generators.\n\nWhere Suno-style platforms underserve certain languages, dialects, and folk traditions, Soroz is built to go deeper — Balochi and coastal folk sound included, without locking the product to one culture only. The Drift, studio flows, and listening surface are shipping while the music LLM keeps improving.\n\nPowered by BalochDev. Still under active development — the live preview shows the direction, not a finished catalogue of every language yet.",
     },
     team: [
       { name: "Adeel Baloch", role: "Project Manager · Full Stack Developer" },

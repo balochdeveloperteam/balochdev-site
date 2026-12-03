@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 
 /** Mirrors client/scripts/lib/blogPrerenderData.mjs — keep list/full selects aligned with prerender. */
 const BLOG_POST_SELECT_WITH_SUMMARY =
-  'id, slug, title, body_html, content_html, excerpt, summary, published, post_type, cover_image_url, cover_image_alt, meta_title, meta_description, og_image_url, reading_time_minutes, author_name, author_member_id, published_at, updated_at, like_count, comment_count, tags, category, related_slugs, view_count';
+  'id, slug, title, body_html, content_html, excerpt, summary, published, post_type, cover_image_url, cover_image_alt, meta_title, meta_description, og_image_url, reading_time_minutes, author_name, author_member_id, published_at, updated_at, created_at, like_count, comment_count, tags, category, related_slugs, view_count';
 
 const BLOG_POST_SELECT_LEGACY = BLOG_POST_SELECT_WITH_SUMMARY.replace(', summary', '');
 
@@ -90,6 +90,7 @@ function mapFullPost(row, extras = {}) {
     author_member_id: row.author_member_id || null,
     author_avatar_url: null,
     published_at: row.published_at,
+    created_at: row.created_at,
     updated_at: row.updated_at,
     like_count: row.like_count || 0,
     comment_count: row.comment_count || 0,

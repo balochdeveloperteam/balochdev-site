@@ -8,7 +8,7 @@ const ALLOWED_TAGS = [
 
 const ALLOWED_ATTR = {
   a: ['href', 'title', 'rel', 'target', 'style', 'class', 'id'],
-  img: ['src', 'alt', 'width', 'height', 'loading', 'style', 'class'],
+  img: ['src', 'alt', 'width', 'height', 'loading', 'decoding', 'style', 'class'],
   figure: ['class', 'style', 'id'],
   figcaption: ['class', 'style'],
   div: ['class', 'data-raw-html', 'style', 'id'],
@@ -179,6 +179,7 @@ export function mapPublicPost(row, extras = {}) {
     author_name: row.author_name || 'BalochDev',
     author_member_id: row.author_member_id || null,
     published_at: row.published_at,
+    created_at: row.created_at,
     updated_at: row.updated_at,
     like_count: row.like_count || 0,
     comment_count: row.comment_count || 0,

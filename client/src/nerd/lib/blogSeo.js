@@ -1,9 +1,23 @@
-import { absoluteCanonicalUrl } from '../seo/canonicalUrl';
-import { DEFAULT_OG_IMAGE, ORGANIZATION_GRAPH_ID, SITE_URL } from '../seo/siteSeo';
+import { absoluteCanonicalUrl } from '../seo/canonicalUrl.js';
+import { DEFAULT_OG_IMAGE, ORGANIZATION_GRAPH_ID, SITE_URL } from '../seo/siteSeo.js';
+import { blogImageUrl } from './blogImages.js';
+
+function normalizedIso(value) {
+  if (!value) return undefined;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : undefined;
+}
+
+export function blogArticleDates(post) {
+  const published = normalizedIso(post.published_at) || normalizedIso(post.created_at);
+  const updated = normalizedIso(post.updated_at);
+  const modified = published && updated && updated > published ? updated : published;
+  return { published, modified };
+}
 
 function absImage(url) {
   if (!url) return DEFAULT_OG_IMAGE;
-  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('http://') || url.startsWith('https://')) return blogImageUrl(url);
   return `${SITE_URL}${url.startsWith('/') ? url : `/${url}`}`;
 }
 
@@ -17,17 +31,18 @@ export function buildBlogArticleJsonLd(post, comments = []) {
   const headline = (post.meta_title || post.title || '').trim();
   const description = plainDescription(post);
   const image = absImage(post.og_image_url || post.cover_image_url);
+  const { published, modified } = blogArticleDates(post);
 
   /** @type {object} */
   const article = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     '@id': `${pageUrl}#article`,
     headline,
     description,
     image: [image],
-    datePublished: post.published_at || undefined,
-    dateModified: post.updated_at || post.published_at || undefined,
+    datePublished: published,
+    dateModified: modified,
     author: {
       '@type': 'Person',
       name: post.author_name || 'BalochDev',
@@ -117,16 +132,13 @@ export function blogSeoDescription(post) {
 }
 
 export function formatBlogDate(iso) {
-  if (!iso) return '';
-  try {
-    return new Date(iso).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch {
-    return '';
-  }
+  const date = normalizedIso(iso);
+  return date ? new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }) : '';
 }
 
 export function authorInitials(name) {
@@ -168,6 +180,7 @@ export function buildBlogHeadHtml(post) {
   const ogImage = absImage(post.og_image_url || post.cover_image_url);
   const articleLd = buildBlogArticleJsonLd(post, []);
   const breadcrumbLd = buildBlogBreadcrumbJsonLd(post);
+  const { published, modified } = blogArticleDates(post);
 
   return [
     `<title>${escapeHtmlAttr(title)}</title>`,
@@ -178,6 +191,8 @@ export function buildBlogHeadHtml(post) {
     `<meta property="og:type" content="article" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(canonical)}" />`,
     `<meta property="og:image" content="${escapeHtmlAttr(ogImage)}" />`,
+    ...(published ? [`<meta property="article:published_time" content="${published}" />`] : []),
+    ...(modified ? [`<meta property="article:modified_time" content="${modified}" />`] : []),
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtmlAttr(title)}" />`,
     `<meta name="twitter:description" content="${escapeHtmlAttr(description)}" />`,
