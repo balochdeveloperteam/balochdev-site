@@ -22,6 +22,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_ROOT = path.join(__dirname, '..');
 const DIST = path.join(CLIENT_ROOT, 'dist');
 const ROUTES_JSON = path.join(CLIENT_ROOT, '.routes', 'all-routes.json');
+const ADSENSE_VERIFICATION_SCRIPT = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4808811060376957" crossorigin="anonymous"></script>';
 
 /**
  * Mirrors Vite's dev/build env injection for vars that vite build already saw in .env
@@ -853,7 +854,11 @@ async function main() {
 
       const outFile = diskPathForPathname(pathname);
       await fs.mkdir(path.dirname(outFile), { recursive: true });
-      await fs.writeFile(outFile, `<!DOCTYPE html>\n${html}\n`, 'utf8');
+      // Include Google's verification code in the served homepage without loading it during prerender.
+      const outputHtml = pathname === '/'
+        ? html.replace('</head>', `${ADSENSE_VERIFICATION_SCRIPT}</head>`)
+        : html;
+      await fs.writeFile(outFile, `<!DOCTYPE html>\n${outputHtml}\n`, 'utf8');
       written += 1;
       console.info('[prerender] wrote', outFile.replace(CLIENT_ROOT, ''));
     }
