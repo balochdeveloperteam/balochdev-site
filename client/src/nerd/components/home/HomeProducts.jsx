@@ -10,10 +10,14 @@ function ProductLogo({ product }) {
   return <img className="ndx-front-product-logo" src={product.logo} width={90} height={90} alt="" loading="lazy" />;
 }
 
-function ProductActions({ product }) {
+function ProductActions({ product, websiteLabel }) {
   return (
     <div className="ndx-front-actions">
-      {product.website && <a className="ndx-btn" href={product.website} aria-label={`Visit ${product.name} website`}>Visit website <TbArrowUpRight aria-hidden /></a>}
+      {product.website && (
+        <a className="ndx-btn" href={product.website} aria-label={websiteLabel ?? `Visit ${product.name} website`}>
+          {websiteLabel ?? 'Visit website'} <TbArrowUpRight aria-hidden />
+        </a>
+      )}
       {product.android && <GooglePlayLink href={product.android} label={`${product.name} on Google Play`} />}
       <Link className="ndx-front-text-link" to={product.project} aria-label={`${product.name} product details`}>Product details <TbArrowUpRight aria-hidden /></Link>
       {product.instagram && (
@@ -38,10 +42,10 @@ export default function HomeProducts() {
         <article className="ndx-front-product-feature" aria-labelledby="bezan-launch">
           <div className="ndx-front-product-feature__copy">
             <ProductLogo product={PRODUCTS.bezan} />
-            <p className="ndx-front-kicker">Meet our AI workspace</p>
+            <p className="ndx-front-kicker">Now live</p>
             <h3 id="bezan-launch">Bezan AI</h3>
             <p>{PRODUCTS.bezan.description}</p>
-            <ProductActions product={PRODUCTS.bezan} />
+            <ProductActions product={PRODUCTS.bezan} websiteLabel="Try Bezan AI" />
           </div>
           <img className="ndx-front-product-feature__visual" src="/project-media/bezan-ai/01.webp" alt="Bezan AI workspace on a laptop and phone" width={1366} height={768} loading="lazy" />
         </article>
