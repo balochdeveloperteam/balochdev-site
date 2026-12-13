@@ -212,6 +212,45 @@ const PLACEHOLDER_REVIEWS = [
   },
 ];
 
+function XanoBuyerGuide() {
+  return (
+    <>
+      <section className="ndx-tech-landing__section" aria-labelledby="xano-booking-example">
+        <h2 id="xano-booking-example" className="ndx-h2 ndx-tech-landing__h2">
+          Example workflow for a FlutterFlow booking app
+        </h2>
+        <div className="ndx-tech-landing__delivery-panel">
+          <p className="ndx-group-sub ndx-tech-landing__prose-tight">
+            A customer picks a time in FlutterFlow. Xano checks the user’s identity, confirms the slot is available,
+            and saves the reservation. If two people pick the same slot, the backend accepts one booking and the app
+            prompts the other customer to choose a new time.
+          </p>
+          <p className="ndx-group-sub ndx-tech-landing__prose-tight">
+            Before handoff, test a successful booking, concurrent requests, and a customer attempting to view a
+            reservation they don’t own. These checks cover what happens across the app, API, and database.
+          </p>
+        </div>
+      </section>
+
+      <section className="ndx-tech-landing__section" aria-labelledby="xano-french-heading" lang="fr">
+        <h2 id="xano-french-heading" className="ndx-h2 ndx-tech-landing__h2">
+          Vous cherchez un développeur Xano&nbsp;?
+        </h2>
+        <p className="ndx-group-sub ndx-tech-landing__prose">
+          BalochDev peut créer ou corriger les API de votre application, connecter FlutterFlow ou Bubble à Xano,
+          et préparer une migration de votre base de données. Pour obtenir un devis, décrivez votre application,
+          les fonctionnalités à développer ou à corriger et votre délai.
+        </p>
+        <div className="ndx-hero-btns ndx-tech-landing__hero-actions">
+          <Link to="/contact/" className="ndx-btn ndx-btn-primary">
+            Demander un devis
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
+
 export default function TechnologyAiLanding() {
   const { category, slug } = useParams<{ category: string; slug: string }>();
   const categoryOk = !!(category && isValidStackCategory(category));
@@ -257,6 +296,8 @@ export default function TechnologyAiLanding() {
 
   const deliveryFootnote = category === "ai" ? AI_DELIVERY_FOOTNOTE : DEFAULT_DELIVERY_FOOTNOTE;
   const focusRow = CATEGORY_FOCUS_CHIPS[category] ?? [];
+  const isXano = category === "backend" && slug === "xano";
+  const heroTitle = "heroTitle" in page ? String(page.heroTitle) : page.metaTitle.replace(/\s—\sBalochDev$/, "");
 
   return (
     <section className="ndx-section ndx-page-rich ndx-tech-landing" style={{ paddingTop: "1.35rem", paddingBottom: "2.5rem" }}>
@@ -277,11 +318,11 @@ export default function TechnologyAiLanding() {
         <header className="ndx-tech-landing__hero ndx-tech-landing__hero--split">
           <div className="ndx-tech-landing__hero-glow" aria-hidden />
           <div className="ndx-tech-landing__hero-copy">
-            <h1 className="ndx-h1 ndx-tech-landing__h1">{page.metaTitle.replace(/\s—\sBalochDev$/, "")}</h1>
+            <h1 className="ndx-h1 ndx-tech-landing__h1">{heroTitle}</h1>
             <p className="ndx-lead ndx-tech-landing__lead">{page.heroLead}</p>
             <div className="ndx-hero-btns ndx-tech-landing__hero-actions">
               <Link to="/contact/" className="ndx-btn ndx-btn-primary">
-                Discuss this stack →
+                {isXano ? "Request a Xano quote" : "Discuss this stack →"}
               </Link>
               <Link to="/estimate/" className="ndx-btn">
                 {category === "ai" ? "AI estimate" : "Project estimate"}
@@ -302,7 +343,7 @@ export default function TechnologyAiLanding() {
               {page.seoTitle}
             </h2>
             <p className="ndx-group-sub ndx-tech-landing__prose">{page.seoBody}</p>
-            <ul className="ndx-tech-landing__kw" aria-label="Topics we optimize for">
+            <ul className="ndx-tech-landing__kw" aria-label={isXano ? "Xano services" : "Topics we optimize for"}>
               {chips.map((k) => (
                 <li key={k}>{k}</li>
               ))}
@@ -364,6 +405,8 @@ export default function TechnologyAiLanding() {
           </div>
         </section>
 
+        {isXano && <XanoBuyerGuide />}
+
         <section className="ndx-tech-landing__section" aria-labelledby="faq-heading">
           <p className="ndx-tech-meta">FAQ</p>
           <h2 id="faq-heading" className="ndx-h2 ndx-tech-landing__h2">
@@ -374,7 +417,7 @@ export default function TechnologyAiLanding() {
           </div>
         </section>
 
-        <section className="ndx-tech-landing__section" aria-labelledby="reviews-heading">
+        {!isXano && <section className="ndx-tech-landing__section" aria-labelledby="reviews-heading">
           <p className="ndx-tech-meta">Signals</p>
           <h2 id="reviews-heading" className="ndx-h2 ndx-tech-landing__h2">
             How teams describe working with us
@@ -398,7 +441,7 @@ export default function TechnologyAiLanding() {
               </blockquote>
             ))}
           </div>
-        </section>
+        </section>}
 
         <div className="ndx-tech-landing__logos" aria-label="Delivery focus areas">
           {focusRow.map((label) => (
@@ -406,7 +449,7 @@ export default function TechnologyAiLanding() {
           ))}
         </div>
 
-        <section className="ndx-tech-landing__portfolio-shell" aria-labelledby="projects-heading">
+        {!isXano && <section className="ndx-tech-landing__portfolio-shell" aria-labelledby="projects-heading">
           <p className="ndx-tech-meta">Work</p>
           <h2 id="projects-heading" className="ndx-h2 ndx-tech-landing__h2">
             Recent directions (portfolio)
@@ -422,7 +465,7 @@ export default function TechnologyAiLanding() {
           <Link to="/portfolio/" className="ndx-btn ndx-btn-primary ndx-tech-landing__portfolio-cta">
             View portfolio →
           </Link>
-        </section>
+        </section>}
 
         <div className="ndx-rich-cta-box ndx-tech-landing__cta">
           <div>
