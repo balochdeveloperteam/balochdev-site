@@ -78,9 +78,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "We build AI features your users actually touch: structured outputs, safe tool access, tracing, and budgets — scoped so stakeholders know what ships and what it costs.",
-    seoTitle: "What “AI development” means when you need it in production",
+    seoTitle: "Which part of your product needs AI?",
     seoBody:
-      "Search traffic around AI development often mixes demos with shipping. We treat AI development as product engineering: prompts alone, retrieval over your documents, or agentic flows each get acceptance tests, staging routes, and observability. Before we commit, we align on whether the job is “model API behind a button” or a longer-running agent — because timelines and risk differ. Content on this page mirrors how we explain scope to technical and non-technical buyers, similar in depth to established AI service pages in the industry.",
+      "Start with a task people already do. For a multilingual help desk, give us ten questions and the answers your team considers correct. We can compare a model on its own with one that searches your documents, then show where a reviewer still needs to step in.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "How this offering shows up on roadmaps",
@@ -189,9 +189,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Agents that take real actions in your stack — with least-privilege credentials, human approval on risky writes, and traces you can replay when something looks wrong.",
-    seoTitle: "AI agent development explained for buyers comparing agencies",
+    seoTitle: "What can an agent do without approval?",
     seoBody:
-      "People search AI agent development when they want software that plans steps, calls tools, and finishes tasks. We scope whether you need a single-purpose agent (support refunds, sales research) or orchestration across many tools — each has different failure modes. Our pages stay close to how we actually build: explicit tool contracts, retries, and kill switches, because that is what makes agents trustworthy in production.",
+      "A support agent can read an order, check the returns policy and draft a reply. Issuing a refund is a different permission. We map each action to an owner, define when to ask for approval and test what happens if a tool times out halfway through.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "What we ship under “agent” scope",
@@ -271,9 +271,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Retrieval that respects who can see what: chunking, embeddings, citations, and filters in one query — so support and sales answers trace to real sources.",
-    seoTitle: "RAG & LLM development for teams comparing vendors",
+    seoTitle: "Can your assistant show where an answer came from?",
     seoBody:
-      "Searchers often compare RAG versus fine-tuning. Most production knowledge assistants start with RAG plus good chunking and metadata filters. We explain ingestion, re-ranking options, and evaluation so SEO pages match the questions CTOs actually ask. If your content is messy or permissions are complex, we surface that in discovery — it affects cost more than model choice.",
+      "Choose a question whose answer depends on the reader’s role. In a pilot, a manager should see the restricted policy and its source. A guest should see only public guidance. We test both accounts, check citations and record cases where the assistant should ask for help.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Retrieval architecture we stand behind",
@@ -352,9 +352,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Chat experiences that match your brand voice, hand off to humans cleanly, and log outcomes in your CRM or helpdesk — not generic widgets bolted on at the end.",
-    seoTitle: "AI chatbot development for marketing and support leaders",
+    seoTitle: "Where should the conversation go next?",
     seoBody:
-      "People search chatbots when they want 24/7 capture or deflection. We separate marketing bots (qualify, book) from support bots (triage, knowledge). SEO copy here reflects that split because pricing and guardrails differ. Integrations — HubSpot, Salesforce, Zendesk, WhatsApp — are spelled out in scope so you are not billed for “we will figure it out later.”",
+      "A sales chatbot might ask about a project and offer a call. A support bot needs to find an order, check what the visitor is allowed to see and pass the conversation to a person when it cannot help. Pick one handoff for the first release and tell us who receives it.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "How we scope chatbot work",
@@ -433,9 +433,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Voice stacks where milliseconds matter: turn-taking, barge-in, handoff to humans, and CRM notes that survive audit — not text bots read aloud.",
-    seoTitle: "Voice AI services explained for operations teams",
+    seoTitle: "What happens when a caller changes their mind?",
     seoBody:
-      "Voice AI searches often mix consumer assistants with business telephony. We focus on operational calls: consent cues, recording rules, failover to human reps, and provider redundancy. Pages like this exist so SEO captures long-tail comparisons (latency, cost per minute, integration depth) that generic “AI agency” copy skips.",
+      "Take a booking call. Someone might interrupt the agent to change a date after giving their name. We plan how to confirm the new time, prevent a second booking and transfer the call with context. Sample call lengths and peak hours help us estimate operating costs.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Telephony-first design choices",
@@ -514,9 +514,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Sites and apps that load fast, rank honestly, and deploy without mystery — from marketing pages to authenticated dashboards.",
-    seoTitle: "Web development services with clear technical scope",
+    seoTitle: "What should a visitor be able to do?",
     seoBody:
-      "Buyers compare web agencies on stack, SEO, and maintainability. We articulate SSR/ISR choices, structured data, and analytics so your page content matches the engineering plan. If you need a pure CMS marketing site versus a product shell, we separate scopes — it affects both price and timeline.",
+      "A service website needs a short path from an example of your work to a useful inquiry. A customer portal also needs permissions, account recovery and reliable data. Send us the most important journey and the page your team updates most often so we can scope both sides.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "What “web” covers here",
@@ -582,9 +582,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Android builds that feel native where it matters: sensible navigation, notification discipline, and APIs that fail gracefully on flaky networks.",
-    seoTitle: "Android development services for product owners",
+    seoTitle: "Will the app work when the connection drops?",
     seoBody:
-      "Android app development searches mix consumer MVPs with internal field tools. We clarify device targets (phone, tablet, kiosk), offline needs, and MDM context early — those choices swing estimates more than “number of screens.” SEO wording here targets buyers comparing agencies on release discipline, not just UI mockups.",
+      "For a delivery app, a driver may mark an order complete in a building with no signal. We decide what stays on the device, how it syncs later and how to prevent duplicate updates. Tell us which phones your team uses and which tasks must work offline.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Android scope we actually estimate",
@@ -650,9 +650,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Tenant boundaries, billing alignment, and admin transparency from early sprints — so you are not retrofitting multi-tenancy after launch.",
-    seoTitle: "SaaS development services with honest architecture commentary",
+    seoTitle: "How will you keep customer accounts separate?",
     seoBody:
-      "People searching SaaS development need more than a login screen. We document tenant model (row-level, schema, or hybrid), billing events, and audit trails that enterprise buyers ask about in diligence. SEO copy references those decision points because they match high-intent queries (Stripe webhooks, org roles, SSO later).",
+      "Imagine two companies using the same dashboard. An employee who switches teams should immediately lose access to the previous account, including exported files. We map user roles, subscription limits and data boundaries before building the first onboarding flow.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "SaaS pillars in proposals",
@@ -718,9 +718,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "An MVP should embarrass you a little on polish, not on ethics or architecture — we target the smallest release that still teaches you something true about users.",
-    seoTitle: "MVP development without overbuilding or under-shipping",
+    seoTitle: "What decision should the first release help you make?",
     seoBody:
-      "MVP searches come from founders comparing timelines and burn. We document what is explicitly out of scope, what metrics prove success, and what tech debt is acceptable for phase one. SEO language here mirrors common founder questions so pages rank for intent-heavy phrases, not buzzwords alone.",
+      "A restaurant testing online pickup may only need a menu, a checkout and a kitchen order queue. Loyalty points and delivery routing can wait until customers complete orders. Tell us what result would justify the next investment so we can draw the release boundary together.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "How we protect MVPs from scope creep",
@@ -785,9 +785,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Ship fast in visual builders, then harden with real services — without painting yourself into a corner when you outgrow the template.",
-    seoTitle: "No-code plus custom code: how we blend speed and flexibility",
+    seoTitle: "Which parts of the app can your team change?",
     seoBody:
-      "Buyers search comparisons like Webflow vs custom builds. We document exportability, where Bubble or Webflow ends, and what inevitably moves to Node/Python workers. SEO sections name those trade-offs because they match how serious founders research — not generic ‘we do everything’ claims.",
+      "Your team might want to edit a booking form in FlutterFlow while keeping slot availability and access rules in a backend such as Xano. We identify the rules that must run on the server and document how to update the screens without breaking those rules.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Hybrid guardrails",
@@ -853,9 +853,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "We help you pick the stack honestly, then implement catalog, checkout, operations, and SEO — so organic search and ops both work after launch.",
-    seoTitle: "Ecommerce development with platform clarity (Shopify, WordPress, Wix, WooCommerce)",
+    seoTitle: "How will an order move from catalogue to delivery?",
     seoBody:
-      "Many ecommerce searches are comparison intent: Shopify vs Wix vs WordPress vs WooCommerce. We publish how we decide — not just logos — because that matches real buying research and helps SEO capture long-tail queries. Our implementations cover product data, shipping/tax assumptions, analytics, and speed budgets. Custom or headless paths are quoted when catalog complexity, international rules, or content velocity demand them.",
+      "A public retail shop and a trade catalogue have different needs. Retail customers may need mobile checkout and delivery updates. Trade buyers may need product codes, bulk quantities and a quote before payment. Walk us through a recent order so we can identify the right flow.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Commerce delivery beyond a theme install",
@@ -951,9 +951,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Pipelines that retry safely, log failures, and tell someone when money-moving steps break — automations your ops team trusts at 2am.",
-    seoTitle: "Workflow automation services for teams outgrown manual glue",
+    seoTitle: "What happens when a payment notification arrives twice?",
     seoBody:
-      "Automation searches spike after a brittle Zap takes down renewals. We write playbooks, idempotency notes, and owner lists alongside flows. SEO wording targets tool names (n8n, Zapier, Make) and reliability phrases because that is how buyers research fixes, not just ‘save time’ platitudes.",
+      "A payment provider can deliver a renewal event twice. A workflow in n8n, Zapier or Make should recognize the event ID, update the subscription once and log the repeat without issuing another invoice. Bring a redacted example of the event and the systems it updates.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Automation engineering habits",
@@ -1019,9 +1019,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Clean boundaries between systems: explicit schemas, auth patterns, and failure behavior your on-call can reason about.",
-    seoTitle: "API and integration services for SaaS and internal tools",
+    seoTitle: "Which system owns each record?",
     seoBody:
-      "Integration searches often mean ‘make two SaaS tools talk.’ We treat integrations like product work: contracts, versioning, observability, and rollbacks. SEO copy names concrete providers because due diligence teams literally search them while checking vendor fit.",
+      "If your store and CRM both edit an address, a delayed update could overwrite the latest change. We agree which system owns each field, how retries work and how staff can spot and replay failed updates. Sample payloads with personal data removed help us estimate the integration.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Integration scope we sign",
@@ -1086,9 +1086,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Keep shipping safely: predictable release rhythm, transparent backlog triage, and incident response that does not gaslight your users.",
-    seoTitle: "Software maintenance and support retainers explained",
+    seoTitle: "Who responds when something breaks?",
     seoBody:
-      "Support searches come after launch pain — mystery outages, dependency drift, or founders who can not get their old agency on the phone. We structure retainers with response targets, included hours, and how emergencies escalate. SEO language targets retainers and SLAs because finance approves those phrases.",
+      "A failed checkout needs a different response from an outdated footer. We sort incidents by business impact, agree coverage hours and define who can authorize a rollback. A list of recurring issues and recent releases helps us propose a useful maintenance plan.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "How retainers work with us",
@@ -1155,9 +1155,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Interfaces that read fast on mobile, respect accessibility baselines, and translate cleanly into components engineers can ship — not pretty pictures detached from states.",
-    seoTitle: "UX/UI design services with engineering-aware handoff",
+    seoTitle: "Where do users get stuck?",
     seoBody:
-      "UX/UI searches split between marketing site prettiness and product complexity. We clarify which we are doing, how many roles and states exist, and what research is in scope. SEO text mentions accessibility and design systems because reviewers Ctrl+F those terms in RFPs.",
+      "Show us the step where customers leave a form or staff need help completing a task. We map what the user sees before, during and after that step, including errors and empty states. A clickable prototype lets your team try the change before implementation.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Design deliverables in proposals",
@@ -1222,9 +1222,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "Identity that survives favicons, slide decks, and your marketing site — coherent story, not a random gradient kit from a template.",
-    seoTitle: "Branding for technology products and launches",
+    seoTitle: "Where will customers first see your brand?",
     seoBody:
-      "Branding searches from startups often want ‘everything yesterday.’ We separate brand strategy essentials from nice-to-have illustration systems. SEO mentions guidelines and product launches because those are buys with clear procurement language.",
+      "A logo that looks good in a presentation can become unreadable on a small app icon. We test the mark, typography and color palette on your actual surfaces, then prepare the files and usage rules your developers and marketing team need for launch.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "Brand milestones we sell",
@@ -1290,9 +1290,9 @@ export const SERVICE_DETAIL_LANDINGS: Record<ServiceDetailSlug, ServiceDetailLan
     ],
     heroLead:
       "A system your team actually adopts — documented components, tokens, and governance so PMs stop filing ‘another button’ tickets.",
-    seoTitle: "Design system services for scaling product teams",
+    seoTitle: "Which components should your team share first?",
     seoBody:
-      "Design system RFPs mention tokens, accessibility, and Storybook because engineering leads search those terms. We split audits from build vs adoption programs — many failed systems shipped code nobody used. Our SEO copy states that upfront to attract serious buyers.",
+      "When three checkout forms use different buttons, labels and validation messages, even a small change takes several edits. We start with the repeated controls, agree accessible states and build examples in Storybook so designers and engineers can review the same behavior.",
     introPanel: {
       kicker: "Service snapshot",
       headline: "System scopes we quote",

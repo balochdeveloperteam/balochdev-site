@@ -8,13 +8,38 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 
 concurrency:
   group: cf-pages-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  compare:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.feed.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: feed
+        working-directory: client
+        run: node scripts/check-feed.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
   publish:
+    needs: compare
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'schedule' || needs.compare.outputs.changed == 'true') }}
     # Keep CI on an OS supported by the Chromium version in package-lock.json.
     runs-on: ubuntu-24.04
     permissions:
@@ -51,6 +76,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test feed comparisons, article metadata and internal links
+        run: node --test scripts/seo.test.mjs
+
       - name: Install Playwright Chromium (with system deps)
         run: npx playwright install --with-deps chromium
 
@@ -62,6 +90,9 @@ jobs:
         run: npm run prerender && npm run seo:files
         env:
           REQUIRE_PUBLISHED_BLOG_DATA: '1'
+
+      - name: Verify all published articles are linked in the static feed
+        run: node scripts/check-feed.mjs --build
 
       - name: Verify dist artifact
         run: |

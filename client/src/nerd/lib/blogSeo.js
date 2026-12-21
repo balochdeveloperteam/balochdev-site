@@ -2,6 +2,10 @@ import { absoluteCanonicalUrl } from '../seo/canonicalUrl.js';
 import { DEFAULT_OG_IMAGE, ORGANIZATION_GRAPH_ID, SITE_URL } from '../seo/siteSeo.js';
 import { blogImageUrl } from './blogImages.js';
 
+export function articleLanguage(post) {
+  return post.slug === 'connecter-flutterflow-xano-reservation' ? 'fr' : 'en';
+}
+
 function normalizedIso(value) {
   if (!value) return undefined;
   const timestamp = Date.parse(value);
@@ -43,17 +47,16 @@ export function buildBlogArticleJsonLd(post, comments = []) {
     image: [image],
     datePublished: published,
     dateModified: modified,
-    author: {
-      '@type': 'Person',
-      name: post.author_name || 'BalochDev',
-    },
+    author: !post.author_name || post.author_name.trim().toLowerCase() === 'balochdev'
+      ? { '@type': 'Organization', '@id': ORGANIZATION_GRAPH_ID, name: 'BalochDev', url: SITE_URL }
+      : { '@type': 'Person', name: post.author_name },
     publisher: { '@id': ORGANIZATION_GRAPH_ID },
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': pageUrl,
     },
     url: pageUrl,
-    inLanguage: 'en',
+    inLanguage: articleLanguage(post),
     wordCount: undefined,
     interactionStatistic: [
       {

@@ -2,8 +2,6 @@ import React, { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import BookCallButton from "../components/bookCall/BookCallButton";
 import type { IconType } from "react-icons";
-import RichSectionIntro from "../components/RichSectionIntro";
-import SelectedWorkGrid from "../components/SelectedWorkGrid";
 import Seo from "../seo/Seo";
 import FaqAccordion from "../components/FaqAccordion";
 import { capDescription, capTitle } from "../seo/seoFromData";
@@ -32,7 +30,6 @@ import {
   TbUsers,
   TbActivity,
   TbMessageChatbot,
-  TbDatabase,
   TbPlugConnected,
 } from "react-icons/tb";
 
@@ -72,65 +69,6 @@ function deliveryIconFor(tag: string): IconType {
   if (/accelerat|branch|feature/.test(t)) return TbGitBranch;
   if (/developer portal|internal/.test(t)) return TbLayoutDashboard;
   return TbSparkles;
-}
-
-function reviewerInitials(name: string): string {
-  const parts = name.split(/\s+/).filter(Boolean).slice(0, 2);
-  const s = parts.map((w) => w[0]?.toUpperCase() ?? "").join("");
-  return s || "?";
-}
-
-const PORTFOLIO_DRAFT_ITEMS: { Icon: IconType; role: string; title: string; blurb: string }[] = [
-  {
-    Icon: TbLayoutDashboard,
-    role: "Draft · B2B SaaS",
-    title: "Role-aware customer portal",
-    blurb:
-      "Scoped modules per tenant, audit-friendly activity, and pragmatic SLIs — a representative engagement shape until the published case study lands.",
-  },
-  {
-    Icon: TbDatabase,
-    role: "Draft · Ops-heavy product",
-    title: "Reporting pipeline & reconciliation",
-    blurb: "Idempotent jobs, dead-letter paths, and dashboards engineers trust — representative of how BalochDev ships data-heavy workflows.",
-  },
-  {
-    Icon: TbApi,
-    role: "Draft · Platform",
-    title: "Partner-facing APIs",
-    blurb: "Versioned contracts, OAuth client isolation, and sane rate limits — stable boundaries before integrations multiply.",
-  },
-];
-
-function PortfolioDraftCard({
-  Icon: CardIcon,
-  role,
-  title,
-  blurb,
-}: {
-  Icon: IconType;
-  role: string;
-  title: string;
-  blurb: string;
-}) {
-  return (
-    <article className="ndx-card ndx-tech-tool-card ndx-tech-landing__portfolio-card">
-      <div className="ndx-tech-landing__portfolio-card__hero">
-        <div className="ndx-tech-landing__portfolio-card__hero-grid" aria-hidden />
-        <div className="ndx-tech-landing__portfolio-card__icon-wrap">
-          <CardIcon size={24} aria-hidden />
-        </div>
-      </div>
-      <div className="ndx-tech-tool-card__body ndx-tech-landing__portfolio-card__body">
-        <p className="ndx-tech-meta">{role}</p>
-        <h3 className="ndx-tech-name ndx-tech-tool-card__title" style={{ fontSize: "1.05rem" }}>
-          {title}
-        </h3>
-        <p className="ndx-tech-blurb ndx-tech-tool-card__blurb">{blurb}</p>
-        <p className="ndx-tech-meta ndx-tech-landing__portfolio-draft-badge">Draft preview</p>
-      </div>
-    </article>
-  );
 }
 
 function introTileIconFor(label: string, index: number): IconType {
@@ -197,20 +135,17 @@ function VendorIntroPanel({
   );
 }
 
-const PLACEHOLDER_REVIEWS = [
-  {
-    quote:
-      "They wired integrations that respected our auth boundaries — uncommon discipline versus slap-dash MVPs.",
-    name: "Product lead",
-    role: "B2B SaaS · confidential",
-  },
-  {
-    quote:
-      "Monitoring and rollback paths showed up early — not after demos silently broke in production.",
-    name: "Engineering manager",
-    role: "Fintech · confidential",
-  },
-];
+// Related work illustrates a product problem, without implying a particular vendor was used.
+const RELATED_WORK: Record<string, [string, string, string, string]> = {
+  ai: ["ai-development", "AI development", "bezan-ai", "Bezan AI and multilingual chat"],
+  automation: ["workflow-automation", "Workflow automation", "rimdan", "Rimdan document workflows"],
+  frontend: ["web", "Web development", "doch", "DOCH bilingual catalogue"],
+  backend: ["api-integrations", "API integrations", "iinta", "iinta membership and publishing"],
+  data: ["saas-development", "SaaS development", "findus", "FindUs business directory"],
+  design: ["ux-ui", "Product design", "shabash", "Shbash mobile shopping experience"],
+  nocode: ["no-code-custom-code", "No-code and custom development", "doha-gardening", "Doha Gardening website"],
+  ops: ["maintenance-support", "Maintenance and support", "mango-restaurant", "ManGo restaurant ordering"],
+};
 
 function XanoBuyerGuide() {
   return (
@@ -276,7 +211,6 @@ export default function TechnologyAiLanding() {
     return { title, description, canonicalPath };
   }, [page, slug, category, categoryLabel]);
 
-  const chips = useMemo(() => page?.keywords.slice(0, 8) ?? [], [page]);
 
   if (!page || !slug || !categoryOk || !category) {
     return (
@@ -296,6 +230,7 @@ export default function TechnologyAiLanding() {
 
   const deliveryFootnote = category === "ai" ? AI_DELIVERY_FOOTNOTE : DEFAULT_DELIVERY_FOOTNOTE;
   const focusRow = CATEGORY_FOCUS_CHIPS[category] ?? [];
+  const related = RELATED_WORK[category];
   const isXano = category === "backend" && slug === "xano";
   const heroTitle = "heroTitle" in page ? String(page.heroTitle) : page.metaTitle.replace(/\s—\sBalochDev$/, "");
 
@@ -343,16 +278,16 @@ export default function TechnologyAiLanding() {
               {page.seoTitle}
             </h2>
             <p className="ndx-group-sub ndx-tech-landing__prose">{page.seoBody}</p>
-            <ul className="ndx-tech-landing__kw" aria-label={isXano ? "Xano services" : "Topics we optimize for"}>
-              {chips.map((k) => (
-                <li key={k}>{k}</li>
-              ))}
-            </ul>
+            {isXano && (
+              <Link to="/blog/connecter-flutterflow-xano-reservation/" lang="fr" className="ndx-btn">
+                Guide en français : connecter FlutterFlow à Xano →
+              </Link>
+            )}
           </div>
           {"introPanel" in page && page.introPanel ? (
             <VendorIntroPanel slug={slug} panel={page.introPanel} BrandIcon={Icon} />
           ) : (
-            <div className="ndx-tech-landing__visual" role="img" aria-label={`Visual placeholder for ${page.title}`} />
+            <div className="ndx-tech-landing__visual" aria-hidden="true">{Icon && <Icon size={64} />}</div>
           )}
         </div>
 
@@ -417,55 +352,24 @@ export default function TechnologyAiLanding() {
           </div>
         </section>
 
-        {!isXano && <section className="ndx-tech-landing__section" aria-labelledby="reviews-heading">
-          <p className="ndx-tech-meta">Signals</p>
-          <h2 id="reviews-heading" className="ndx-h2 ndx-tech-landing__h2">
-            How teams describe working with us
-          </h2>
-          <div className="ndx-tech-landing__reviews">
-            {PLACEHOLDER_REVIEWS.map((r) => (
-              <blockquote key={r.quote} className="ndx-tech-landing__review ndx-tech-landing__review--styled">
-                <span className="ndx-tech-landing__review__quote-mark" aria-hidden>
-                  &ldquo;
-                </span>
-                <p>{r.quote}</p>
-                <footer className="ndx-tech-landing__review__footer-row">
-                  <span className="ndx-tech-landing__review__avatar" aria-hidden>
-                    {reviewerInitials(r.name)}
-                  </span>
-                  <div className="ndx-tech-landing__review__meta">
-                    <strong>{r.name}</strong>
-                    <span className="ndx-tech-landing__review__role">{r.role}</span>
-                  </div>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </section>}
-
         <div className="ndx-tech-landing__logos" aria-label="Delivery focus areas">
           {focusRow.map((label) => (
             <span key={label}>{label}</span>
           ))}
         </div>
 
-        {!isXano && <section className="ndx-tech-landing__portfolio-shell" aria-labelledby="projects-heading">
-          <p className="ndx-tech-meta">Work</p>
-          <h2 id="projects-heading" className="ndx-h2 ndx-tech-landing__h2">
-            Recent directions (portfolio)
-          </h2>
-          <p className="ndx-group-sub ndx-tech-landing__prose-tight">
-            Case studies and shipped surfaces live on the portfolio — each engagement mixes product discipline with the stack lane above. Draft placeholders below mirror the Technologies grid rhythm until published case studies replace them.
-          </p>
-          <div className="ndx-rich-service-grid ndx-tech-landing__portfolio-grid">
-            {PORTFOLIO_DRAFT_ITEMS.map((item) => (
-              <PortfolioDraftCard key={item.title} Icon={item.Icon} role={item.role} title={item.title} blurb={item.blurb} />
-            ))}
-          </div>
-          <Link to="/portfolio/" className="ndx-btn ndx-btn-primary ndx-tech-landing__portfolio-cta">
-            View portfolio →
-          </Link>
-        </section>}
+        {related && (
+          <section className="ndx-tech-landing__section" aria-labelledby="projects-heading">
+            <h2 id="projects-heading" className="ndx-h2 ndx-tech-landing__h2">
+              Related services and work
+            </h2>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+              <Link to={`/services/${related[0]}/`}>{related[1]} →</Link>
+              <Link to={`/projects/${related[2]}/`}>{related[3]} →</Link>
+              <Link to="/portfolio/">All projects →</Link>
+            </div>
+          </section>
+        )}
 
         <div className="ndx-rich-cta-box ndx-tech-landing__cta">
           <div>

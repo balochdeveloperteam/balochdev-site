@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaWhatsapp } from 'react-icons/fa';
@@ -148,6 +149,7 @@ export default function NContact() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setErr(null);
     setBusy(true);
     const fd = new FormData(e.target);
@@ -175,8 +177,12 @@ export default function NContact() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setErr(data.error || 'Something went wrong');
-      else setSent(true);
+      if (!res.ok || data?.ok !== true) {
+        setErr(data?.error || 'We could not confirm submission. Please try again.');
+        return;
+      }
+      setSent(true);
+      track('generate_lead', 'contact');
     } catch {
       setErr(`Network error — email ${CONTACT_EMAIL}`);
     } finally {

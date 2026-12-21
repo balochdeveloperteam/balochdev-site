@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Analytics: Google Analytics 4 is loaded via Cloudflare Zaraz + Consent (not hardcoded here). -->
+    <!-- Google tag gateway supplies GA4. Set consent before the application starts. -->
+    <script>
+      (function (w) {
+        var enabled = false;
+        try { enabled = w.localStorage.getItem('bd-analytics-v1') === 'yes'; } catch (e) {}
+        if (/^\/(login|team|admin)(\/|$)/i.test(w.location.pathname)) enabled = false;
+        w['ga-disable-G-PB4XH55BPP'] = !enabled;
+        w.dataLayer = w.dataLayer || [];
+        function consent() { w.dataLayer.push(arguments); }
+        consent('consent', 'default', { analytics_storage: enabled ? 'granted' : 'denied' });
+      })(window);
+    </script>
     <script>
       (function () {
         try {

@@ -1,3 +1,4 @@
+import { track } from '../../lib/analytics';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 
 const BookCallContext = createContext(null);
@@ -5,7 +6,10 @@ const BookCallContext = createContext(null);
 export function BookCallProvider({ children }) {
   const [open, setOpen] = useState(false);
 
-  const openBookCall = useCallback(() => setOpen(true), []);
+  const openBookCall = useCallback(() => {
+    track('booking_open');
+    setOpen(true);
+  }, []);
   const closeBookCall = useCallback(() => setOpen(false), []);
 
   const value = useMemo(

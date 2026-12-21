@@ -1,3 +1,4 @@
+import { articleNextStep } from '../../src/nerd/lib/articleNextStep.js';
 /**
  * On-demand SSR for /blog/:slug — Cloudflare Pages Function.
  *
@@ -14,7 +15,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { SITE_URL } from '../../src/nerd/seo/siteSeo.js';
-import { blogArticleDates, buildBlogHeadHtml, formatBlogDate } from '../../src/nerd/lib/blogSeo.js';
+import { articleLanguage, blogArticleDates, buildBlogHeadHtml, formatBlogDate } from '../../src/nerd/lib/blogSeo.js';
 import { blogImageUrl, optimizeBlogImages } from '../../src/nerd/lib/blogImages.js';
 import { blogCategoryUrl } from '../../src/nerd/lib/blogCategories.js';
 import { canonicalizeLegacyBlogLinks, legacyBlogDestination } from '../../src/nerd/lib/blogLinks.js';
@@ -44,6 +45,7 @@ function escapeJsonForScript(value) {
  * see the post body in raw HTML. React hydrates over this on the client.
  */
 function buildArticleBodyHtml(post) {
+  const next = articleNextStep(post.slug);
   const title = escapeHtml(post.title);
   const author = escapeHtml(post.author_name || 'BalochDev');
   const { published, modified } = blogArticleDates(post);
@@ -62,7 +64,7 @@ function buildArticleBodyHtml(post) {
   const bodyHtml = canonicalizeLegacyBlogLinks(optimizeBlogImages(post.content_html || post.body_html)) || '<p></p>';
 
   const summary = post.summary?.trim();
-  return `<article class="ndx-section ndx-blog-article ndx-blog-article--reading">
+  return `<article lang="${articleLanguage(post)}" class="ndx-section ndx-blog-article ndx-blog-article--reading">
   <div class="ndx-container ndx-blog-article__wrap">
     <nav class="ndx-blog-crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog/">Blog</a></nav>
     <div class="ndx-blog-article__layout">
@@ -96,6 +98,7 @@ function buildArticleBodyHtml(post) {
         ${coverImg}
         ${summary ? `<p class="ndx-blog-article__summary">${escapeHtml(summary)}</p>` : ''}
         <div class="ndx-blog-prose ndx-blog-prose--in-main">${bodyHtml}</div>
+        ${next ? `<p class="ndx-blog-next"><a href="${escapeHtml(next.href)}">${escapeHtml(next.text)} →</a></p>` : ''}
       </div>
     </div>
   </div>

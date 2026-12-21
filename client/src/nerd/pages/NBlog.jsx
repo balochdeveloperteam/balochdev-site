@@ -30,10 +30,20 @@ function sortPosts(posts, sort) {
   }
 }
 
+function snapshot() {
+  try {
+    const rows = JSON.parse(document.getElementById('bd-feed')?.textContent || '[]');
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function NBlog() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState(snapshot);
+  const [loading, setLoading] = useState(posts.length === 0);
+  const [unavailable, setUnavailable] = useState(false);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('newest');
   const [tag, setTag] = useState('');
@@ -43,10 +53,12 @@ export default function NBlog() {
   const ads = useBlogAds();
 
   useEffect(() => {
+    let active = true;
     fetchPublishedPosts()
-      .then((posts) => setPosts(posts || []))
-      .catch(() => setPosts([]))
-      .finally(() => setLoading(false));
+      .then((items) => { if (active) setPosts(items || []); })
+      .catch(() => { if (active) setUnavailable(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const tags = useMemo(() => {
@@ -102,7 +114,9 @@ export default function NBlog() {
         <div className="ndx-blog-feed__main">
           {ads?.blog_hero?.image_url ? (
             <BlogAdSlot ad={ads.blog_hero} variant="hero" />
-          ) : null}
+          ) : (
+            <Link className="ndx-blog-house" to="/portfolio/">Explore BalochDev projects</Link>
+          )}
 
           <div className="ndx-blog-feed__toolbar">
             <input
@@ -171,10 +185,10 @@ export default function NBlog() {
           {loading ? (
             <p className="ndx-lead">Loading posts…</p>
           ) : !filtered.length ? (
-            <p className="ndx-blog-empty">No posts match your filters.</p>
+            <p className="ndx-blog-empty">{unavailable ? 'Articles are temporarily unavailable. Please try again.' : 'No posts match your filters.'}</p>
           ) : (
             <div className="ndx-blog-grid">
-              {filtered.map((post) => <BlogCard key={post.id || post.slug} post={post} />)}
+              {filtered.map((post, index) => <BlogCard key={post.slug} priority={index === 0} post={post} />)}
             </div>
           )}
           <BlogAdSlot ad={ads?.post_sidebar_a} variant="sidebar" />

@@ -1,0 +1,22 @@
+.bd-analytics {
+  position: fixed;
+  inset: auto auto max(16px, env(safe-area-inset-bottom)) 16px;
+  width: min(390px, calc(100vw - 32px));
+  box-sizing: border-box;
+  z-index: 12000;
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #52565b;
+  border-radius: 16px;
+  background: #131518;
+  color: #fff;
+  box-shadow: 0 12px 40px #0004;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+.bd-analytics p { margin: 6px 0 14px; color: #e4e6ea; }
+.bd-analytics a { color: white; text-decoration: underline; }
+.bd-analytics div { display: flex; flex-wrap: wrap; gap: 8px; }
+.bd-analytics button { flex: 1 1 114px; padding: 9px; border: 1px solid #8b8d90; border-radius: 10px; background: #26292e; color: #fff; cursor: pointer; font: inherit; }
+.bd-analytics button:hover, .bd-analytics button:focus-visible { background: #40464b; }
+.ndx-footer-legal .bd-preferences { padding: 0; font: inherit; cursor: pointer; background: none; border: 0; color: inherit; text-decoration: underline; }

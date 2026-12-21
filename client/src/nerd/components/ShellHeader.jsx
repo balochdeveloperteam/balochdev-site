@@ -277,7 +277,7 @@ export default function ShellHeader() {
           />
         </div>
 
-        <NavLink to="/login" className="ndx-mobile-drawer__admin" onClick={() => setOpen(false)}>
+        <NavLink to="/login/" className="ndx-mobile-drawer__admin" onClick={() => setOpen(false)}>
           Admin
         </NavLink>
       </nav>

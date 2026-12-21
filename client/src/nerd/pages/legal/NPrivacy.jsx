@@ -30,10 +30,10 @@ export default function NPrivacy() {
         <div className="ndx-card" style={{ marginBottom: '1rem' }}>
           <h3>Cookies, analytics and sponsored links</h3>
           <p style={{ marginTop: '0.5rem', color: 'var(--ndx-muted)' }}>
-            We use Cloudflare Zaraz to manage third-party tools on balochdev.com. Non-essential analytics (Google Analytics 4)
-            load only after you accept analytics cookies in the consent banner. You can reject analytics cookies; essential site
-            cookies needed for security and preferences may still apply. Consent choices are stored in a cookie named{' '}
-            <code>zaraz-consent</code>.
+            We use Cloudflare and Google Analytics 4 to measure visits and actions such as opening the booking
+            dialog, following a WhatsApp link and submitting an inquiry. Choose Allow analytics or Decline in the
+            analytics prompt. You can change this anytime using Analytics settings in the footer. Your browser
+            stores the choice under <code>bd-analytics-v1</code>. We do not include form answers in our analytics events.
           </p>
           <p style={{ marginTop: '0.5rem', color: 'var(--ndx-muted)' }}>
             Blog pages may display labeled sponsor placements. If you follow a sponsor or community link, the linked service’s own privacy policy applies.

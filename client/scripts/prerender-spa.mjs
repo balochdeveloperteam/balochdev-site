@@ -673,8 +673,7 @@ async function main() {
       const { body_html: _body, content_html: _content, ...summary } = post;
       return summary;
     })
-    .sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0))
-    .slice(0, 100);
+    .sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
 
   const previewPort = PREVIEW_PORT ?? (await allocatePreviewPortFallback());
   console.info('[prerender] vite preview port:', previewPort);
@@ -815,6 +814,22 @@ async function main() {
       await page.waitForTimeout(400);
 
       await stabilizeHeadTags(page, absUrlFromManifest);
+
+      if (pathname === '/blog') {
+        // Put public card data outside React's root so a slow request can't empty the list.
+        await page.evaluate((cards) => {
+          const script = document.createElement('script');
+          script.id = 'bd-feed';
+          script.type = 'application/json';
+          script.textContent = JSON.stringify(cards).replace(/</g, '\\u003c');
+          document.body.append(script);
+        }, blogIndexPosts.map(({slug, title, excerpt, cover_image_url, cover_image_alt,
+          tags, category, author_name, reading_time_minutes, post_type, like_count,
+          comment_count, published_at, updated_at}) => ({
+          slug, title, excerpt, cover_image_url, cover_image_alt, tags, category, author_name,
+          reading_time_minutes, post_type, like_count, comment_count, published_at, updated_at,
+        })));
+      }
 
       const blogSlugHit = extractBlogSlugFromPathname(pathname);
       if (blogSlugHit && blogSlugWhitelist.has(blogSlugHit)) {

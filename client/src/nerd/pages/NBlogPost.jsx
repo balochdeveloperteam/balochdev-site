@@ -1,3 +1,4 @@
+import { articleNextStep } from '../lib/articleNextStep.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
@@ -6,6 +7,7 @@ import { fetchPublishedPostBySlug, normalizePost } from '../../lib/blogData';
 import { blogCategoryUrl } from '../lib/blogCategories';
 import { blogImageUrl } from '../lib/blogImages.js';
 import {
+  articleLanguage,
   blogArticleDates,
   blogSeoDescription,
   blogSeoTitle,
@@ -135,13 +137,14 @@ export default function NBlogPost() {
   }
 
   const ogImage = blogImageUrl(post.og_image_url || post.cover_image_url) || undefined;
+  const next = articleNextStep(post.slug);
   const articleDates = blogArticleDates(post);
   const publishedLabel = formatBlogDate(articleDates.published);
   const modifiedLabel = formatBlogDate(articleDates.modified);
   const isImageCaption = post.post_type === 'image_caption';
 
   return (
-    <article className="ndx-section ndx-blog-article ndx-blog-article--reading">
+    <article lang={articleLanguage(post)} className="ndx-section ndx-blog-article ndx-blog-article--reading">
       <Seo
         title={blogSeoTitle(post)}
         description={blogSeoDescription(post)}
@@ -210,6 +213,8 @@ export default function NBlogPost() {
               inContentAd={ads?.post_sidebar_b}
               isImageCaption={isImageCaption}
             />
+
+            {next && <p className="ndx-blog-next"><Link to={next.href}>{next.text} →</Link></p>}
 
             <div className="ndx-blog-article__actions">
               <BlogLikeButton

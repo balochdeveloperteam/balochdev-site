@@ -8,7 +8,7 @@ function statIcon(label) {
   return <span aria-hidden>{label}</span>;
 }
 
-export default function BlogCard({ post }) {
+export default function BlogCard({ post, priority = false }) {
   const isImagePost = post.post_type === 'image_caption';
   const excerpt =
     post.excerpt_plain ||
@@ -22,7 +22,7 @@ export default function BlogCard({ post }) {
     >
       {post.cover_image_url ? (
         <div className="ndx-blog-card__cover">
-          <img src={blogImageUrl(post.cover_image_url, 640)} alt={post.cover_image_alt || post.title} loading="lazy" />
+          <img src={blogImageUrl(post.cover_image_url, 640)} alt={post.cover_image_alt || post.title} width="640" height="360" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} />
         </div>
       ) : null}
       <div className="ndx-blog-card__body">

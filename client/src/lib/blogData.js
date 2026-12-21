@@ -209,8 +209,7 @@ export async function fetchPublishedPosts() {
       .from('blog_posts')
       .select(BLOG_LIST_SELECT)
       .eq('published', true)
-      .order('published_at', { ascending: false })
-      .limit(100);
+      .order('published_at', { ascending: false });
 
     if (error) throw error;
     return (data || []).map(mapListPost);

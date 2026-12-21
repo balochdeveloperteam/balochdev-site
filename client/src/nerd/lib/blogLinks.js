@@ -22,7 +22,7 @@ export function canonicalizeLegacyBlogLinks(html) {
     const url = new URL(href, SITE_URL);
     if (url.origin !== SITE_URL) return match;
     const slug = url.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
-    const destination = slug && legacyBlogDestination(slug);
+    const destination = url.pathname === '/contact' ? '/contact/' : slug && legacyBlogDestination(slug);
     return destination ? `${prefix}${quote}${destination}${url.search}${url.hash}${quote}` : match;
   });
 }

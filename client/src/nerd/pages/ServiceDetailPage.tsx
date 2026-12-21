@@ -124,6 +124,18 @@ function h1FromMeta(metaTitle: string) {
   return metaTitle.replace(/\s\|\sBalochDev$/, "").replace(/\s—\sBalochDev$/, "");
 }
 
+const SERVICE_EXAMPLES: Record<string, [string, string]> = {
+  "ai-development": ["bezan-ai", "Explore Bezan AI"],
+  "android-app-development": ["darman", "Explore the Darman app"],
+  "saas-development": ["iinta", "See the iinta membership platform"],
+  "web": ["doch", "See the bilingual DOCH catalogue"],
+  "ecommerce": ["toledo-locks", "Explore Toledo’s trade catalogue"],
+  "mvp-development": ["mango-restaurant", "See the ManGo ordering experience"],
+  "ux-ui": ["shabash", "See the Shbash mobile store"],
+  "workflow-automation": ["rimdan", "Explore the Rimdan document workflow"],
+  "chatbots": ["bezan-ai", "Explore Bezan AI"],
+};
+
 export default function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const idOk = isValidServiceDetailSlug(slug);
@@ -133,6 +145,7 @@ export default function ServiceDetailPage() {
 
   const canonicalPath = page && slug ? `/services/${slug}` : "/services";
 
+  const example = page && SERVICE_EXAMPLES[page.slug];
   const seoHead = useMemo(() => {
     if (!page || !slug) return null;
     const named = page as ServiceDetailLandingConfig & { name?: string };
@@ -160,7 +173,6 @@ export default function ServiceDetailPage() {
     return { title, description, canonicalPath, jsonLd };
   }, [page, slug, canonicalPath]);
 
-  const chips = useMemo(() => page?.keywords.slice(0, 10) ?? [], [page]);
 
   if (!page || !slug || !idOk) {
     return (
@@ -230,16 +242,16 @@ export default function ServiceDetailPage() {
 
         <div className="ndx-tech-landing__split ndx-tech-landing__split--intro">
           <div className="ndx-tech-landing__split-copy">
-            <p className="ndx-tech-meta">SEO & positioning</p>
+            <p className="ndx-tech-meta">Planning your project</p>
             <h2 id="service-overview" className="ndx-h2 ndx-tech-landing__h2">
               {page.seoTitle}
             </h2>
             <p className="ndx-group-sub ndx-tech-landing__prose">{page.seoBody}</p>
-            <ul className="ndx-tech-landing__kw" aria-label="Keywords people search for">
-              {chips.map((k) => (
-                <li key={k}>{k}</li>
-              ))}
-            </ul>
+            {example && (
+              <Link to={`/projects/${example[0]}/`} className="ndx-btn">
+                {example[1]} →
+              </Link>
+            )}
           </div>
           <ServiceIntroPanel config={page} HeroIcon={HeroIcon} />
         </div>

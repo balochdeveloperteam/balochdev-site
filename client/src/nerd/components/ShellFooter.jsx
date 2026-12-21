@@ -1,3 +1,4 @@
+import { settingsEvent } from '../lib/analytics';
 import { NavLink, useLocation } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import CommunitySection from './CommunitySection';
@@ -104,6 +105,9 @@ export default function ShellFooter() {
             <NavLink to="/refund/">Refund</NavLink>
             <NavLink to="/fulfilment/">Fulfilment</NavLink>
             <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">Sitemap</a>
+            <button type="button" className="bd-preferences" onClick={() => window.dispatchEvent(new Event(settingsEvent))}>
+              Analytics settings
+            </button>
           </span>
         </div>
       </footer>

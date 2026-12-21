@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Seo from '../seo/Seo';
@@ -17,6 +18,7 @@ const inputStyle = {
 };
 
 export default function NProposal() {
+  const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState(null);
 
@@ -25,6 +27,9 @@ export default function NProposal() {
   const seoDescription = useMemo(() => capDescription(PROPOSAL_SEO.metaDescription), []);
 
   const onSubmit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     setErr(null);
     const fd = new FormData(e.target);
     try {
@@ -43,10 +48,16 @@ export default function NProposal() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setErr(data.error || 'Something went wrong');
-      else setSent(true);
+      if (!res.ok || data?.ok !== true) {
+        setErr(data?.error || 'We could not confirm submission. Please try again.');
+        return;
+      }
+      setSent(true);
+      track('generate_lead', 'proposal');
     } catch {
       setErr('Network error — try again or email team@balochdev.com');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -89,7 +100,7 @@ export default function NProposal() {
               placeholder="Problem statement, users, must-haves, links to references or docs…"
               style={{ ...inputStyle, resize: 'vertical', minHeight: '180px' }}
             />
-            <button type="submit" className="ndx-btn ndx-btn-primary">
+            <button disabled={busy} type="submit" className="ndx-btn ndx-btn-primary">
               Submit proposal
             </button>
             <p style={{ fontSize: '0.8125rem', color: 'var(--ndx-dim)' }}>
