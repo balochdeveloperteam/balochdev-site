@@ -357,6 +357,9 @@ export default function ProjectPage() {
               ) : !project.androidUrl ? (
                 <a className="ndx-btn" href={STUDIO_GITHUB} target="_blank" rel="noopener noreferrer">BalochDev on GitHub</a>
               ) : null}
+              {project.slug === "bezan-ai" && (
+                <a href="https://www.bezanai.com/tools" className="ndx-btn">Explore free file tools</a>
+              )}
               {project.androidUrl && (
                 <GooglePlayLink href={project.androidUrl} label={`${project.title} on Google Play`} newTab />
               )}
