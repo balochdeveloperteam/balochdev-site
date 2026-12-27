@@ -189,24 +189,24 @@ export const FAQ_CATEGORIES = [
     blurb: 'Sprints, discovery, timelines, and how builds run.',
     items: [
       {
-        q: 'What engagement models do you offer?',
-        a: 'Fixed-milestone builds, discovery/scoping sprints, embedded work inside your repo, and ongoing retainers when feasible. Most clients start with discovery or a fixed MVP once scope is clear.',
+        q: 'How can we work together?',
+        a: 'We can plan a project with you, build it in stages, join your team or provide ongoing support.',
       },
       {
-        q: 'How do you run a build?',
-        a: 'Clear milestones with working software you can click — weekly demos, staging before production, and reviews in your repo rather than status decks alone.',
+        q: 'How will I see progress?',
+        a: 'We show you working software in weekly demos. You can test changes before they go live.',
       },
       {
-        q: 'What happens in discovery?',
-        a: 'Discovery turns a rough idea into a concrete scope — typically days to about two weeks — producing a brief stable enough to estimate and fix-price the build.',
+        q: 'How do we plan the project?',
+        a: 'We agree on the goal, the features and what comes first. This usually takes a few days to two weeks.',
       },
       {
-        q: 'What if my project isn’t scoped enough for a fixed price?',
-        a: 'Common. We run a short Scope + Spec phase first. If scope stays genuinely ambiguous, we use milestone time-and-materials with transparent logging until it stabilizes.',
+        q: 'What if I’m still deciding what I need?',
+        a: 'We start with a short written plan. If the work may change, we agree on a budget for each stage and share the hours spent.',
       },
       {
-        q: 'Can you embed inside our existing team?',
-        a: 'Yes. We can work in your repo, match conventions, and hand off to your engineers — embedded delivery without locking you into a forever maintenance contract.',
+        q: 'Can you work with our developers?',
+        a: 'Yes. We can work in your existing codebase, follow your team’s practices and hand over the work to your developers.',
       },
       {
         q: 'How long does an MVP usually take?',
@@ -222,7 +222,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         q: 'How is the project managed?',
-        a: 'A clear owner on our side, async updates (Discord or your channel), and demos on a predictable cadence. Budgets are tracked per milestone, not as open-ended hourly fog.',
+        a: 'You have one point of contact, regular updates and demos. We track spending at each stage.',
       },
     ],
   },
@@ -233,7 +233,7 @@ export const FAQ_CATEGORIES = [
     items: [
       {
         q: 'How do you price projects?',
-        a: 'Loaded, all-in milestone numbers — not opaque rate cards. When scope is locked you get a fixed quote. Use the free AI estimate for a fast ballpark, then we refine on a call or proposal.',
+        a: 'We agree on features and timing before sending a written quote. A single landing page starts at $200. The free estimate gives you a rough range.',
       },
       {
         q: 'Is the AI estimate free?',

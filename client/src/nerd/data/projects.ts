@@ -312,7 +312,7 @@ const projects: Project[] = [
     slug: "mango-restaurant",
     title: "ManGo Restaurant",
     tagline:
-      "Enterprise-grade restaurant management platform with real-time order tracking, AI-powered customer support, Telegram push notifications, and Google Sheets record-keeping — shipped in 1.5 months at near-zero infrastructure cost.",
+      "A restaurant team tracks orders as they arrive, gets Telegram alerts and keeps a record in Google Sheets.",
     category: "client",
     industry: "Food & Hospitality",
     year: "2025",

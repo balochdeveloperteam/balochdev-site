@@ -60,7 +60,7 @@ export function Pricing({page=false}){
       <ul>{features.map(text=><li key={text}><TbCheck aria-hidden/>{text}</li>)}</ul>
       <Link to={'/contact/?plan='+i+'#contact-form'} className="v-button" aria-label={'Request a quote for '+name}>Request a quote ↗</Link>
     </div>)}</div>
-    <p>Large ERP and CRM systems can cost $25,000 or more, depending on scope. We’ll confirm a written quote first. No payment is taken here.</p>
+    <p>Large ERP and CRM systems can cost $25,000 or more, depending on the features and systems you need. We’ll confirm a written quote first. No payment is taken here.</p>
     {page&&<Channels/>}
   </div></section>;
 }
@@ -120,7 +120,7 @@ export function Solution({item:s}){
     <div className="v-wrap">
       <section className="v-chapter"><h2>A typical day<span>.</span></h2><div><p>{s.flow}</p><small>What we can build</small>{s.modules.map(m=><p key={m}>↳ {m}</p>)}</div></section>
       {project&&<WorkExample slug={s.slug}/>}
-      <section className="v-chapter"><h2>Before we quote<span>.</span></h2><div><p>{s.question}</p><p>Bring an example of how you handle {s.modules[0].toLowerCase()} today. Remove personal data. We’ll map the work, agree on permissions and scope the first release.</p>
+      <section className="v-chapter"><h2>Before we quote<span>.</span></h2><div><p>{s.question}</p><p>Bring an example of how you handle {s.modules[0].toLowerCase()} today. Remove personal data. Together we’ll decide who needs access and what to build first.</p>
         <Link to="/pricing/" className="v-link">Compare starting prices ↗</Link></div></section>
       <div className="v-links v-space"><Link className="v-button" to={'/contact/?service='+s.slug+'#contact-form'}>Request a quote ↗</Link>
         {s.related.map(k=><Link key={k} to={solutionBySlug[k].path}>{solutionBySlug[k].name} ↗</Link>)}</div>

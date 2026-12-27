@@ -1,0 +1,63 @@
+.reach-layout,.reach-answers {
+  display:grid;
+  grid-template-columns:minmax(0,4fr) minmax(0,6fr);
+  gap:2.4rem clamp(3rem,7vw,7.5rem);
+  align-items:start;
+  padding-block:clamp(3.2rem,7vw,7.5rem)
+}
+.reach-layout{grid-template-rows:auto 1fr}
+.reach h1{font-size:clamp(3.5rem,6.6vw,6.4rem);line-height:1}
+.reach h1 em{font:italic 500 1.08em/1 Note,Georgia,serif;color:#a7c8ff}
+[data-theme=light] .reach h1 em{color:#2454b8}
+.reach header p{max-width:31ch;margin:1.55rem 0 2rem}
+.reach .v-thread{width:12.8rem;height:2.4rem}
+[data-theme=light] .reach .v-thread{background-image:url('/brand/v5/mist-mist.png')}
+.reach .reach-form{display:grid;min-width:0;gap:1.5rem;grid-column:2;grid-row:1/3}
+.reach-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.reach label{display:grid;min-width:0;gap:.55rem;font-size:1rem;font-weight:600}
+.reach-form :is(input,textarea,select){
+  display:block;width:100%;min-width:0;color:inherit;background:var(--ndx-bg);
+  padding:.85rem 1rem;border:1px solid color-mix(in srgb,currentColor 32%,transparent);
+  border-radius:.6rem;font:400 1rem/1.5 var(--ndx-font-sans)
+}
+.reach textarea{resize:vertical;min-height:8rem}
+.reach textarea::placeholder,.reach input::placeholder{color:var(--v-copy);opacity:1}
+.reach :is(input,textarea,select,summary):focus-visible{outline:2px solid var(--v-hot);outline-offset:3px}
+.reach summary{cursor:pointer;list-style:none;padding:.25rem 0;line-height:1.55}
+.reach summary::-webkit-details-marker{display:none}
+.reach summary:after{content:'+';float:right;color:var(--v-hot);font:500 1.5rem/1 Arial}
+.reach details[open] summary:after{content:'−'}
+.reach summary span,.reach-send span,.reach p.reach-note{color:var(--v-copy);font-size:.875rem}
+.reach p.reach-note{margin:0;max-width:65ch}
+.reach details[open] summary{margin-bottom:1.15rem}
+.reach summary svg{display:inline-block;vertical-align:middle;margin-right:.3rem}
+.reach-send,.reach-choice{display:flex;align-items:center;gap:1rem 1.4rem;flex-wrap:wrap}
+.reach-choice{justify-content:space-between}
+.reach-choice a{font-size:.9rem;text-decoration:underline}
+.reach-send button{gap:.65rem}
+.reach button:disabled{opacity:.6;cursor:progress}
+.reach [role=alert]{color:var(--v-hot)}
+.reach-other{display:flex;flex-direction:column;align-items:start;gap:1.15rem}
+.reach-other a,.reach-other .reach-call{display:inline-flex;align-items:center;gap:.8rem;background:none;border:0;padding:0;font:inherit}
+.reach-other svg{color:var(--v-hot);font-size:1.28rem}
+.reach-other :is(a,button):hover{text-decoration:underline}
+.reach-answers h2{font-size:clamp(2rem,4vw,3.8rem)}
+.reach-answers details{margin-bottom:1.5rem}
+.reach-answers summary{font-weight:650;font-size:1.08rem}
+.reach-answers .v-link{font-weight:600}
+@media(max-width:850px){
+  .reach-layout,.reach-answers{grid-template-columns:minmax(0,1fr);gap:2rem;padding-block:2.8rem}
+  .reach .reach-form{grid-column:1;grid-row:auto;gap:1.25rem}
+  .reach h1{font-size:clamp(2.6rem,9vw,4rem)}
+  .reach h1 br{display:none}
+  .reach header p{max-width:44ch;margin:1rem 0 0}
+  .reach .v-thread{display:none}
+  .reach-other{flex-flow:row wrap;gap:1.3rem 1.8rem;padding-top:1rem}
+}
+@media(max-width:580px){
+  .reach-pair{grid-template-columns:minmax(0,1fr);gap:1.15rem}
+  .reach summary{font-size:.94rem}
+  .reach-send{gap:.9rem}
+  .reach .reach-send button{width:100%}
+  .reach-send span{margin:auto}
+}

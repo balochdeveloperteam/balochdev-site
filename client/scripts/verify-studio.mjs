@@ -108,12 +108,41 @@ try {
     await page.locator('header.v-paper a.v-button').click();
     await page.getByText('School management software',{exact:true}).first().waitFor();
     await check('/contact/?plan=1#contact-form','#contact-form');
+    const form=page.locator('.reach-form');
+    assert.equal(await form.locator(':is(input,textarea,select):visible').count(),3);
+    const submission=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/forms/submit'));
+    if(width===375){
+      await form.locator('summary').first().click();
+      await form.locator('input[name=telegram]').fill('@preview_test');
+      await form.locator('input[name=phone]').fill('+12025550123');
+      await form.locator('select[name=timeline]').selectOption({index:2});
+      await form.locator('summary').last().click();
+      await form.locator('[name=attachments]').setInputFiles({name:'brief.txt',mimeType:'text/plain',buffer:Buffer.from('local mock')});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
     await page.getByText('Business app from $1,400',{exact:false}).first().waitFor();
     await page.locator('#contact-form input[name=name]').fill('Local regression test');
     await page.locator('#contact-form input[name=email]').fill('preview@example.invalid');
     await page.locator('#contact-form textarea').fill('Verify enquiry with a local-only mock response.');
     await page.locator('#contact-form [type=submit]').click();
     await page.getByText('BD-0123456789AB',{exact:true}).waitFor();
+    const payload=(await submission).postDataJSON();
+    assert.equal(payload.projectType,'Business app from $1,400');
+    assert.equal(payload.attachments.length,width===375?1:0);
+    if(width===375){
+      assert.equal(payload.telegram,'@preview_test');
+      assert.equal(payload.timeline,'Within a month');
+      assert.equal(payload.phone,'+12025550123');
+    }
+    await check('/proposal/', '.reach-form');
+    assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /noindex/);
+    const brief=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/forms/submit'));
+    await form.locator('input[name=name]').fill('Local proposal');
+    await form.locator('input[name=email]').fill('preview@example.invalid');
+    await form.locator('textarea').fill('Review this test brief locally.');
+    await form.locator('button[type=submit]').click();
+    assert.equal((await brief).postDataJSON().form_type,'proposal');
+    await page.locator('.v-ticket').waitFor();
     console.log('Checked portfolio, filters, keyboard lightbox, quote choice and main routes at',width);
     await page.close();
   }

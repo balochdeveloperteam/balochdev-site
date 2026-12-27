@@ -1,11 +1,11 @@
 // The same catalogue supplies routes, editorial links and the enquiry selector.
 export const core = [
   ['web','Web development','Company sites, customer portals and online ordering.'],
-  ['mobile-app-development','Mobile apps','Native and cross-platform apps for iOS and Android.'],
-  ['desktop-development','Desktop software','Workstations, local devices and offline workflows.'],
-  ['saas-development','SaaS platforms','Multi-tenant products with recurring subscriptions.'],
-  ['erp','Business systems','ERP, CRM, HR and operations under one roof.'],
-  ['ai-development','AI & automation','Search, assistants and repetitive workflows.'],
+  ['mobile-app-development','Mobile apps','Apps for iPhone, iPad and Android devices.'],
+  ['desktop-development','Desktop software','Software that works with local devices, even offline.'],
+  ['saas-development','SaaS platforms','Subscription software with separate accounts for each business.'],
+  ['erp','Business systems','Connect sales, inventory, staff and finance with ERP and CRM.'],
+  ['ai-development','AI & automation','Help customers find answers and automate routine tasks.'],
 ];
 const rows = [
 ['erp','Enterprise resource planning','ERP','When orders, purchasing and finance use separate spreadsheets, a promised delivery date can be wrong before sales hangs up.','A confirmed sale reserves available stock. Purchasing sees the shortfall, warehouse staff confirm dispatch and finance receives the matching invoice.','Stock reservations|Purchase approvals|Branch-level reporting','Which accounting software must stay in place, and who can approve an exception?','inventory','finance'],
