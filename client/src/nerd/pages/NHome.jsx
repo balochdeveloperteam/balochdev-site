@@ -1,3 +1,5 @@
+import { useReducedMotion } from 'framer-motion';
+import StudioOrbit from '../components/home/StudioOrbit';
 import { LanguageHead, LanguageHint } from '../components/Languages';
 import { TbFileText, TbArrowUpRight } from 'react-icons/tb';
 import { Banner, Proof, Reviews, Capabilities, Pricing } from '../components/Offer';
@@ -73,6 +75,19 @@ function RecentArticles() {
   );
 }
 
+const phrases = ['business software', 'online stores', 'booking systems', 'SaaS platforms'];
+function HomeBanner(){
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [index, setIndex] = useState(0);
+  useEffect(()=>{
+    if (paused || reduced) return;
+    const timer = setInterval(()=>setIndex(i=>(i+1)%phrases.length), 3600);
+    return ()=>clearInterval(timer);
+  },[paused, reduced]);
+  return <Banner phrase={phrases[reduced ? 0 : index]}><StudioOrbit paused={paused} setPaused={setPaused}/></Banner>;
+}
+
 export default function NHome() {
   return (
     <div className="ndx-home ndx-studio-home">
@@ -82,7 +97,7 @@ export default function NHome() {
         canonicalPath="/"
         jsonLd={[organizationJsonLd, faqPageJsonLd(HOME_FAQS)]}
       />
-      <LanguageHead/><LanguageHint/><Banner />
+      <LanguageHead/><LanguageHint/><HomeBanner/>
       <Proof />
       <Capabilities home />
       <Pricing />

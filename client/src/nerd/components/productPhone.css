@@ -1,0 +1,6 @@
+.product-phone[data-phone]{display:block;position:relative;overflow:hidden;aspect-ratio:.49;border-radius:15% / 7.5%;background:#16181d}
+.ndx-app-card__visual .product-phone{position:absolute}
+.product-phone[data-phone] img{position:absolute;width:100%;max-width:none;height:111%;top:-5.5%;object-fit:cover;object-position:94.2% center}
+.product-phone[data-phone=mart]{aspect-ratio:.475;border-radius:12% / 6%}
+.product-phone[data-phone=mart] img{height:146%;top:-23.5%;object-position:51.2% center}
+@media(max-width:768px){.ndx-front-product-row .product-phone{height:8.5rem}}

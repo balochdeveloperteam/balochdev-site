@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TbArrowUpRight,TbBrowser,TbDeviceMobile,TbDeviceDesktop,TbCloud,TbBuildingStore,TbAutomation } from 'react-icons/tb';
 import { TbCheck } from 'react-icons/tb';
 import { FaWhatsapp, FaTelegramPlane } from 'react-icons/fa';
 import { WHATSAPP_CHAT_URL } from '../lib/socialLinks';
-import { core,solutions,solutionBySlug } from '../data/solutions.mjs';
+import { core,solutionBySlug } from '../data/solutions.mjs';
 import { StudioListings } from './StudioProfiles';
 import { PARTNER_BRANDS } from '../data/partnerBrands';
 import { studioIntro } from '../data/studioIntro.mjs';
@@ -14,24 +13,25 @@ import FaqAccordion from './FaqAccordion';
 import { HOME_FAQS } from '../data/homeFaqs';
 
 export const plans=[
- ['Website','$200','For a business that needs a clear place to send potential customers.',['One landing page','Mobile and desktop layouts','Customer enquiry form']],
- ['Business app','$1,400','For a team ready to move one daily task out of spreadsheets.',['One core workflow','User sign-in','Admin view for your team']],
- ['Custom platform','$2,200','For a service with several user roles and connected tools.',['Role-based access','Reporting for your team','Integration plan']],
+ ['Website','$200','Introduce your business and turn visitors into enquiries. A small site might start with Home and Contact.',['Page layout and navigation','Mobile and desktop design','Contact form','Page titles and descriptions','Launch checks']],
+ ['Business app','$1,400','Run one everyday task in one place. For example, take bookings and let staff manage them.',['One process from start to finish','Sign-in for your team','Forms to add and edit records','Admin view to track requests','Testing of the main workflow']],
+ ['Custom platform','$2,200','Connect teams that share work. For example, let sales pass orders to the warehouse and track delivery.',['Access by team or role','Shared customer or order records','Status updates between teams','Reports for managers','Plan for connecting your tools']],
 ];
 const icons=[TbBrowser,TbDeviceMobile,TbDeviceDesktop,TbCloud,TbBuildingStore,TbAutomation];
-export function Banner(){
-  return <section className="v15 v-hero v-paper"><div className="v-wrap">
+export function Banner({children, phrase}){
+  return <section className="v15 v-hero v-paper"><div className="v-wrap"><div className="v-banner"><div>
     <small>Custom software studio · Est. 2024</small>
-    <h1>Websites, apps and<br/> <em>business software</em><span>.</span></h1>
+    <h1 aria-label="Websites, apps and business software">Websites, apps and<br/> <em key={phrase} aria-hidden="true">{phrase}<span>.</span></em></h1>
     <p>{studioIntro}</p>
     <div className="v-links"><Link to="/contact/#contact-form" className="v-button">Start a project ↗</Link><Link to="/pricing/">See pricing ↗</Link><a href="#our-products">Try our products ↓</a></div>
+    </div>{children}</div>
     <div className="v-mist" aria-hidden="true"/>
   </div></section>;
 }
 export function Proof(){
   return <section id="home-trust" className="v15 v-wrap v-proof">
-    <div><small>Clients & collaborators</small><p>Founded in Balochistan in 2024. <Link className="v-link" to="/about/">Meet the team ↗</Link></p></div>
-    <div>{PARTNER_BRANDS.slice(0,7).map(b=><a href={b.href} key={b.id} target="_blank" rel="noreferrer" title={b.name}><img src={b.src} width="88" height="52" alt={b.alt}/></a>)}</div>
+    <div><small>Clients & collaborators</small><Link className="v-link" to="/about/">Meet the team ↗</Link></div>
+    <div>{PARTNER_BRANDS.slice(0,7).map(b=><a data-logo={b.id} href={b.href} key={b.id} target="_blank" rel="noreferrer" title={b.name}><img src={b.src} width="112" height="66" alt={b.alt}/></a>)}</div>
   </section>;
 }
 export function Reviews(){
@@ -40,14 +40,14 @@ export function Reviews(){
 }
 export function Capabilities({home=false}){
   return <section className="v15 v-wrap v-space" id="services">
-    {home?<div className="v-between"><h2>What we build<span>.</span></h2><Link to="/services/" className="v-link">All services ↗</Link></div>:<div className="v-between"><h1>Software <em>services</em><span>.</span></h1><div aria-hidden="true" className="v-thread"/></div>}
+    {home?<div className="v-between"><h2>What we build<span>.</span></h2><Link to="/services/#directory" className="v-link">All services ↗</Link></div>:<div className="v-between"><h1>Software <em>services</em><span>.</span></h1><div aria-hidden="true" className="v-thread"/></div>}
     <div className="v-core">{core.map(([slug,name,desc],i)=>{
       const Icon=icons[i];
       return <Link key={slug} to={'/services/'+slug+'/'}><Icon aria-hidden/><h3>{name} <TbArrowUpRight/></h3><p>{desc}</p></Link>;
     })}</div>
-    {home?<nav aria-label="Popular systems" className="v-links v-quick">
+    {home?<nav aria-label="Popular systems" className="v-quick">
       {Object.entries({school:'Schools',restaurant:'Restaurants',hospital:'Clinics',pos:'Retail POS',inventory:'Inventory',crm:'CRM',hrms:'HRMS',erp:'ERP'}).map(([k,label])=><Link key={k} to={solutionBySlug[k].path}>{label}</Link>)}
-      <Link to="/services/#solutions">All systems →</Link></nav>:<div className="v-links"><a href="#solutions" className="v-button">Find a system ↓</a><a href="#pricing">See pricing ↓</a></div>}
+      <Link to="/services/#solutions">All systems →</Link></nav>:<div className="v-links"><a href="#directory" className="v-button">Browse all services ↓</a><a href="#solutions">Business & industry software ↓</a><a href="#pricing">See pricing ↓</a></div>}
   </section>;
 }
 export function Pricing({page=false}){
@@ -55,32 +55,26 @@ export function Pricing({page=false}){
   return <section id="pricing" className="v15 v-pricing v-space"><div className="v-wrap">
     {page&&<Seo title="Website, app and custom software pricing | BalochDev" description="Compare starting prices for websites from $200, business apps from $1,400 and custom platforms from $2,200. Request a scoped quote without paying online." canonicalPath="/pricing/"/>}
     <div className="v-between"><div><small>Starting prices · USD</small><Heading>Plan your <em>budget</em><span>.</span></Heading></div><div aria-hidden="true" className="v-thread"/></div>
+    <p>Choose the closest example. Tell us which pages or features you need and we’ll send a written quote before work begins.</p>
     <div className="v-plans">{plans.map(([name,price,desc,features],i)=><div key={name}>
       <h3>{name}</h3><strong>{price}</strong><p>{desc}</p>
       <ul>{features.map(text=><li key={text}><TbCheck aria-hidden/>{text}</li>)}</ul>
       <Link to={'/contact/?plan='+i+'#contact-form'} className="v-button" aria-label={'Request a quote for '+name}>Request a quote ↗</Link>
     </div>)}</div>
-    <p>Large ERP and CRM systems can cost $25,000 or more, depending on the features and systems you need. We’ll confirm a written quote first. No payment is taken here.</p>
-    {page&&<Channels/>}
+    <p>Need five or six pages, an online shop or a data import? We’ll price the extra work separately. Large ERP and CRM projects can reach $25,000 or more. Requesting a quote is free.</p>
+    {page ? <div className="v-quote-guide">
+      <h2>How your quote works<span>.</span></h2>
+      <ol>
+        <li><h3>Choose a starting point</h3><p>Pick the closest plan. Your choice follows you to the contact form. Tell us what someone should be able to do on your site or app.</p></li>
+        <li><h3>Agree on what to build</h3><p>For a website, list the pages you need. For an app, describe who signs in, what they can change and which tools it should connect to.</p></li>
+        <li><h3>Review the written quote</h3><p>Save your ticket number. We’ll confirm the features, timeline and price with you before you decide. No payment is taken here.</p></li>
+      </ol>
+      <Channels/>
+    </div> : <Link to="/pricing/" className="v-link">How your quote works ↗</Link>}
   </div></section>;
 }
 export function Channels(){
   return <div className="v-links"><a href={WHATSAPP_CHAT_URL}><FaWhatsapp/> WhatsApp</a><a href="https://t.me/balochdev"><FaTelegramPlane/> Telegram community</a><Link to="/contact/#contact-form">Private enquiry ↗</Link></div>;
-}
-export function Directory(){
-  const [query,search]=useState('');
-  const term=query.trim().toLowerCase();
-  const filtered=solutions.filter(s=>(s.title+' '+s.modules.join(' ')).toLowerCase().includes(term));
-  const hints={'Business management':'ERP, CRM, HR and stock','Industry software':'Schools, clinics, retail and more',Applications:'Desktop and mobile'};
-  return <section id="solutions" className="v15 v-paper v-space"><div className="v-wrap">
-    <div className="v-between"><h2>Find your system<span>.</span></h2>
-      <input type="search" aria-label="Search software solutions" placeholder="Try school, ERP or stock" value={query} onChange={e=>search(e.target.value)}/></div>
-    {!filtered.length&&<p>No match. Try a shorter search or <Link className="v-link" to="/contact/">describe your workflow</Link>.</p>}
-    {[...new Set(filtered.map(s=>s.group))].map(group=><details className="v-group" key={group+Boolean(term)} open={term?true:undefined}>
-      <summary><strong>{group}</strong><span>{term?filtered.filter(s=>s.group===group).length+' found':hints[group]}</span></summary><div>
-      {filtered.filter(s=>s.group===group).map(s=><Link to={s.path} key={s.slug}>{s.name} {s.abbr&&'('+s.abbr+')'} <TbArrowUpRight/></Link>)}
-    </div></details>)}
-  </div></section>;
 }
 const proof={school:['gbhsh','Result day in Hoshab'],hospital:['darman','Darman'],restaurant:['mango-restaurant','ManGo Restaurant'],documents:['rimdan','Rimdan DMS'],pos:['shabash','Shbash'],learning:['theory-of-you','Theory of You'],appointments:['findus','FindUs'],cms:['doch','DOCH'],'ecommerce-management':['toledo-locks','Toledo & Co.'],'mobile-app-development':['darman','Darman']};
 const evidence={

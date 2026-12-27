@@ -1,3 +1,4 @@
+import ProductPhone from '../ProductPhone';
 import { Link } from 'react-router-dom';
 import { TbArrowUpRight, TbBrandInstagram } from 'react-icons/tb';
 import { SiGoogleplay } from 'react-icons/si';
@@ -51,7 +52,7 @@ export default function HomeProducts() {
         </article>
 
         <div className="ndx-front-product-list">
-          {[PRODUCTS.suroz, ...ANDROID_APPS].map((product) => (
+          {[PRODUCTS.suroz, ...ANDROID_APPS, PRODUCTS.mart].map((product) => (
             <article key={product.name} className="ndx-front-product-row">
               <ProductLogo product={product} />
               <div className="ndx-front-product-row__copy">
@@ -60,18 +61,10 @@ export default function HomeProducts() {
                 <ProductActions product={product} />
               </div>
               {product.phone && (
-                <img className="ndx-front-product-row__phone" src={product.phone} alt={`${product.name} app screen`} width={360} height={708} loading="lazy" />
+                <ProductPhone product={product} className="ndx-front-product-row__phone" />
               )}
             </article>
           ))}
-          <article className="ndx-front-product-row">
-            <ProductLogo product={PRODUCTS.mart} />
-            <div className="ndx-front-product-row__copy">
-              <h3>{PRODUCTS.mart.name}</h3>
-              <p>{PRODUCTS.mart.description}</p>
-              <ProductActions product={PRODUCTS.mart} />
-            </div>
-          </article>
         </div>
 
         <nav className="ndx-front-play-publishers" aria-label="Google Play developer accounts">

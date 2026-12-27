@@ -41,16 +41,21 @@ try {
     assert.equal(await page.locator('.v-group a').count(),32);
     assert.equal(await page.locator('.v-specialties div>a').count(),17);
     assert.equal(await page.locator('.v-examples img').count(),3);
-    const search=page.getByRole('searchbox',{name:'Search software solutions'});
+    const search=page.getByRole('searchbox',{name:'Search all services'});
     await search.fill('school');
-    await page.locator('.v-group[open] a[href="/services/school/"]').waitFor();
+    await page.locator('.v-group a[href="/services/school/"]').waitFor();
     await search.fill('CRM');
-    await page.locator('.v-group[open] a[href="/services/crm/"]').waitFor();
+    await page.locator('.v-group a[href="/services/crm/"]').waitFor();
     await search.fill('');
-    await page.locator('.v-group summary').first().click();
-    await page.locator('.v-group[open] a[href="/services/erp/"]').waitFor();
+    await search.fill('branding');
+    await page.locator('.v-specialties a[href="/services/branding/"]').waitFor();
+    await page.getByRole('button',{name:'Show all services'}).click();
+    assert.equal(await page.locator('#directory a:visible').count(),53);
+    await page.locator('.v-group a[href="/services/erp/"]').waitFor();
     await check('/','.v-hero');
-    assert.equal(await page.locator('.v-plans li').count(),9);
+    assert.equal(await page.locator('.v-plans li').count(),15);
+    assert.equal(await page.locator('.orbit-track i').count(),28);
+    assert.equal(await page.locator('.studio-orbit button').isVisible(),false);
     assert.equal(await page.locator('.v-reviews nav a').count(),6);
     await page.locator('.v-hero a[href="#our-products"]').click();
     await page.locator('#our-products').waitFor();
@@ -85,6 +90,21 @@ try {
           assert.ok(Math.abs((rtl.x*2+rtl.width)-width)<3,'RTL content should be centered');
         }
       }
+    }
+    await check('/fa/services/crm/');
+    for (const language of ['fa','ar']){
+      await check('/'+language+'/services/crm/', '.regional-head');
+      const toggle=page.locator('.regional-controls button');
+      if(width<1025){
+        await toggle.click();
+        await page.locator('#regional-links').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator('#regional-links').waitFor({state:'hidden'});
+        await toggle.click();
+      }
+      assert.equal(await page.locator('#regional-links a:visible').count(),5);
+      await page.locator('#regional-links a[href="#pricing"]').click();
+      if(width<1025)assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     }
     await check('/fa/services/crm/');
     await page.locator('.v-language').selectOption('ar');

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { TbWorld, TbChevronDown, TbMenu2, TbX } from 'react-icons/tb';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { apiUrl } from '../../lib/api';
@@ -38,11 +39,36 @@ const localized={
 const routes={en:'/',ar:'/ar/',fa:'/fa/'};
 export function Languages({lang='en'}){
   const destinations=localRoutes(regionalSlug(useLocation().pathname));
-  return <select className="v-language" value={lang} aria-label="Language · اللغة · زبان" onChange={e=>{
+  return <label className="v-switch"><TbWorld aria-hidden/><select className="v-language" value={lang} aria-label="Language · اللغة · زبان" onChange={e=>{
     const code=e.target.value;
     try{localStorage.setItem('bd-language',code)}catch{}
     location.assign(destinations[code]);
-  }}><option value="en">EN</option><option value="ar">عربي</option><option value="fa">فارسی</option></select>;
+  }}><option value="en">EN</option><option value="ar">العربية</option><option value="fa">فارسی</option></select><TbChevronDown aria-hidden/></label>;
+}
+function RegionalHeader({lang}){
+  const [open, setOpen] = useState(false);
+  const trigger = useRef(null);
+  const fa = lang === 'fa';
+  const t = localized[lang];
+  const home = routes[lang];
+  return <header className="v-wrap regional-head" onKeyDown={e=>{
+    if(e.key==='Escape' && open){setOpen(false);trigger.current?.focus()}
+  }}>
+    <BrandLogo variant="header" home={home}/>
+    <div className="regional-controls">
+      <Languages lang={lang}/>
+      <button ref={trigger} className="ndx-menu-toggle" type="button" aria-controls="regional-links"
+        aria-expanded={open} aria-label={fa?(open?'بستن منو':'باز کردن منو'):(open?'إغلاق القائمة':'فتح القائمة')}
+        onClick={()=>setOpen(!open)}>{open?<TbX/>:<TbMenu2/>}</button>
+    </div>
+    <nav id="regional-links" className={open?'is-open':''} aria-label={fa?'منوی اصلی':'القائمة الرئيسية'} onClick={()=>setOpen(false)}>
+      <a href={home}>{fa?'خانه':'الرئيسية'}</a>
+      <a href={home+'#regional-services'}>{t.what}</a>
+      <a href="#pricing">{fa?'تعرفه‌ها':'الأسعار'}</a>
+      <a href="/portfolio/" hrefLang="en">{t.work} <bdi>(EN)</bdi></a>
+      <a href="#request">{fa?'تماس با ما':'تواصل معنا'}</a>
+    </nav>
+  </header>;
 }
 export function LanguageHead({lang='en'}){
   useLayoutEffect(()=>{
@@ -104,7 +130,7 @@ export function Regional({lang}){
   return <main className="v15 v-rtl" lang={lang} dir="rtl">
     <Seo title={item?heading+' | BalochDev':t.title} description={intro} canonicalPath={path}
       jsonLd={item?{'@context':'https://schema.org','@type':'Service',name:heading,description:intro,url:'https://balochdev.com'+path,provider:{'@type':'Organization',name:'BalochDev',url:'https://balochdev.com/'}}:undefined}/><LanguageHead lang={lang}/>
-    <div className="v-wrap v-between"><BrandLogo variant="header" home={routes[lang]}/><Languages lang={lang}/></div>
+    <RegionalHeader lang={lang}/>
     <header className="v-hero v-paper"><div className="v-wrap">{item&&<a href={routes[lang]} className="v-link">{copy.home}</a>}<h1>{heading}</h1><p>{intro}</p>
       <div className="v-links"><a className="v-button" href="#request">{t.contact}</a><a href="#pricing">{t.price}</a></div><div className="v-mist"/></div></header>
     {item?<section className="v-wrap v-chapter"><h2>{copy.workflow}</h2><p>{flow}</p></section>:<section className="v-wrap v-chapter"><div><h2>{t.what}</h2><p>{t.region}</p></div><div>{t.services.map(v=><p key={v}>{v}</p>)}<a className="v-link" href="/services/">{t.more}</a></div></section>}
@@ -124,7 +150,7 @@ export function Regional({lang}){
 }
 
 function RegionalLinks({lang,slug}){
-  return <section className="v-wrap v-related"><h2>{lang==='fa'?'خدمات نرم‌افزاری':'خدمات تطوير البرمجيات'}</h2>
+  return <section id="regional-services" className="v-wrap v-related"><h2>{lang==='fa'?'خدمات نرم‌افزاری':'خدمات تطوير البرمجيات'}</h2>
     <div>{Object.entries(regionalServices).filter(([id])=>id!==slug).map(([id,row])=>
       <a key={id} href={localRoutes(id)[lang]}>{row[lang][0]} ←</a>)}</div></section>;
 }

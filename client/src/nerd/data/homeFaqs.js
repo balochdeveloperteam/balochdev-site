@@ -7,7 +7,7 @@ export const HOME_FAQS = [
   },
   {
     q: 'What changes the starting price?',
-    a: 'The website plan covers one landing page. More pages, additional workflows, data migration and links to other systems can change the price. We agree on the scope and quote in writing before work begins.',
+    a: 'A simple two-page website costs less than a six-page site with online ordering. Extra workflows, data imports and connections to other systems also affect the quote. We agree on the scope and quote in writing before work begins.',
   },
   {
     q: 'What documents will I receive?',

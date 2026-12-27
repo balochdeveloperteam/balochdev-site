@@ -14,7 +14,12 @@ export function useBlogAds() {
     fetch(apiUrl('/api/ads'))
       .then((r) => (r.ok ? r.json() : { ads: {} }))
       .then((data) => {
-        if (!cancelled) setAds(data.ads || {});
+        // Retire the baked-in "AI Music soon" banner. Future artwork in this slot stays enabled.
+        const ads = { ...data.ads };
+        if (ads.post_sidebar_b?.image_url?.includes('/balochdev/ads/qhnua1wznvh1oddkfbeu.')) {
+          delete ads.post_sidebar_b;
+        }
+        if (!cancelled) setAds(ads);
       })
       .catch(() => {
         if (!cancelled) setAds({});

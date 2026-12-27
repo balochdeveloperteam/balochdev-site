@@ -1,3 +1,4 @@
+import { TbMenu2, TbX } from 'react-icons/tb';
 import { Languages } from './Languages';
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
@@ -20,7 +21,7 @@ const nav = [
       { to: '/services/ecommerce/', label: 'E-commerce' },
       { to: '/services/ux-ui/', label: 'UX and UI design' },
       { to: '/#payment-options', label: 'Payment options' },
-      { to: '/services/', label: 'View all services', viewAll: true },
+      { to: '/services/#directory', label: 'View all services', viewAll: true },
     ],
   },
   {
@@ -189,7 +190,7 @@ export default function ShellHeader() {
                 aria-label={open ? 'Close menu' : 'Open menu'}
                 onClick={() => setOpen((v) => !v)}
               >
-                <span className={`bx ${open ? 'bx-x' : 'bx-menu'}`} />
+                {open ? <TbX aria-hidden/> : <TbMenu2 aria-hidden/>}
               </button>
             </div>
           </div>

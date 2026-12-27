@@ -1,3 +1,4 @@
+import ProductPhone from './ProductPhone';
 import { Link } from 'react-router-dom';
 import { SiGoogleplay } from 'react-icons/si';
 import { TbArrowUpRight, TbBrandInstagram } from 'react-icons/tb';
@@ -12,16 +13,17 @@ export default function ProductDirectory() {
         {Object.values(PRODUCTS).map((product) => (
           <article className="ndx-app-card" key={product.name}>
             <Link to={product.project} className="ndx-app-card__visual" aria-label={`${product.name} project`}>
-              {product.concept ? (
+              {product.phone ? (
+                <ProductPhone product={product} className="ndx-app-card__phone" />
+              ) : product.concept ? (
                 <>
                   <img className="ndx-app-card__concept" src={product.concept} alt="" width={1440} height={810} loading="lazy" />
                   <span className="ndx-concept-badge">Concept art</span>
                 </>
-              ) : product.phone ? (
-                <img className="ndx-app-card__phone" src={product.phone} alt={`${product.name} app screen`} width={360} height={708} loading="lazy" />
               ) : (
                 <img className="ndx-app-card__visual-logo" src={product.logo} alt="" width={108} height={108} loading="lazy" />
               )}
+              {product.phone && product.concept && <span className="ndx-concept-badge">Concept</span>}
               <span className="ndx-app-card__visit"><TbArrowUpRight aria-hidden /></span>
             </Link>
             <div className="ndx-app-card__content">

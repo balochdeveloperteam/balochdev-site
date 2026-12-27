@@ -1,0 +1,33 @@
+.v-banner{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:4%;text-align:left}
+.v-hero .v-banner h1{font-size:min(4.65vw,4rem);line-height:1.07;letter-spacing:-.05em;text-wrap:nowrap}
+.v-hero .v-banner em{font-size:1.16em}
+.ndx-app .orbit-track svg{color:inherit}
+.v-hero .v-banner p{margin-inline:0}
+.v-hero .v-banner .v-links{justify-content:flex-start}
+.v-banner p{margin-inline:0;max-width:49ch}
+.v-banner .v-links{justify-content:flex-start;column-gap:1.35rem}
+.studio-orbit{position:relative;aspect-ratio:1;width:min(100%,29rem);justify-self:end;container-type:inline-size}
+.orbit-art,.orbit-track{position:absolute;inset:0;display:grid;place-items:center}
+.orbit-art img{width:18%;height:18%;padding:3%;background:#e8ecff;border-radius:50%;box-shadow:0 0 0 1px #0b134029,0 6px 25px #0b134012}
+.orbit-track{border:1px dashed #0b13404d;border-radius:50%;animation:orbit-turn var(--period) linear infinite}
+.orbit-build{inset:6%}
+.orbit-ai{inset:20%}
+.orbit-ship{inset:33%}
+.orbit-track span{position:absolute;inset:0;transform:rotate(var(--angle));pointer-events:none}
+.orbit-track i{position:absolute;left:50%;top:0;translate:-50% -50%;rotate:calc(-1 * var(--angle));display:grid;place-items:center;width:8.6cqw;height:8.6cqw;font-size:4.7cqw;background:#edf1ff;color:#0b1340;border-radius:32%;box-shadow:0 2px 6px #0b134018;animation:orbit-turn var(--period) linear infinite reverse;pointer-events:auto}
+.orbit-ai i{color:#e8ecff;background:#0b1340}
+.studio-orbit button{position:absolute;bottom:0;right:0;display:grid;place-items:center;width:44px;height:44px;background:transparent;border:none;border-radius:50%}
+.studio-orbit button:hover{background:#ffffffad}
+.studio-orbit[data-paused=true] :is(.orbit-track,i),.orbit-art:hover :is(.orbit-track,i){animation-play-state:paused}
+@keyframes orbit-turn{to{transform:rotate(var(--spin))}}
+@media(prefers-reduced-motion:reduce){.studio-orbit :is(.orbit-track,i){animation:none}.studio-orbit button{display:none}}
+@media(max-width:850px){
+ .v-banner{grid-template-columns:1fr;gap:2rem;text-align:center}
+ .studio-orbit{width:min(82%,20rem);justify-self:center}
+ .v-hero .v-banner h1{font-size:min(8.35vw,4rem)}
+ .v-hero .v-banner p{margin-inline:auto}
+ .v-hero .v-banner .v-links{justify-content:center}
+}
+.v-banner em{display:inline-block}
+@media(prefers-reduced-motion:no-preference){.v-banner em{animation:phrase-in .45s ease-out both}}
+@keyframes phrase-in{from{transform:translateY(.16em);opacity:0}}

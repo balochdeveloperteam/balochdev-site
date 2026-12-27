@@ -136,7 +136,7 @@ export default function NContact({ proposal = false }) {
         <div className="v-wrap reach-answers">
           <h2>Quick answers<span>.</span></h2>
           <div>
-            <details><summary>Do I need a budget?</summary><p>No. Tell us your goal and we’ll help you choose a starting point. A one-page website starts at $200. <Link className="v-link" to="/pricing/">See prices</Link></p></details>
+            <details><summary>Do I need a budget?</summary><p>No. Tell us your goal and we’ll help you choose a starting point. Websites start at $200. The pages and features you need determine the quote. <Link className="v-link" to="/pricing/">See prices ↗</Link></p></details>
             <details><summary>Can you work on an existing app or website?</summary><p>Yes. Send a public link or a screenshot and tell us what you want to improve. We’ll review it with you.</p></details>
             <details><summary>What happens after I send a message?</summary><p>You’ll get a ticket number to save. We’ll email you to discuss the work, timing and cost before you decide.</p></details>
             <Link className="v-link" to="/estimate/">Get a quick estimate ↗</Link>

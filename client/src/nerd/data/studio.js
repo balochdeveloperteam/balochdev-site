@@ -1,3 +1,4 @@
+import surozScreen from '../../assets/Projects/Soroz.ai/1.webp';
 export const STUDIO_OFFICES = [
   { id: 'quetta', city: 'Quetta', region: 'Balochistan, Pakistan', lat: 30.18, lon: 66.98 },
   { id: 'chabahar', city: 'Chabahar', region: 'Iran', lat: 25.29, lon: 60.64 },
@@ -43,6 +44,8 @@ export const PRODUCTS = {
     website: 'https://surozai.com/',
     instagram: 'https://www.instagram.com/suroz.ai/',
     logo: '/project-media/suroz-ai/logo.webp',
+    phone: surozScreen,
+    phoneFrame: 'suroz',
   },
   darman: {
     name: 'Darman',
@@ -68,6 +71,8 @@ export const PRODUCTS = {
     project: '/projects/baloch-mart/',
     logo: '/project-media/baloch-mart/logo.webp',
     concept: '/project-media/baloch-mart/concept.webp',
+    phone: '/project-media/baloch-mart/concept.webp',
+    phoneFrame: 'mart',
   },
   codemaster: {
     name: 'CodeMaster Pro',
