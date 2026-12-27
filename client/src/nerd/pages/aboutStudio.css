@@ -5,14 +5,12 @@
 .studio-cover h1{margin:.8rem auto}
 .studio-cover p{max-width:60ch;margin:1.6rem auto;text-wrap:balance;font-size:clamp(1rem,1.42vw,1.3rem)}
 .studio-cover .v-links,.studio-contact .v-links{justify-content:center}
-.studio-lineup{position:relative;display:flex;align-items:end;justify-content:center;isolation:isolate;margin:clamp(1.7rem,3vw,3rem) auto 0}
-.studio-lineup:before{content:'';position:absolute;inset:23% -20vw 0;background:var(--studio-em);opacity:.2;clip-path:polygon(0 60%,9% 22%,23% 69%,39% 25%,55% 78%,72% 21%,85% 50%,93% 22%,100% 66%,100% 100%,0 100%)}
-.studio-lineup:after{content:'';position:absolute;inset:25% -22vw 0;z-index:-1;background:var(--studio-pattern) repeat-x center/auto clamp(3rem,7vw,7.5rem)}
-.studio-lineup img{width:16%;height:auto;min-width:0;flex:0 1 auto;aspect-ratio:1;object-fit:contain;object-position:bottom;position:relative;margin-inline:-1.85%}
-.studio-lineup .studio-leads{width:17%;z-index:2}
+.studio-lineup{position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate;margin:clamp(2rem,4vw,4rem) auto clamp(1.75rem,3vw,3rem)}
+.studio-lineup:before{content:'';position:absolute;inset:0 -28vw;z-index:-1;background:var(--studio-pattern) repeat-x center/auto clamp(2.4rem,5vw,5.5rem)}
+.studio-lineup img{display:block;width:10%;max-width:9rem;min-width:0;aspect-ratio:1;height:auto;object-fit:contain;object-position:bottom;border-radius:50%;background:#0b1340;box-shadow:0 0 0 4px var(--ndx-bg);margin-inline:-.65%}
 .studio-about .story-strip>div{grid-template-columns:repeat(4,1fr)}
 .studio-split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:center;gap:clamp(2rem,7vw,8rem)}
-.founder img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 25%}
+.founder img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#0b1340;border-radius:1rem}
 .founder figcaption{font-size:.86rem;color:var(--ndx-muted);margin-top:.85rem}
 .founder blockquote{margin:1.6rem 0;font:italic 500 clamp(1.5rem,2.4vw,2.2rem)/1.28 Note,Georgia,serif;color:var(--studio-em)}
 .founder-profiles,.places-list{display:flex;gap:.45rem 1rem;flex-wrap:wrap}
@@ -24,9 +22,13 @@
 .studio-years time{display:block;color:var(--studio-em);font:500 italic 2.4rem Note,serif;margin-bottom:.6rem}
 .studio-years h3,.studio-method h3{font-size:clamp(1.35rem,1.9vw,1.8rem)}
 .studio-years p,.studio-method p{margin-bottom:0;font-size:1rem}
-.people-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.6rem 1.5rem;margin-top:3rem}
-.people-photo{display:grid;background:var(--studio-panel);aspect-ratio:1;align-items:end}
+.people-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:1.5rem;margin-top:3rem}
+.people-list article{display:grid;grid-row:span 4;grid-template-rows:subgrid;padding-bottom:2.6rem;align-items:start}
+.people-photo{display:grid;background:#0b1340;aspect-ratio:1;align-items:end;overflow:hidden;border-radius:.9rem}
 .people-photo img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;object-position:bottom}
+/* The transparent portrait has less headroom than the studio photographs. */
+.people-photo img[src*="sadia-baloch"],.studio-lineup img[src*="sadia-baloch"]{box-sizing:border-box;padding-top:4%}
+.studio-lineup img[src*="sadia-baloch"]{padding-top:.4%}
 .people-initials{align-self:stretch;background:var(--studio-band);color:var(--studio-band-text);display:grid;justify-items:center;align-content:center;gap:.7rem;font-size:.8rem}
 .people-initials strong{font:800 clamp(2rem,4vw,4.6rem) Story,sans-serif;letter-spacing:-.045em}
 .people-list h3{font-size:clamp(1.15rem,1.7vw,1.55rem);margin:.95rem 0 .45rem}
@@ -58,14 +60,17 @@
  .studio-split,.studio-method ol,.studio-years{grid-template-columns:1fr}
  .studio-cover h1{font-size:clamp(2.6rem,10vw,4.5rem)}
  .studio-cover p{margin-block:1.1rem}
- .studio-lineup{width:110%;margin-left:-5%}
+ .studio-lineup{flex-wrap:wrap;row-gap:.45rem;max-width:29rem}
+ .studio-lineup img{width:20%;margin-inline:-.7%;box-shadow:0 0 0 2px var(--ndx-bg)}
  .studio-cover .v-links,.studio-contact .v-links{gap:1rem;font-size:.9rem}
  .studio-cover .v-button{padding:.85rem 1rem;font-size:.9rem}
  .studio-about .story-strip small{display:block;margin:0 0 .4rem}
  .studio-about .story-strip a{font-size:1.05rem}
  .studio-about .story-strip>div{gap:1.25rem}
  .founder figure{max-width:24rem;margin:auto}
- .people-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem .9rem;margin-top:1.6rem}
+ .people-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.9rem;margin-top:1.6rem}
+ .people-list article{padding-bottom:1.6rem}
+ .studio-lineup img[src*="sadia-baloch"]{padding-top:.8%}
  .people-list p{font-size:.86rem}
  .people-initials{font-size:.7rem}
  .people .v-thread{display:none}

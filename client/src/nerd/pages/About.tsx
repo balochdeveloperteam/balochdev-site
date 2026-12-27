@@ -48,12 +48,12 @@ function Team() {
     <div className="people-list">{TEAM_MEMBERS.map(member => (
       <article key={member.name}>
         <div className="people-photo">
-          {member.image ? <img src={member.image} alt={member.name} width="360" height="360" loading="lazy"/> :
+          {member.image ? <img src={member.image} alt={member.name} width="640" height="640" loading="lazy" decoding="async"/> :
             <div className="people-initials"><strong aria-hidden="true">{member.name.split(' ').map(part=>part[0]).join('')}</strong>Photo coming soon</div>}
         </div>
         <h3>{member.name}</h3>
         <p>{member.role}</p>
-        <details><summary>About {member.name.split(' ')[0]}</summary><p>{member.bio}</p></details>
+        <details><summary aria-label={'Biography of '+member.name}>Bio</summary><p>{member.bio}</p></details>
       </article>
     ))}</div>
   </section>;
@@ -79,10 +79,7 @@ function Locations() {
 }
 
 export default function AboutPage() {
-  const portraits = TEAM_MEMBERS.filter(member=>member.image);
-  // Place the founder and engineering lead in the middle of the group.
-  const middle = Math.floor((portraits.length - 2) / 2);
-  const lineup = [...portraits.slice(2,2+middle), ...portraits.slice(0,2), ...portraits.slice(2+middle)];
+  const portraits = TEAM_MEMBERS.filter(member => member.image);
   return <article className="v15 studio-about">
     <Seo title={title} description={description} canonicalPath="/about/" jsonLd={schema}/>
     <header className="v-paper studio-cover">
@@ -92,7 +89,7 @@ export default function AboutPage() {
         <p>{studioIntro}</p>
         <nav className="v-links" aria-label="About the studio"><a className="v-button" href="#team">Meet the team ↓</a><Link to="/portfolio/">See our work ↗</Link></nav>
         <div className="studio-lineup" aria-hidden="true">
-          {lineup.map(m=><img key={m.name} className={portraits.indexOf(m)<2?'studio-leads':undefined} src={m.image!} width={280} height={280} alt=""/>)}
+          {portraits.map(member => <img key={member.name} src={member.image!} width={128} height={128} alt="" decoding="async"/>)}
         </div>
       </div>
     </header>
@@ -111,7 +108,7 @@ export default function AboutPage() {
         <blockquote>“I started BalochDev in 2024 because I was done watching talent from our region get treated as a footnote.”</blockquote>
         <p>Our client projects help fund work on Balochi language technology. That connection shapes what we build, from a school results portal that parents can use on a phone to software that understands a question in Balochi.</p>
         <div className="v-links"><a href="/portfolio/gbhsh/">Hoshab school ↗</a><Link to="/projects/bezan-ai/">Bezan AI ↗</Link></div>
-        <nav className="founder-profiles" aria-label="Adeel Baloch’s profiles">
+        <nav className="founder-profiles" aria-label={FOUNDER.name+'’s profiles'}>
           {FOUNDER_PROFILE_LINKS.map(link=><a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer"><link.Icon aria-hidden/>{link.label}</a>)}
         </nav>
       </div>
