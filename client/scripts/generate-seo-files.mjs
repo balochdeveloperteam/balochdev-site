@@ -202,7 +202,7 @@ function buildRobotsTxt() {
   const lines = [
     'User-agent: *',
     'Allow: /',
-    '# Disallow private admin/team/login + noindex public forms',
+    '# Private areas. Public forms can be crawled to read their noindex tag.',
     ...uniqueDisallow.map((d) => `Disallow: ${d}`),
     '# Cloudflare email-protection / cdn-cgi artifacts (404 in GSC if crawled)',
     'Disallow: /cdn-cgi/',

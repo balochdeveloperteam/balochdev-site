@@ -27,7 +27,6 @@ export const SITEMAP_EXCLUDED_PATHS = Object.freeze([
 /** Paths blocked in robots.txt in addition to PRIVATE_ROUTES roots. */
 export const ROBOTS_DISALLOW_PATHS = Object.freeze([
   PRIVATE_ROUTES.ADMIN_LOGIN,
-  '/proposal',
 ]);
 
 function isUnderRoot(pathname, root) {

@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TbArrowUpRight } from 'react-icons/tb';
+import MistMark from './MistMark';
+import { editions } from '../data/projectEditions.mjs';
+import './storyEditions.css';
+import { TbCake,TbPlant,TbFileSearch,TbHeartbeat,TbMapPin,TbMessages,TbPackage,TbDeviceMobile,TbCode,TbMusic,TbChefHat,TbSchool,TbNeedleThread,TbBook,TbLock,TbShoppingBag,TbArrowUpRight } from 'react-icons/tb';
 import projects from '../data/projects';
 import ImageLightbox from './ImageLightbox';
 import Seo from '../seo/Seo';
 import { isSitemapExcludedPath } from '../seo/siteSeo';
 
-const school = { slug:'gbhsh', title:'Result day in Hoshab', industry:'Education', category:'client',
+const school = { slug:'gbhsh', liveUrl:'https://www.gbhsh.edu.pk/', title:'Result day in Hoshab', industry:'Education', category:'client',
   cover:'/portfolio/gbhsh/cover.png', tagline:'A school takes charge of exam results, from the first class list to a parent’s phone.' };
 const priority = ['gbhsh','kebriya','darman','rimdan','doha-gardening','mango-restaurant','doch','findus'];
 const all = [school,...projects.filter(p=>p.slug)].sort((a,b)=>
@@ -14,15 +17,15 @@ const all = [school,...projects.filter(p=>p.slug)].sort((a,b)=>
 const path = p=>p===school?'/portfolio/gbhsh/':'/projects/'+p.slug+'/';
 const palettes=['#e2edff','#faebda','#d7edeb','#e9e6fa','#f6e1d5','#e7edcc'];
 const stories = {
-  kebriya:['A bakery window on a phone','How can someone browse the counter before they walk through the door?','The catalogue gives each product room on a small screen and keeps the larger desktop layout easy to scan.'],
-  'doha-gardening':['Finding a gardener in Doha','What does a customer need to know before asking for a visit?','The service pages separate landscape projects from ongoing garden care, giving each enquiry a starting point.'],
-  rimdan:['A record worth keeping','Which copy is current, and where did it go?','A document starts with a record. The team can organise it, find it again and follow its status without hunting through folders.'],
-  darman:['A doctor on the other end','How does a patient get from a name in a directory to a conversation?','Darman connects doctor discovery and appointment booking with video and chat in the same Android app.'],
-  findus:['Finding a tradesperson in Karachi','How can a household find the right trade and arrange a visit?','The marketplace brings local discovery and booking together so a customer can move from a search to a service request.'],
-  'bezan-ai':['A conversation in Balochi','What changes when the language of a question matters as much as the answer?','Bezan puts Balochi alongside Persian, Arabic, Urdu and English in a multilingual assistant.'],
-  'baloch-mart':['One order across several products','Where should an order go when it starts inside another product?','The proposed service brings ordering, fulfilment and support together. This is a concept, with the delivery workflow still in development.'],
-  'balochdev-app':['The studio in your pocket','What should a mobile companion make easier?','This project is in planning. The illustration shows a direction for the product rather than a released screen.'],
-  'codemaster-pro':['Learning between sessions','What can a developer learn in a short session on a phone?','CodeMaster Pro brings programming practice to Android. The store listing gives learners the current release and device requirements.'],
+  kebriya:['A bakery window on a phone'],
+  'doha-gardening':['Finding a gardener in Doha'],
+  rimdan:['A record worth keeping'],
+  darman:['A doctor on the other end'],
+  findus:['Finding a tradesperson in Karachi'],
+  'bezan-ai':['A conversation in Balochi'],
+  'baloch-mart':['One order across several products'],
+  'balochdev-app':['The studio in your pocket'],
+  'codemaster-pro':['Learning between sessions'],
   soroz:['A song in your language'], 'mango-restaurant':['From the order to the kitchen'],
   'theory-of-you':['A first lesson in AI'], doch:['Embroidery, told in two languages'],
   iinta:['A magazine with a marketplace'], 'toledo-locks':['Finding the right lock'], shabash:['A second visit to the store'],
@@ -51,19 +54,19 @@ export function Gallery({home=false}) {
           {Object.entries({all:'All work',client:'Client projects',balochdev:'Our products'}).map(([k,label])=><button type="button" key={k} aria-pressed={filter===k} onClick={()=>set(k)}>{label}</button>)}
         </div>}
       </div>
-      {filter!=='balochdev'&&<StoryLink p={school} className="v-feature">
+      {filter!=='balochdev'&&<div className="story-feature"><StoryLink p={school} className="v-feature">
         <img src={school.cover} width="1200" height="630" alt="The Hoshab school portal on a laptop and phone" loading={home?'lazy':'eager'}/>
         <div><small>01 / Education · Hoshab</small><h2>From the class list to a <em>parent’s phone.</em></h2>
           <p>How a school took charge of publishing exam results, one class at a time.</p><strong>Read the story ↗</strong>
         </div>
-      </StoryLink>}
-      <div className="v-gallery">{list.map((p,i)=><StoryLink key={p.slug} p={p} className="v-story">
+      </StoryLink><div className="story-out"><Destinations p={school}/></div></div>}
+      <div className="v-gallery">{list.map((p,i)=><div key={p.slug}><StoryLink p={p} className="v-story">
         <div className="v-scene" style={{backgroundColor:palettes[all.indexOf(p)%palettes.length]}}>
           <img src={p.cover||p.images?.[0]||p.logo} alt={p.title+(p.coverIsConcept?' concept':' project')} loading={home||i>1?'lazy':'eager'}/>
         </div>
         <div className="v-caption"><div><small>{number(all.indexOf(p)+1)} / {p.industry}{p.coverIsConcept?' · Concept':p.underDevelopment?' · In development':''}</small>
           <h3>{p.title}</h3><p>{stories[p.slug]?.[0]}</p></div><TbArrowUpRight aria-hidden/></div>
-      </StoryLink>)}</div>
+      </StoryLink><div className="story-out"><Destinations p={p}/></div></div>)}</div>
     </div>
   </section>;
 }
@@ -72,42 +75,88 @@ export function Portfolio(){
     ogImage={school.cover} jsonLd={{'@context':'https://schema.org','@type':'ItemList',itemListElement:all.map((p,i)=>({'@type':'ListItem',position:i+1,name:p.title,url:'https://balochdev.com'+path(p)}))}}/>
     <Gallery/><div className="v15 v-wrap v-between v-space"><a className="v-link" href="/portfolio/balochdev-monograph-2026.pdf">Read the portfolio PDF ↗</a><Link className="v-button" to="/contact/">Discuss a project ↗</Link></div></>;
 }
+const motifs={
+  kebriya:TbCake, 'doha-gardening':TbPlant, rimdan:TbFileSearch, darman:TbHeartbeat, findus:TbMapPin,
+  'bezan-ai':TbMessages, 'baloch-mart':TbPackage, 'balochdev-app':TbDeviceMobile, 'codemaster-pro':TbCode,
+  soroz:TbMusic, 'mango-restaurant':TbChefHat, 'theory-of-you':TbSchool, doch:TbNeedleThread,
+  iinta:TbBook, 'toledo-locks':TbLock, shabash:TbShoppingBag
+};
+function Destinations({p}) {
+  return <>
+    {p.liveUrl&&<a href={p.liveUrl} target="_blank" rel="noopener noreferrer">{p.underDevelopment?'Open preview':'Visit live site'} ↗</a>}
+    {p.androidUrl&&<a href={p.androidUrl} target="_blank" rel="noopener noreferrer">Google Play ↗</a>}
+    {p.previewRequiresAccess&&<Link to={'/contact/?project='+p.slug+'#contact-form'}>Request a demo ↗</Link>}
+  </>;
+}
+
 export function CaseStudy({project:p,seoHead}) {
   const [zoom,set]=useState(null);
   const pictures=[...new Set([p.cover,...(p.images||[]),p.caseStudyPanel?.image].filter(Boolean))];
-  const [heading,ask,answer]=stories[p.slug]||[p.title];
+  const heading=stories[p.slug][0];
+  const [title,note,intro,...chapters]=editions[p.slug];
   const index=all.indexOf(p), next=all[(index+1)%all.length];
-  const parts=[['The challenge',ask||'The brief',p.challenge],['The approach',!p.challenge&&ask?ask:'How it works',p.solution||answer],['The product','Inside '+p.title,p.features],['The outcome','What changed',p.results]].filter(r=>r[2]?.length);
+  const details=[['Project brief',p.challenge],['Implementation',p.solution],['Features',p.features],['Delivery notes',p.results]]
+    .filter(([,body])=>body?.length);
   function picture(i){
     if (!pictures[i]) return null;
-    return <button key={i} className="v-scene" onClick={()=>set(i)} aria-label={'Enlarge '+p.title+' image '+(i+1)} style={{backgroundColor:palettes[(index+i)%palettes.length]}}>
-      <img src={pictures[i]} alt={p.title+(p.coverIsConcept?' concept':' interface '+(i+1))} loading={i?'lazy':'eager'}/></button>;
+    return <button key={i} type="button" className="story-picture" onClick={()=>set(i)} aria-label={'Enlarge '+p.title+' image '+(i+1)}>
+      <img src={pictures[i]} alt={i===0?title+(p.coverIsConcept?' artwork':' on desktop and mobile'):p.title+' project screen '+(i+1)} loading={i?'lazy':'eager'}/></button>;
   }
   return <article className="v15 v-case">
-    <Seo {...seoHead} ogImage={p.cover} noindex={isSitemapExcludedPath(path(p))}/>
-    <header className="v-paper"><div className="v-wrap">
-      <Link to="/portfolio/" className="v-link">← All projects</Link>
-      <div className="v-center"><small>{p.title} · {p.industry}</small><h1><ScreenHeading>{heading}</ScreenHeading></h1>
-      <p>{p.tagline}</p>
-      <div className="v-links">{[p.year,p.clientLocation,p.duration,p.coverIsConcept?'Concept artwork':p.underDevelopment?'In development':null].filter(Boolean).join('  /  ')}</div>
-      <nav className="v-links v-read"><a className="v-button" href="#story">Read the story ↓</a>{pictures.length>1&&<button type="button" className="v-link" onClick={()=>set(0)}>View {pictures.length} screens ↗</button>}</nav>
-      {picture(0)}</div></div></header>
-    <div className="v-wrap" id="story">
-      <div className="v-links v-space">
-        {p.liveUrl&&<a href={p.liveUrl} target="_blank" rel="noreferrer">{p.previewRequiresAccess?'Request preview access':p.underDevelopment?'Open preview':'Visit website'} ↗</a>}
-        {p.androidUrl&&<a href={p.androidUrl}>Google Play ↗</a>}{p.instagramUrl&&<a href={p.instagramUrl}>Instagram ↗</a>}
-        {p.articlePath&&<Link to={p.articlePath}>Read article ↗</Link>}<Link to="/contact/#contact-form">Plan a similar project ↗</Link>
+    <Seo {...seoHead} type="article" ogImage={p.cover} noindex={isSitemapExcludedPath(path(p))}/>
+    <header className="v-paper">
+      <div className="v-wrap">
+        <nav className="story-bar" aria-label="Case study"><Link to="/portfolio/">← All projects</Link>
+          <Destinations p={p}/>
+          {!p.liveUrl&&!p.androidUrl&&!p.previewRequiresAccess&&<Link to="/contact/#contact-form">Ask about this project ↗</Link>}
+        </nav>
+        <div className="v-center">
+          <small>{p.title} · {p.coverIsConcept?'Concept':p.industry}</small>
+          <h1>{heading}<span>.</span></h1>
+          <p>{intro}</p>
+          <nav className="v-links v-read" aria-label="Explore this project">
+            <a className="v-button" href="#story">Read the case ↓</a>
+            <button type="button" className="v-link" onClick={()=>set(0)}>{pictures.length>1?'View '+pictures.length+' screens':'View concept'} ↗</button>
+          </nav>
+          <div className="story-stage">
+            <div className="story-note" aria-hidden="true">{note}
+              <svg viewBox="0 0 100 56" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8 3Q13 59 87 39M69 30l22 8-14 15"/>
+              </svg>
+            </div>
+            {picture(0)}
+            <MistMark Icon={motifs[p.slug]}/>
+          </div>
+        </div>
       </div>
-      {parts.map(([label,title,content],i)=><section key={label} className="v-chapter">
-        <div><small><b>{number(i+1)}</b> {label}</small><h2>{title}<span>.</span></h2></div>
-        <div>{(Array.isArray(content)?content:[content]).map((line,j)=><p key={j}>{line}</p>)}</div>
+    </header>
+    <nav id="story" className="story-strip" aria-label="Story chapters"><div className="v-wrap">
+      {chapters.map(([name],i)=><a key={name} href={'#chapter-'+i}><small>{number(i+1)} / {['The brief','Design','In practice'][i]}</small>{name} ↘</a>)}
+    </div></nav>
+    <div className="v-wrap">
+      {chapters.map(([name,body],i)=><section key={name} id={'chapter-'+i} className={'story-spread '+(pictures[i+1]?'':'story-text')}>
+        <div><small><b>{number(i+1)}</b> {p.title}</small><h2><ScreenHeading>{name}</ScreenHeading></h2><p>{body}</p></div>
         {picture(i+1)}
       </section>)}
-      {p.caseStudyPanel&&<section className="v-chapter"><h2>{p.caseStudyPanel.heading}</h2><p>{p.caseStudyPanel.body}</p></section>}
-      {pictures.length>parts.length+1&&<div className="v-gallery">{pictures.map((_,i)=>i>parts.length?picture(i):null)}</div>}
-      <div className="v-chapter">{p.stack?.length>0&&<div><small>Technology</small><p>{p.stack.join(' · ')}</p></div>}
-      {p.team?.length>0&&<div><small>Credits</small>{p.team.map(m=><p key={m.name}>{m.name} · {m.role}</p>)}</div>}</div>
-      <div className="v-between v-space"><Link className="v-link" to={'/services/'+services[p.slug]+'/'}>Related service ↗</Link><Link className="v-button" to="/pricing/">Explore pricing ↗</Link></div>
+      {pictures.length>4&&<div className="v-gallery">{pictures.map((_,i)=>i>=4?picture(i):null)}</div>}
+      <section className="story-desk">
+        <div><small>{p.industry}</small><h2>Project <em>notes</em><span>.</span></h2>
+          <p>{[p.year,p.clientLocation,p.duration,p.coverIsConcept?'Concept artwork':p.underDevelopment?'In development':null].filter(Boolean).join(' / ')}</p>
+          <nav className="v-links" aria-label="Project links"><Destinations p={p}/>
+            {p.instagramUrl&&<a href={p.instagramUrl}>Instagram ↗</a>}
+            {p.articlePath&&<Link to={p.articlePath}>Read article ↗</Link>}
+          </nav>
+        </div>
+        <div>
+          {details.map(([label,body])=><details key={label}><summary>{label}</summary>
+            {(Array.isArray(body)?body:[body]).map((line,i)=><p key={i}>{line}</p>)}</details>)}
+          {p.stack?.length>0&&<details><summary>Technology</summary><p>{p.stack.join(' · ')}</p></details>}
+          {p.team?.length>0&&<details><summary>Credits</summary>{p.team.map(m=><p key={m.name}>{m.name} · {m.role}</p>)}</details>}
+          {p.coverIsConcept&&<p>{p.tagline}</p>}
+        </div>
+      </section>
+      <div className="v-links story-end"><Link className="v-button" to="/contact/#contact-form">Plan a similar project ↗</Link>
+        <Link to={'/services/'+services[p.slug]+'/'}>Related service ↗</Link><Link to="/pricing/">Explore pricing ↗</Link></div>
       <StoryLink className="v-next" p={next}><div><small>Next story / {next.industry}</small><h2>{next.title} ↗</h2></div>
         <img loading="lazy" src={next.cover} alt=""/></StoryLink>
     </div>

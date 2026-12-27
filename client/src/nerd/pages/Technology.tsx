@@ -1,3 +1,4 @@
+import MistMark from '../components/MistMark';
 import React, { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import BookCallButton from "../components/bookCall/BookCallButton";
@@ -380,7 +381,7 @@ function TechDisciplineGlyph({
       role="img"
       aria-label={ariaLabel}
     >
-      <Icon className="ndx-tech-discipline-icon-cluster__glyph" style={{ color: "inherit" }} aria-hidden />
+      <MistMark Icon={Icon} className="ndx-tech-discipline-icon-cluster__glyph" />
     </div>
   );
 }
@@ -592,7 +593,8 @@ export default function TechnologiesPage() {
             {groups.map((section, idx) => (
               <div
                 key={section.id}
-                className="ndx-tech-groups__section"
+                id={section.id}
+                className="ndx-tech-groups__section scroll-mt-24"
                 style={idx === 0 ? undefined : { borderTop: "1px solid var(--ndx-border)", paddingTop: "1.35rem", marginTop: "0.15rem" }}
               >
                 {TECH_SECTION_IDS_WITH_SIDE_VISUAL.has(section.id) ? (

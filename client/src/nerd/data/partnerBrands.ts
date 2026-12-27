@@ -65,7 +65,7 @@ export const PARTNER_BRANDS: PartnerBrand[] = [
   {
     id: "soroz-ai",
     name: PRODUCTS.suroz.name,
-    href: PRODUCTS.suroz.website,
+    href: PRODUCTS.suroz.project,
     src: PRODUCTS.suroz.logo,
     alt: "Suroz AI — multilingual music generation by BalochDev",
   },

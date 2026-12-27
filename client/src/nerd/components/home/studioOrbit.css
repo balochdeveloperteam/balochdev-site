@@ -8,14 +8,14 @@
 .v-banner .v-links{justify-content:flex-start;column-gap:1.35rem}
 .studio-orbit{position:relative;aspect-ratio:1;width:min(100%,29rem);justify-self:end;container-type:inline-size}
 .orbit-art,.orbit-track{position:absolute;inset:0;display:grid;place-items:center}
-.orbit-art img{width:18%;height:18%;padding:3%;background:var(--ndx-bg);border-radius:50%;box-shadow:0 0 0 1px var(--ndx-border-strong),0 6px 25px #0b134012}
+.orbit-art img{width:18%;height:18%;padding:3%;background:var(--ndx-bg);border-radius:50%}
 .orbit-track{border:1px dashed color-mix(in srgb,var(--ndx-text) 28%,transparent);border-radius:50%;animation:orbit-turn var(--period) linear infinite}
 .orbit-build{inset:6%}
 .orbit-ai{inset:20%}
 .orbit-ship{inset:33%}
 .orbit-track span{position:absolute;inset:0;transform:rotate(var(--angle));pointer-events:none}
-.orbit-track i{position:absolute;left:50%;top:0;translate:-50% -50%;rotate:calc(-1 * var(--angle));display:grid;place-items:center;width:8.6cqw;height:8.6cqw;font-size:4.7cqw;background:var(--studio-panel);color:var(--ndx-text);border-radius:32%;box-shadow:0 0 0 1px var(--ndx-border),0 2px 6px #0b134018;animation:orbit-turn var(--period) linear infinite reverse;pointer-events:auto}
-.orbit-ai i{color:#e8ecff;background:var(--studio-chip)}
+.orbit-track i{position:absolute;left:50%;top:0;translate:-50% -50%;rotate:calc(-1 * var(--angle));display:grid;place-items:center;width:8.6cqw;height:8.6cqw;font-size:5.35cqw;background:var(--ndx-bg);color:var(--ndx-text);border-radius:50%;animation:orbit-turn var(--period) linear infinite reverse;pointer-events:auto}
+.orbit-ai i{color:var(--studio-em)}
 .studio-orbit button{position:absolute;bottom:0;right:0;display:grid;place-items:center;width:44px;height:44px;background:transparent;border:none;border-radius:50%}
 .studio-orbit button:hover{background:var(--studio-panel)}
 .studio-orbit[data-paused=true] :is(.orbit-track,i),.orbit-art:hover :is(.orbit-track,i){animation-play-state:paused}

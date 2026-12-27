@@ -1,8 +1,9 @@
+import { editions } from '../data/projectEditions.mjs';
 import { CaseStudy } from '../components/Stories';
 import { useMemo } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import projects from "../data/projects";
-import { SITE_URL } from "../seo/siteSeo";
+import { ORGANIZATION_GRAPH_ID, SITE_URL } from "../seo/siteSeo";
 import { capDescription, capTitle } from "../seo/seoFromData";
 
 export default function ProjectPage() {
@@ -13,35 +14,35 @@ export default function ProjectPage() {
 
   const seoHead = useMemo(() => {
     if (!project || !project.slug) return null;
-    const named = project as (typeof project) & { name?: string };
-    const recordName = typeof named.name === "string" ? named.name.trim() : "";
-    const displayName = recordName || (typeof project.title === "string" ? project.title.trim() : "");
-    if (!displayName) return null;
-    const title = capTitle(`${displayName} — Project | BalochDev`, 60);
-    const descRaw =
-      (typeof project.seoDescription === "string" && project.seoDescription.trim()) ||
-      (typeof project.tagline === "string" && project.tagline.trim()) ||
-      "";
+    const [subject, , intro] = editions[project.slug];
+    const title = capTitle(subject + ' | BalochDev', 60);
+    const description = capDescription(intro, 155);
     const canonicalPath = `/projects/${project.slug}/`;
-    if (!descRaw) return {
-      title,
-      description: `${displayName} in the BalochDev project portfolio.`,
-      canonicalPath,
-      jsonLd: undefined,
-    };
-    const description = capDescription(descRaw, 155);
+    const url = SITE_URL + canonicalPath;
     const jsonLd = {
       "@context": "https://schema.org",
-      "@type": "CreativeWork",
-      name: displayName,
-      url: `${SITE_URL}${canonicalPath}`,
-      description,
+      "@graph": [
+        {
+          "@type": "CreativeWork",
+          "@id": url + "#work",
+          name: subject, url, description, inLanguage: "en",
+          creator: { "@type": "Organization", "@id": ORGANIZATION_GRAPH_ID, name: "BalochDev", url: SITE_URL + "/" },
+          image: new URL(project.cover!, SITE_URL).href,
+          genre: project.coverIsConcept ? "Product concept" : "Software case study",
+          isPartOf: { "@type": "CollectionPage", url: SITE_URL + "/portfolio/" },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: ["Home", "Portfolio", project.title].map((name, i) => ({
+            "@type": "ListItem", position: i + 1, name,
+            item: [SITE_URL + "/", SITE_URL + "/portfolio/", url][i],
+          })),
+        },
+      ],
     };
     return { title, description, canonicalPath, jsonLd };
   }, [project]);
 
   if (!project) return <Navigate to="/portfolio/" replace />;
-
-
   return <CaseStudy key={slug} project={project} seoHead={seoHead}/>;
 }

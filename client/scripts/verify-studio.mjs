@@ -53,6 +53,18 @@ try {
     assert.equal(await page.locator('#directory a:visible').count(),53);
     await page.locator('.v-group a[href="/services/erp/"]').waitFor();
     await check('/','.v-hero');
+    const viewer=page.locator('.book-frame');
+    const frameBox=await viewer.boundingBox();
+    assert.ok(Math.abs(frameBox.width/frameBox.height-1.6)<.01);
+    await viewer.press('ArrowRight');
+    await viewer.locator('img[src*="02.webp"]').waitFor();
+    await page.locator('.book-picker').click();
+    const contents=page.locator('.book-contents li button');
+    assert.equal(await contents.count(),12);
+    await contents.last().click();
+    assert.ok(await page.locator('.book-step').last().isDisabled());
+    await page.locator('.book-step').first().click();
+    await viewer.locator('img[src*="11.webp"]').waitFor();
     assert.equal(await page.locator('.v-plans li').count(),15);
     assert.equal(await page.locator('.orbit-track i').count(),28);
     assert.equal(await page.locator('.studio-orbit button').isVisible(),false);
@@ -60,6 +72,7 @@ try {
     await page.locator('.v-hero a[href="#our-products"]').click();
     await page.locator('#our-products').waitFor();
     await check('/projects/kebriya/','.v-read');
+    assert.equal(await page.locator('.story-strip a').count(),3);
     await page.locator('.v-read button').click();
     await page.locator('.ndx-lightbox img').waitFor();
     await page.keyboard.press('ArrowRight');

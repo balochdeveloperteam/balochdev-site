@@ -9,6 +9,7 @@ import { createClient } from '@supabase/supabase-js';
 
 import { absoluteCanonicalUrl, normalizeCanonicalPath } from '../src/nerd/seo/canonicalUrl.js';
 import { SITE_URL } from '../src/nerd/seo/siteSeo.js';
+import { localRoutes, regionalServices } from '../src/nerd/data/regionalServices.mjs';
 
 const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
@@ -43,9 +44,17 @@ function isIndividualBlogPostPath(pathname) {
 }
 
 function buildSitemapXml(entries) {
+  const locations = new Set(entries.map(entry => entry.loc));
+  const alternates = new Map();
+  for (const service of [null, ...Object.keys(regionalServices)]) {
+    const routes = localRoutes(service);
+    const versions = Object.entries(routes).map(([lang, path]) => [lang, absoluteCanonicalUrl(path)]);
+    if (!versions.every(([, url]) => locations.has(url))) continue;
+    for (const [, url] of versions) alternates.set(url, [...versions, ['x-default', absoluteCanonicalUrl(routes.en)]]);
+  }
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<urlset xmlns="${escapeXml(SITEMAP_NS)}">`,
+    `<urlset xmlns="${escapeXml(SITEMAP_NS)}" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
   ];
 
   for (const entry of entries) {
@@ -53,6 +62,9 @@ function buildSitemapXml(entries) {
     lines.push(`    <loc>${escapeXml(entry.loc)}</loc>`);
     if (entry.lastmod) {
       lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
+    }
+    for (const [lang, href] of alternates.get(entry.loc) || []) {
+      lines.push(`    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(href)}" />`);
     }
     lines.push('  </url>');
   }
@@ -97,6 +109,11 @@ async function fetchPublishedBlogRows(env) {
   }
 
   return Array.isArray(data) ? data : [];
+}
+
+export async function onRequestHead(context) {
+  const response = await onRequestGet(context);
+  return new Response(null, {status: response.status, headers: response.headers});
 }
 
 export async function onRequestGet({ request, env }) {

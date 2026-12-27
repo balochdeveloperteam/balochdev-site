@@ -62,34 +62,3 @@ html[data-theme="light"] .ndx-app .ndx-play-link.ndx-btn svg { color: #16835d; }
 .ndx-book-modal__panel.ndx-book-modal__panel--request { width: min(36rem, 100%); height: auto; }
 .ndx-book-modal__request { padding: clamp(1.25rem, 4vw, 2.5rem); }
 .ndx-book-modal__request p { margin: 0 0 1.25rem; max-width: 55ch; }
-
-.ndx-monograph > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1440 / 1018;
-  object-fit: contain;
-  background: #e8ebfb;
-  border: 1px solid var(--ndx-border);
-  border-radius: .75rem;
-}
-.ndx-monograph__controls {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 21rem) max-content;
-  align-items: center;
-  gap: .55rem;
-  margin-block: .9rem;
-  width: fit-content;
-  max-width: 100%;
-}
-.ndx-monograph__controls select {
-  min-height: 2.65rem;
-  width: 100%;
-  padding: .45rem .65rem;
-  background: var(--ndx-surface);
-  color: var(--ndx-text);
-  border: 1px solid var(--ndx-border-strong);
-  border-radius: .5rem;
-}
-.ndx-monograph__controls button:disabled { opacity: .48; cursor: default; }
-.ndx-monograph__pdf { text-decoration: underline; text-underline-offset: .2em; }

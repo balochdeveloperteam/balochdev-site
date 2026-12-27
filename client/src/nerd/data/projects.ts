@@ -119,7 +119,6 @@ const projects: Project[] = [
     year: "",
     cover: "/project-media/kebriya/01.webp",
     images: projectScreens("kebriya", 4),
-    liveUrl: "https://kebria-preview-team-preview.up.railway.app/en/",
     previewRequiresAccess: true,
     features: [
       "Browse cakes, pastries, and other products in the online catalogue.",
@@ -153,6 +152,7 @@ const projects: Project[] = [
     cover: "/project-media/rimdan/01.webp",
     images: projectScreens("rimdan", 3),
     liveUrl: "https://rimdan-dms-git-feature-rimdan-ux-626d65-jaberb281-arts-projects.vercel.app/",
+    underDevelopment: true,
     features: [
       "Create and organize documents in one workspace.",
       "Search, retrieve, and track company documents.",
@@ -272,7 +272,6 @@ const projects: Project[] = [
     featuredHero: true,
     underDevelopment: true,
     live: false,
-    liveUrl: PRODUCTS.suroz.website,
     instagramUrl: PRODUCTS.suroz.instagram,
     seoDescription:
       "Suroz AI by BalochDev — under-development AI music generation for any language, with stronger results for languages and traditions global tools like Suno often miss. Powered by a large-level LLM model for music.",

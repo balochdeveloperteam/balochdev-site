@@ -41,7 +41,6 @@ export const PRODUCTS = {
     name: 'Suroz AI',
     description: 'Multilingual AI music creation with dedicated support for Balochi music.',
     project: '/projects/soroz/',
-    website: 'https://surozai.com/',
     instagram: 'https://www.instagram.com/suroz.ai/',
     logo: '/project-media/suroz-ai/logo.webp',
     phone: surozScreen,

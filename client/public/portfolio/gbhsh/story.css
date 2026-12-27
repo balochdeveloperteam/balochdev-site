@@ -691,7 +691,11 @@ h2{color:var(--studio)}.release h2,.close h2{color:white}
 .cover .palm{top:auto;bottom:calc(5.4*var(--u))}
 .hero-actions,.playstory,.aside-cta a,.outlead a,.askactions a,#script a{display:inline-flex;align-items:center;gap:.66em;font-weight:700}
 .hero-actions{gap:1.55em;margin-top:clamp(16px,1.55vw,26px);font-size:clamp(15px,1.12vw,19px);color:var(--studio)}
-.hero-actions a{padding:.65em 0}.hero-actions a span{margin-left:.23em}
+.hero-actions a{padding:.65em 0;white-space:nowrap}.hero-actions a span{margin-left:.23em}
+@media(max-width:600px){
+ .hero-actions a[href="#brief"]{display:none}
+ .hero-actions .playstory{white-space:nowrap}
+}
 .playstory,.aside-cta a,.askactions a,#script a{border-radius:55px;background:var(--studio);color:white;padding:.82em 1.27em .73em;box-shadow:0 3px #8cb0ff;transition:background .2s,translate .25s}
 .playstory{background:var(--blue);box-shadow:0 3px #0f2a72}
 .playstory svg{width:1.05em;height:1.05em;color:#ffdd77;margin-top:-.17em}

@@ -1,3 +1,4 @@
+import MistMark from './MistMark';
 import { scope, singleWorkflow, decisions } from '../data/serviceScope.mjs';
 import ErpExample from './ErpExample';
 import './serviceScope.css';
@@ -46,7 +47,7 @@ export function Capabilities({home=false}){
     {home?<div className="v-between"><h2>What we build<span>.</span></h2><Link to="/services/#directory" className="v-link">All services ↗</Link></div>:<div className="v-between"><h1>Software <em>services</em><span>.</span></h1><div aria-hidden="true" className="v-thread"/></div>}
     <div className="v-core">{core.map(([slug,name,desc],i)=>{
       const Icon=icons[i];
-      return <Link key={slug} to={'/services/'+slug+'/'}><Icon aria-hidden/><h3>{name} <TbArrowUpRight/></h3><p>{desc}</p></Link>;
+      return <Link key={slug} to={'/services/'+slug+'/'}><MistMark Icon={Icon}/><h3>{name} <TbArrowUpRight/></h3><p>{desc}</p></Link>;
     })}</div>
     {home?<nav aria-label="Popular systems" className="v-quick">
       {Object.entries({school:'Schools',restaurant:'Restaurants',hospital:'Clinics',pos:'Retail POS',inventory:'Inventory',crm:'CRM',hrms:'HRMS',erp:'ERP'}).map(([k,label])=><Link key={k} to={solutionBySlug[k].path}>{label}</Link>)}
