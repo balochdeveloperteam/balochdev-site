@@ -123,7 +123,7 @@ export default function NBlog() {
           <div className="v-thread" aria-hidden="true"/>
           <label className="journal-search"><TbSearch aria-hidden/>
             <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
-              placeholder="Search articles or authors" aria-label="Search blog posts"/>
+              placeholder="Search the blog" aria-label="Search blog posts"/>
           </label>
         </div>
       </header>

@@ -444,6 +444,17 @@ html[data-theme=light] .journal-filters select{color-scheme:light}
   color: var(--ndx-muted);
 }
 
+@media (max-width: 740px) {
+  /* The breadcrumb already links to the category. Let the headline follow it directly. */
+  .ndx-blog-article--reading .ndx-blog-crumb__segment:last-child,
+  .ndx-blog-article--reading .ndx-blog-article__header > .ndx-eyebrow,
+  .ndx-blog-article--reading .ndx-blog-article__byline > span[aria-hidden="true"]:not(.ndx-blog-avatar) { display: none; }
+  .ndx-blog-article--reading .ndx-blog-crumb,
+  .ndx-blog-article--reading .ndx-blog-crumb a { color: var(--ndx-muted); }
+  .ndx-blog-article--reading .ndx-blog-article__byline { font-size: .875rem; }
+  .ndx-blog-article--reading .ndx-blog-article__byline > span:has(time) { order: 1; flex-basis: 100%; }
+}
+
 .ndx-blog-article--reading .ndx-blog-article__hero {
   height: auto;
 }
