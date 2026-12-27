@@ -33,7 +33,7 @@ const NContact = lazy(() => import('./nerd/pages/NContact'));
 const NEstimate = lazy(() => import('./nerd/pages/NEstimate'));
 const NProposal = lazy(() => import('./nerd/pages/NProposal'));
 const NServicePage = lazy(() => import('./nerd/pages/NServicePage'));
-const ServicePracticeLanding = lazy(() => import('./nerd/pages/ServicePracticeLanding'));
+const ServicePracticeLanding = lazy(() => import('./nerd/pages/ServiceGuide').then(m=>({default:m.PracticeGuide})));
 const NResourcePage = lazy(() => import('./nerd/pages/NResourcePage'));
 const NBrand = lazy(() => import('./nerd/pages/NBrand'));
 const NPrivacy = lazy(() => import('./nerd/pages/legal/NPrivacy'));

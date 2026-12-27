@@ -1,3 +1,6 @@
+import ThemeToggle from './ThemeToggle';
+import ErpExample from './ErpExample';
+import './serviceScope.css';
 import { TbWorld, TbChevronDown, TbMenu2, TbX } from 'react-icons/tb';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -15,10 +18,10 @@ const localized={
   title:'طراحی سایت، اپلیکیشن و نرم‌افزار سازمانی | بلوچ‌دِو',heading:'نرم‌افزار برای کسب‌وکار شما',
   intro:'بلوچ‌دِو یک استودیوی توسعه نرم‌افزار در بلوچستان است. برای مشتریان در ایران و سراسر جهان وب‌سایت، اپلیکیشن موبایل و دسکتاپ و سامانه‌های مدیریت کسب‌وکار می‌سازیم.',
   region:'از چابهار تا دیگر شهرهای ایران، برای پروژه‌های فارسی و چندزبانه مسیر سفارش، گزارش‌ها و دسترسی کارکنان را با شما طراحی می‌کنیم.',
-  what:'خدمات ما',work:'نمونه‌کارها',price:'قیمت شروع پروژه',contact:'درخواست مشاوره',submit:'ارسال درخواست',
+  what:'خدمات ما',work:'نمونه‌کارها',price:'هزینه اولیه پروژه',contact:'درخواست مشاوره',submit:'ارسال درخواست',
   names:['وب‌سایت','اپلیکیشن کسب‌وکار','پلتفرم اختصاصی'],
   services:['سایت شرکتی، فروشگاه اینترنتی و مدیریت محتوا','اپلیکیشن موبایل، نرم‌افزار دسکتاپ و خدمات اشتراکی','برنامه‌ریزی منابع سازمان، مدیریت مشتریان، انبار و منابع انسانی','سامانه مدرسه، کلینیک، رستوران و صندوق فروش','هوش مصنوعی، جست‌وجو و خودکارسازی فرایندها'],
-  cost:'قیمت‌ها به دلار آمریکا هستند. هزینه سامانه‌های بزرگ ممکن است به ۲۵٬۰۰۰ دلار یا بیشتر برسد. پس از بررسی نیازهای شما پیشنهاد کتبی می‌فرستیم. در این مرحله پرداختی انجام نمی‌شود.',
+  cost:'مبالغ به دلار آمریکا و برای مرحله نخست پروژه هستند. هزینه اجرای کامل سامانه‌های بزرگ ممکن است به ۲۵٬۰۰۰ دلار یا بیشتر برسد. پس از بررسی نیازهای شما پیشنهاد کتبی می‌فرستیم. در این مرحله پرداختی انجام نمی‌شود.',
   labels:['نام','ایمیل','تلفن (اختیاری)','توضیح پروژه','واتساپ','جامعه تلگرام','شماره پیگیری','کپی','دانلود','نام کاربری تلگرام (اختیاری)'],
   privacy:'پیام و فایل شما از طریق ایمیل و تلگرام خصوصی به تیم ما می‌رسد. اطلاعات حساس نفرستید. حداکثر سه فایل با مجموع ۳ مگابایت.',
   error:'ارسال انجام نشد. اطلاعات را بررسی کنید یا از واتساپ پیام بدهید.',sent:'درخواست شما ثبت شد. شماره را نگه دارید.',more:'همه خدمات به انگلیسی',story:'روز اعلام نتایج در مدرسه هوشاب',copied:'کپی شد',
@@ -27,10 +30,10 @@ const localized={
   title:'تصميم مواقع وتطوير تطبيقات وأنظمة أعمال | بلوش ديف',heading:'برمجيات تناسب طبيعة عملك',
   intro:'بلوش ديف استوديو لتطوير البرمجيات في بلوشستان. نبني مواقع وتطبيقات للهاتف والحاسوب وأنظمة لإدارة الأعمال لعملاء حول العالم.',
   region:'نخدم فرق العمل في دبي بالإمارات ومسقط في عُمان والدوحة في قطر. نصمم تجربة عربية وإنجليزية من أول طلب للعميل حتى تقارير الفروع.',
-  what:'خدماتنا',work:'من أعمالنا',price:'أسعار البداية',contact:'اطلب عرض سعر',submit:'أرسل الطلب',
+  what:'خدماتنا',work:'من أعمالنا',price:'الأسعار المبدئية',contact:'اطلب عرض سعر',submit:'أرسل الطلب',
   names:['موقع إلكتروني','تطبيق للأعمال','منصة مخصصة'],
   services:['المواقع والمتاجر الإلكترونية وإدارة المحتوى','تطبيقات الهاتف والحاسوب ومنصات الاشتراكات','تخطيط موارد المؤسسات وإدارة العملاء والمخزون والموظفين','إدارة المدارس والعيادات والمطاعم ونقاط البيع','الذكاء الاصطناعي والبحث وأتمتة الإجراءات'],
-  cost:'الأسعار بالدولار الأمريكي. قد تصل تكلفة الأنظمة الكبيرة إلى ٢٥٬٠٠٠ دولار أو أكثر حسب النطاق. نرسل عرضاً مكتوباً بعد مراجعة متطلباتك. لا يلزم الدفع الآن.',
+  cost:'الأسعار بالدولار الأمريكي وتشمل المرحلة الأولى من المشروع. قد تبلغ تكلفة تنفيذ الأنظمة الكبيرة بالكامل ٢٥٬٠٠٠ دولار أو أكثر. نرسل عرضاً مكتوباً بعد مراجعة متطلباتك. لا يلزم الدفع الآن.',
   labels:['الاسم','البريد الإلكتروني','الهاتف (اختياري)','وصف المشروع','واتساب','مجتمع تيليجرام','رقم الطلب','نسخ','تنزيل','اسم تيليجرام (اختياري)'],
   privacy:'تصل رسالتك وملفاتك إلى فريقنا عبر البريد الإلكتروني ومحادثة تيليجرام خاصة. تجنب البيانات الحساسة. حتى ثلاثة ملفات بمجموع ٣ ميغابايت.',
   error:'تعذر الإرسال. راجع البيانات أو تواصل معنا عبر واتساب.',sent:'استلمنا طلبك. احتفظ برقم الطلب للمتابعة.',more:'جميع الخدمات بالإنجليزية',story:'يوم النتائج في مدرسة هوشاب',copied:'تم النسخ',
@@ -130,10 +133,11 @@ export function Regional({lang}){
   return <main className="v15 v-rtl" lang={lang} dir="rtl">
     <Seo title={item?heading+' | BalochDev':t.title} description={intro} canonicalPath={path}
       jsonLd={item?{'@context':'https://schema.org','@type':'Service',name:heading,description:intro,url:'https://balochdev.com'+path,provider:{'@type':'Organization',name:'BalochDev',url:'https://balochdev.com/'}}:undefined}/><LanguageHead lang={lang}/>
-    <RegionalHeader lang={lang}/>
+    <RegionalHeader lang={lang}/><aside className="ndx-theme-float"><ThemeToggle lang={lang}/></aside>
     <header className="v-hero v-paper"><div className="v-wrap">{item&&<a href={routes[lang]} className="v-link">{copy.home}</a>}<h1>{heading}</h1><p>{intro}</p>
       <div className="v-links"><a className="v-button" href="#request">{t.contact}</a><a href="#pricing">{t.price}</a></div><div className="v-mist"/></div></header>
     {item?<section className="v-wrap v-chapter"><h2>{copy.workflow}</h2><p>{flow}</p></section>:<section className="v-wrap v-chapter"><div><h2>{t.what}</h2><p>{t.region}</p></div><div>{t.services.map(v=><p key={v}>{v}</p>)}<a className="v-link" href="/services/">{t.more}</a></div></section>}
+    {slug==='erp'&&<ErpExample lang={lang}/>}
     {!item&&<RegionalLinks lang={lang}/>}
     <section id="pricing" className="v-pricing v-space"><div className="v-wrap"><h2>{t.price}</h2><div className="v-plans">
       {prices.map((price,i)=>item&&i!==item.plan?null:<div key={price}><h3>{t.names[i]}</h3><strong dir="ltr">{price}</strong><a href="#request" onClick={()=>setPlan(t.names[i]+' '+price)} className="v-button">{t.contact}</a></div>)}

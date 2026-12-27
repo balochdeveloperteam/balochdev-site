@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <!-- Google tag gateway supplies GA4. Set consent before the application starts. -->
     <script>
@@ -16,10 +16,11 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("balochdev-theme") || "dark";
+          var t = localStorage.getItem("balochdev-theme");
+          if (t !== "dark" && t !== "dusk") t = "light";
           document.documentElement.setAttribute("data-theme", t);
         } catch (e) {
-          document.documentElement.setAttribute("data-theme", "dark");
+          document.documentElement.setAttribute("data-theme", "light");
         }
       })();
     </script>

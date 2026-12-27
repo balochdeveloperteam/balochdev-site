@@ -1,3 +1,6 @@
+import { scope, singleWorkflow, decisions } from '../data/serviceScope.mjs';
+import ErpExample from './ErpExample';
+import './serviceScope.css';
 import { Link } from 'react-router-dom';
 import { TbArrowUpRight,TbBrowser,TbDeviceMobile,TbDeviceDesktop,TbCloud,TbBuildingStore,TbAutomation } from 'react-icons/tb';
 import { TbCheck } from 'react-icons/tb';
@@ -104,19 +107,41 @@ export function ServiceExamples(){
   </section>;
 }
 export function Solution({item:s}){
-  const project=proof[s.slug];
-  return <article className="v15">
-    <Seo title={s.title+' | BalochDev'} description={s.intro+' Explore the workflow and request a quote.'} canonicalPath={s.path}
-      jsonLd={{'@context':'https://schema.org','@type':'Service',name:s.title,description:s.intro,url:'https://balochdev.com'+s.path,provider:{'@type':'Organization',name:'BalochDev',url:'https://balochdev.com/'}}}/>
-    <header className="v-paper v-space"><div className="v-wrap"><Link className="v-link" to="/services/#solutions">← {s.group}</Link>
-      <h1>{s.title}<span>.</span></h1><p>{s.intro}</p>
-      <Link className="v-button" to={'/contact/?service='+s.slug+'#contact-form'}>Discuss this system ↗</Link></div></header>
-    <div className="v-wrap">
-      <section className="v-chapter"><h2>A typical day<span>.</span></h2><div><p>{s.flow}</p><small>What we can build</small>{s.modules.map(m=><p key={m}>↳ {m}</p>)}</div></section>
-      {project&&<WorkExample slug={s.slug}/>}
-      <section className="v-chapter"><h2>Before we quote<span>.</span></h2><div><p>{s.question}</p><p>Bring an example of how you handle {s.modules[0].toLowerCase()} today. Remove personal data. Together we’ll decide who needs access and what to build first.</p>
-        <Link to="/pricing/" className="v-link">Compare starting prices ↗</Link></div></section>
-      <div className="v-links v-space"><Link className="v-button" to={'/contact/?service='+s.slug+'#contact-form'}>Request a quote ↗</Link>
-        {s.related.map(k=><Link key={k} to={solutionBySlug[k].path}>{solutionBySlug[k].name} ↗</Link>)}</div>
-    </div></article>;
+  const project = proof[s.slug];
+  const erp = s.slug === 'erp';
+  const [pilot, costs] = scope[s.slug];
+  const [plan, price] = plans[singleWorkflow.has(s.slug) ? 1 : 2];
+  const quote = '/contact/?service='+s.slug+'#contact-form';
+  const title = erp ? 'Custom ERP software development' : s.title;
+  const intro = erp ? 'BalochDev builds enterprise resource planning (ERP) software that connects sales, purchasing, inventory and accounting across branches.' : s.intro;
+  return <article className="v15 service-scope">
+    <Seo title={title+' | BalochDev'} description={erp ? intro : intro+' Explore the workflow and request a quote.'} canonicalPath={s.path}
+      jsonLd={{'@context':'https://schema.org','@type':'Service',name:title,serviceType:s.title,description:intro,url:'https://balochdev.com'+s.path,provider:{'@type':'Organization',name:'BalochDev',url:'https://balochdev.com/'}}}/>
+    <header className="v-paper v-space"><div className="v-wrap">
+      <Link className="v-link" to="/services/#solutions">← {s.group}</Link>
+      <h1>{title}<span>.</span></h1><p>{intro}</p>
+      <div className="v-links"><Link className="v-button" to={quote}>Request a quote ↗</Link><a href="#pricing">What it costs ↓</a></div>
+    </div></header>
+    <section className="v-wrap v-chapter">
+      <div><small>Proposed first release</small><h2>{decisions[s.slug]}</h2></div>
+      <div><p>{pilot}</p><ul>{s.modules.map(m=><li key={m}><TbCheck aria-hidden/>{m}</li>)}</ul></div>
+    </section>
+    {project && <div className="v-wrap service-proof"><WorkExample slug={s.slug}/></div>}
+    {erp ? <ErpExample/> : <section className="v-wrap service-day"><small>Example workflow</small><p>{s.flow}</p></section>}
+    <section id="pricing" className="v-pricing"><div className="v-wrap v-chapter">
+      <div><small>{plan} · Starting price in USD</small><h2>From {price}</h2></div>
+      <div><p>{costs}</p>
+        <p>{erp ? 'The starting price covers a focused first phase. A full ERP rollout across several branches can cost $25,000 or more.' : 'This is a guide for the first version. We’ll confirm the features, timeline and total in writing before work begins.'}</p>
+        <div className="v-links"><Link className="v-button" to={quote}>Request a quote ↗</Link>
+        <Link to="/pricing/" className="v-link">Compare plans ↗</Link></div>
+      </div>
+    </div></section>
+    <section className="v-wrap v-chapter"><h2>Where to start<span>.</span></h2>
+      <div><p>{s.question}</p>
+        <Link className="v-link" to={quote}>Tell us about your project ↗</Link></div></section>
+    <nav aria-label="Related services" className="v-wrap v-links service-related">
+      <strong>Related services</strong>
+      {[...new Set([...s.related,...(erp?['crm','supply-chain']:[])])].map(k=><Link key={k} to={solutionBySlug[k].path}>{solutionBySlug[k].name} ↗</Link>)}
+    </nav>
+  </article>;
 }

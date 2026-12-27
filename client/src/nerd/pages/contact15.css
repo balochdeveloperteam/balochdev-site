@@ -7,7 +7,7 @@
 }
 .reach-layout{grid-template-rows:auto 1fr}
 .reach h1{font-size:clamp(3.5rem,6.6vw,6.4rem);line-height:1}
-.reach h1 em{font:italic 500 1.08em/1 Note,Georgia,serif;color:#a7c8ff}
+.reach h1 em{font:italic 500 1.08em/1 Note,Georgia,serif;color:var(--studio-em)}
 [data-theme=light] .reach h1 em{color:#2454b8}
 .reach header p{max-width:31ch;margin:1.55rem 0 2rem}
 .reach .v-thread{width:12.8rem;height:2.4rem}
@@ -33,7 +33,7 @@
 .reach summary svg{display:inline-block;vertical-align:middle;margin-right:.3rem}
 .reach-send,.reach-choice{display:flex;align-items:center;gap:1rem 1.4rem;flex-wrap:wrap}
 .reach-choice{justify-content:space-between}
-.reach-choice a{font-size:.9rem;text-decoration:underline}
+.reach-choice a{font-size:.9rem;color:var(--studio-em)}
 .reach-send button{gap:.65rem}
 .reach button:disabled{opacity:.6;cursor:progress}
 .reach [role=alert]{color:var(--v-hot)}

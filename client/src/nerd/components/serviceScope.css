@@ -1,0 +1,36 @@
+.service-scope h1{max-width:22ch;font-size:clamp(2.4rem,5.4vw,5.6rem)}
+.service-scope header p{max-width:61ch;margin-bottom:1.75rem}
+.service-scope ul{display:grid;gap:.85rem;padding:0;list-style:none}
+.service-scope li{display:flex;align-items:center;gap:.8rem}
+.service-scope li svg{color:var(--v-hot);flex-shrink:0}
+.service-day{padding:clamp(1.6rem,4vw,4rem);background:var(--studio-panel);color:var(--ndx-text);margin-bottom:clamp(2rem,4vw,5rem)}
+.service-day small{color:var(--v-hot)}
+.service-day p{margin:0;color:inherit;font-size:clamp(1.2rem,2vw,1.8rem);line-height:1.45}
+.service-proof{margin-bottom:clamp(2rem,4vw,5rem)}
+.service-related{padding-bottom:4rem}
+.service-scope .v-pricing h2,.erp-example .v-chapter h2{position:static}
+.erp-example .v-chapter{align-items:center}
+.service-scope .erp-example .v-chapter{padding-top:0}
+.erp-demo{background:var(--studio-panel);color:var(--ndx-text);padding:clamp(1.1rem,3vw,2.7rem)}
+.erp-demo label,.erp-demo dl div,.erp-demo dt{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.erp-demo label{font-weight:700}
+.erp-demo label b,.erp-demo dd{font:800 clamp(1.5rem,2vw,2.2rem) Story,Tahoma,sans-serif;letter-spacing:-.03em}
+.erp-demo input[type=range]{width:100%;margin:.5rem 0;padding:0;height:2.4rem;border:0;cursor:pointer;background:transparent;accent-color:var(--studio-em)}
+.erp-demo dl,.erp-demo dd{margin:0}
+.erp-demo dl div{padding-block:.45rem}
+.erp-demo dt svg{color:var(--studio-em);flex-shrink:0;font-size:1.45rem}
+.erp-demo dl div:last-child dd{color:var(--v-hot)}
+.erp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,4vw,4rem)}
+.erp-steps small{font-size:1.1rem}
+.erp-steps h3{line-height:1.24}
+.erp-faq{margin-block:clamp(2.5rem,5vw,5rem)}
+.erp-faq details{border-top:1px solid var(--ndx-border);padding-block:1.25rem}
+.erp-faq summary{font-weight:700;cursor:pointer;font-size:clamp(1rem,1.5vw,1.3rem)}
+.erp-faq p{max-width:73ch}
+.v-rtl .regional-controls .v-switch select{width:6.7rem}
+@media(max-width:900px){.erp-steps{grid-template-columns:1fr}.erp-steps p{margin-bottom:0}.service-scope .v-chapter h2{position:static}}
+@media(max-width:1024px){
+ .regional-head nav.is-open{background:var(--studio-panel);color:var(--ndx-text);padding:1rem 1.4rem;margin-block:.6rem;border-radius:1rem}
+ .regional-head nav a:hover{color:var(--studio-em)}
+}
+@media(max-width:380px){.regional-head .ndx-brand-logo__type{display:none}}

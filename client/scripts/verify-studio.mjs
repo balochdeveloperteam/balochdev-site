@@ -91,7 +91,19 @@ try {
         }
       }
     }
-    await check('/fa/services/crm/');
+    for (const [lang, path] of Object.entries(localRoutes('erp'))){
+      await check(path,'#erp-stock');
+      assert.equal(await page.locator('.erp-steps h3').count(),3);
+      assert.equal(await page.locator('.erp-faq details').count(),3);
+      const fmt = new Intl.NumberFormat(lang==='ar'?'ar-EG':lang).format;
+      const stats = page.locator('.erp-demo dd');
+      assert.deepEqual(await stats.allTextContents(),[120,85,35].map(fmt));
+      await page.locator('#erp-stock').press('End');
+      assert.deepEqual(await stats.allTextContents(),[120,120,0].map(fmt));
+      await page.locator('#erp-stock').press('Home');
+      assert.deepEqual(await stats.allTextContents(),[120,0,120].map(fmt));
+      assert.ok((await page.locator('#pricing').innerText()).includes('$2,200'));
+    }
     for (const language of ['fa','ar']){
       await check('/'+language+'/services/crm/', '.regional-head');
       const toggle=page.locator('.regional-controls button');

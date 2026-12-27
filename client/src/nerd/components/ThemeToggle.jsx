@@ -1,31 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const THEMES = ['light', 'dark', 'dusk'];
 const LABELS = { light: 'Light', dark: 'Dark', dusk: 'Dusk' };
 
-export default function ThemeToggle() {
+export default function ThemeToggle({lang="en"}) {
   const [theme, setTheme] = useState(() => {
-    try {
-      const fromDom = document.documentElement.getAttribute('data-theme');
-      if (fromDom && ['light', 'dark', 'dusk'].includes(fromDom)) return fromDom;
-      return localStorage.getItem('balochdev-theme') || 'dark';
-    } catch {
-      return 'dark';
-    }
+    const active = document.documentElement.dataset.theme;
+    return THEMES.includes(active) ? active : 'light';
   });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('balochdev-theme', theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
-
+  const labels = lang==='ar' ? {light:'فاتح',dark:'داكن',dusk:'غسق'} :
+    lang==='fa' ? {light:'روشن',dark:'تیره',dusk:'گرگ‌ومیش'} : LABELS;
+  const next = THEMES[(THEMES.indexOf(theme)+1)%THEMES.length];
+  const action = lang==='ar' ? 'تغيير المظهر إلى ' : lang==='fa' ? 'تغییر ظاهر به حالت ' : 'Switch to ';
   const cycle = () => {
-    const i = THEMES.indexOf(theme);
-    setTheme(THEMES[(i + 1) % THEMES.length]);
+    document.documentElement.dataset.theme = next;
+    setTheme(next);
+    try { localStorage.setItem('balochdev-theme',next); } catch { /* Session only */ }
   };
 
   return (
@@ -33,11 +23,11 @@ export default function ThemeToggle() {
       type="button"
       className="ndx-theme-toggle"
       onClick={cycle}
-      aria-label={`Theme: ${LABELS[theme]}. Click to switch.`}
-      title={`Theme: ${LABELS[theme]}`}
+      aria-label={action+labels[next]}
+      title={action+labels[next]}
     >
       <span className="ndx-theme-toggle__swatch" data-mode={theme} />
-      <span className="ndx-theme-toggle__label">{LABELS[theme]}</span>
+      <span className="ndx-theme-toggle__label">{labels[theme]}</span>
     </button>
   );
 }

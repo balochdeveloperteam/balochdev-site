@@ -1,3 +1,4 @@
+import { specialties } from '../data/specialties.mjs';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FaWhatsapp, FaTelegramPlane } from 'react-icons/fa';
@@ -25,7 +26,8 @@ export default function NContact({ proposal = false }) {
   const kind = proposal ? 'proposal' : 'contact';
   const [params] = useSearchParams();
   const plan = plans.find((_, i) => String(i) === params.get('plan'));
-  const service = solutionBySlug[params.get('service')]?.title;
+  const key = params.get('service');
+  const service = solutionBySlug[key]?.title ?? specialties[key]?.title;
   const selected = plan ? plan[0] + ' from ' + plan[1] : service;
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');

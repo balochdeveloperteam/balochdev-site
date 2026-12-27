@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbArrowUpRight } from 'react-icons/tb';
 import { Capabilities, Pricing, ServiceExamples } from '../components/Offer';
-import { SERVICE_PRACTICE_LANDINGS } from '../data/servicePracticeLandings';
+import { specialties as services } from '../data/specialties.mjs';
 import { solutions } from '../data/solutions.mjs';
 import Seo from '../seo/Seo';
 
@@ -15,7 +15,7 @@ function Directory(){
   const term = normalize(query);
   const matches = text => normalize(text).includes(term);
   const specialties = Object.entries(practices).map(([id, name]) => ({
-    id, name, items: SERVICE_PRACTICE_LANDINGS[id].offerings.filter(item =>
+    id, name, items: Object.entries(services).filter(([,item])=>item.group===id).map(([slug,item])=>({slug,title:item.title})).filter(item =>
       matches([name, item.title, item.slug].join(' ')))
   })).filter(group => group.items.length);
   const systems = solutions.filter(s => matches([s.group, s.title, s.slug, ...s.modules].join(' ')));

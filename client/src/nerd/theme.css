@@ -241,9 +241,7 @@ body.ndx-body {
   right: 0;
   height: var(--ndx-header-h);
   z-index: 200;
-  background: var(--ndx-header-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--ndx-bg);
   border-bottom: 1px solid var(--ndx-border);
 }
 
