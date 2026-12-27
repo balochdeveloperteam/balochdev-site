@@ -1,3 +1,4 @@
+import LeadAttachments, { readLeadFiles, filePayload } from '../components/LeadAttachments';
 import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -154,14 +155,6 @@ export default function NContact() {
     setBusy(true);
     const fd = new FormData(e.target);
     const baseMessage = String(fd.get('message') || '').trim();
-    const metaBits = [
-      shape && `Shape: ${shape}`,
-      budget && `Budget: ${budget}`,
-      timeline && `Timeline: ${timeline}`,
-    ].filter(Boolean);
-    const message = metaBits.length
-      ? `${baseMessage}\n\n—\n${metaBits.join('\n')}`
-      : baseMessage;
 
     try {
       const res = await fetch(apiUrl(`/api/forms/submit`), {
@@ -170,10 +163,11 @@ export default function NContact() {
         body: JSON.stringify({
           form_type: 'contact',
           name: fd.get('name'),
+          attachments: filePayload(await readLeadFiles(fd.getAll('attachments'))),
           email: fd.get('email'),
           phone: fd.get('phone'),
           company: fd.get('company'),
-          message,
+          message: baseMessage, projectType: shape, budget, timeline,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -183,8 +177,8 @@ export default function NContact() {
       }
       setSent(true);
       track('generate_lead', 'contact');
-    } catch {
-      setErr(`Network error — email ${CONTACT_EMAIL}`);
+    } catch (error) {
+      setErr(error instanceof TypeError ? `Network error — email ${CONTACT_EMAIL}` : error.message);
     } finally {
       setBusy(false);
     }
@@ -318,6 +312,7 @@ export default function NContact() {
                   />
                 </label>
 
+                <LeadAttachments />
                 <p className="ndx-contact-card__paths">
                   // Pick a path · same fields · two ways to use them
                 </p>

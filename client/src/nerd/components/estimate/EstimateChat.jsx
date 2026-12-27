@@ -1,3 +1,4 @@
+import { acceptedFiles, readLeadFiles, filePayload } from '../LeadAttachments';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiPaperAirplane, HiPaperClip, HiUser, HiXMark } from 'react-icons/hi2';
@@ -19,68 +20,7 @@ import { useBookCall } from '../bookCall/BookCallContext';
 import botLogo from '../../../assets/BalochDevLogo/botlogo.webp';
 
 const MAX_ATTACHMENTS = 3;
-const MAX_FILE_BYTES = 120_000;
 const MAX_FILE_CONTEXT_CHARS = 7500;
-const TEXT_FILE_RE = /\.(txt|md|markdown|csv|json|html?|css|jsx?|tsx?|mjs|cjs|xml|ya?ml|log|sql|tsv)$/i;
-
-function looksLikeText(sample) {
-  if (!sample) return false;
-  let bad = 0;
-  const n = Math.min(sample.length, 800);
-  for (let i = 0; i < n; i += 1) {
-    const code = sample.charCodeAt(i);
-    if (code === 0) return false;
-    if (code < 9 || (code > 13 && code < 32)) bad += 1;
-  }
-  return bad / n < 0.08;
-}
-
-async function readAttachment(file) {
-  const name = String(file?.name || 'file').slice(0, 120);
-  const size = Number(file?.size) || 0;
-  const type = String(file?.type || 'application/octet-stream');
-  if (size > MAX_FILE_BYTES) {
-    return {
-      id: `${name}-${size}-${Date.now()}`,
-      name,
-      size,
-      type,
-      excerpt: `[File too large for chat context — max ${Math.round(MAX_FILE_BYTES / 1000)}KB text. Filename noted only.]`,
-    };
-  }
-
-  const preferText =
-    TEXT_FILE_RE.test(name) ||
-    type.startsWith('text/') ||
-    type === 'application/json' ||
-    type === 'application/xml' ||
-    type === 'application/javascript';
-
-  try {
-    const text = await file.text();
-    const cleaned = text.replace(/\u0000/g, '');
-    if (preferText || looksLikeText(cleaned)) {
-      const excerpt = cleaned.slice(0, 4000).trim();
-      return {
-        id: `${name}-${size}-${Date.now()}`,
-        name,
-        size,
-        type,
-        excerpt: excerpt || `[Empty file: ${name}]`,
-      };
-    }
-  } catch {
-    // fall through to binary note
-  }
-
-  return {
-    id: `${name}-${size}-${Date.now()}`,
-    name,
-    size,
-    type,
-    excerpt: `[Binary/unsupported for inline read — AI will use filename + type as reference only.]`,
-  };
-}
 
 function buildFileContext(attachments) {
   if (!attachments?.length) return '';
@@ -138,7 +78,7 @@ const STEPS = [
   },
   {
     id: 'brief',
-    bot: 'Last step: describe the product — users, must-haves, stack prefs. You can also attach notes/files (txt, md, json, csv…) for this chat only — we do not store uploads in our database.',
+    bot: 'Last step: describe the product — users, must-haves, stack prefs. Attach files for our team if helpful. The AI reads text excerpts only.',
     placeholder: 'What are you building?',
     required: true,
     inputType: 'textarea',
@@ -246,6 +186,7 @@ export default function EstimateChat({
     Boolean(restored?.answers?.name || restored?.messages?.some((message) => message.channel === 'estimate' || message.id === 'b0')));
   const [projects, setProjects] = useState(() => listEstimateProjects());
   const [attachments, setAttachments] = useState([]);
+  const [chatName, setChatName] = useState('');
   const [attachBusy, setAttachBusy] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
@@ -333,15 +274,10 @@ export default function EstimateChat({
     if (!list.length || !canAttachFiles) return;
     setAttachBusy(true);
     try {
-      const room = Math.max(0, MAX_ATTACHMENTS - attachments.length);
-      const next = [];
-      for (const file of list.slice(0, room)) {
-        // eslint-disable-next-line no-await-in-loop -- sequential FileReader-friendly
-        next.push(await readAttachment(file));
-      }
-      if (next.length) setAttachments((prev) => [...prev, ...next].slice(0, MAX_ATTACHMENTS));
-    } catch {
-      onError?.('Could not read one of the files. Try a smaller text file.');
+      const next = await readLeadFiles(list, attachments);
+      setAttachments(prev => [...prev,...next]);
+    } catch (error) {
+      onError?.(error.message);
     } finally {
       setAttachBusy(false);
     }
@@ -404,6 +340,7 @@ export default function EstimateChat({
           budget: finalAnswers.budget || undefined,
           projectType: finalAnswers.projectType || undefined,
           brief: finalAnswers.brief,
+          attachments: filePayload(attachments),
           ...(fileContext ? { fileContext } : {}),
           visitor_key: getVisitorKey(),
         }),
@@ -427,7 +364,7 @@ export default function EstimateChat({
       const title = report?.meta?.projectTitle || 'your project';
       const left = typeof data.remaining === 'number' ? data.remaining : remainingCount;
       const fileNote = attachments.length
-        ? ` I used your attached file${attachments.length > 1 ? 's' : ''} as chat context (not saved to our database).`
+        ? ` Your files were submitted with your brief.`
         : '';
       append({
         role: 'bot',
@@ -504,7 +441,10 @@ export default function EstimateChat({
       const res = await fetch(apiUrl('/api/estimate/chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: [...history, question].slice(-12).map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({
+          shareWithTeam: true, name: chatName.trim(),
+          messages: [...history, question].slice(-12).map(({ role, text }) => ({ role, text })),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.reply) throw new Error(data.error || 'Chat is temporarily unavailable. You can still create an estimate.');
@@ -519,7 +459,7 @@ export default function EstimateChat({
   const startEstimate = () => {
     setCreating(true);
     if (draft.trim()) append({ role: 'user', text: draft.trim(), channel: 'question' });
-    setDraft('');
+    setDraft(chatName.trim());
     append({ role: 'bot', text: resolveBotText(step, answers), channel: 'estimate' });
   };
 
@@ -631,9 +571,14 @@ export default function EstimateChat({
         {!done ? (
           <form className="ndx-estimate-chat__composer" onSubmit={onFormSubmit}>
             {!creating && (
-              <button type="button" className="ndx-btn ndx-estimate-chat__create" disabled={loading || quotaExhausted} onClick={startEstimate}>
-                Create estimate
-              </button>
+              <div className="ndx-estimate-chat__composer-row" style={{flexWrap:'wrap',alignItems:'center'}}>
+                <input value={chatName} onChange={e=>setChatName(e.target.value)} maxLength={100}
+                  autoComplete="name" disabled={loading} placeholder="Your name (optional)"
+                  aria-label="Your name (optional)" style={{minWidth:'10rem',minHeight:'2.5rem',padding:'0.6rem 0.8rem'}} />
+                <button type="button" className="ndx-btn ndx-estimate-chat__create" disabled={loading || quotaExhausted} onClick={startEstimate}>
+                  Create estimate
+                </button>
+              </div>
             )}
             {canAttachFiles && attachments.length > 0 ? (
               <ul className="ndx-estimate-chat__files" aria-label="Attached files for this chat">
@@ -662,7 +607,7 @@ export default function EstimateChat({
                     ref={fileInputRef}
                     type="file"
                     className="ndx-estimate-chat__file-input"
-                    accept=".txt,.md,.markdown,.csv,.json,.html,.htm,.css,.js,.jsx,.ts,.tsx,.mjs,.cjs,.xml,.yml,.yaml,.log,.sql,.tsv,text/*,application/json"
+                    accept={acceptedFiles}
                     multiple
                     onChange={onPickFiles}
                     disabled={loading || attachBusy || attachments.length >= MAX_ATTACHMENTS}
@@ -672,7 +617,7 @@ export default function EstimateChat({
                     className="ndx-estimate-chat__attach"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={loading || attachBusy || attachments.length >= MAX_ATTACHMENTS}
-                    title="Attach notes for this chat only (not saved to our database)"
+                    title="Send files with your brief"
                     aria-label="Attach file"
                   >
                     <HiPaperClip size={18} aria-hidden />
@@ -713,13 +658,10 @@ export default function EstimateChat({
                 <span className="ndx-estimate-chat__send-label">Send</span>
               </button>
             </div>
-            {canAttachFiles ? (
-              <p className="ndx-estimate-chat__attach-hint">
-                {step?.id === 'brief'
-                  ? 'Optional: attach notes (txt, md, json, csv…). Chat-only — not saved to our database.'
-                  : 'You can attach files anytime; they are sent with your final brief (not saved to our database).'}
-              </p>
-            ) : null}
+            <p className="ndx-estimate-chat__attach-hint">
+              Our team receives submitted questions, AI replies, estimates and files by email and private Telegram. Leave out sensitive data.
+              {canAttachFiles && " Up to 3 files, 3 MB total. AI reads text excerpts only."}
+            </p>
           </form>
         ) : (
           <div className="ndx-estimate-chat__done-bar">
@@ -740,7 +682,7 @@ export default function EstimateChat({
           <button type="button" className="ndx-estimate-chat__private-link" onClick={() => openBookCall()}>
             Book a private call
           </button>{' '}
-          — estimates here are public and not under NDA.
+          before sharing confidential details. Online estimates aren’t covered by an NDA.
         </p>
       </div>
 

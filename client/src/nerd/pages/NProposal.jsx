@@ -1,3 +1,4 @@
+import LeadAttachments, { readLeadFiles, filePayload } from '../components/LeadAttachments';
 import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -39,6 +40,7 @@ export default function NProposal() {
         body: JSON.stringify({
           form_type: 'proposal',
           name: fd.get('name'),
+          attachments: filePayload(await readLeadFiles(fd.getAll('attachments'))),
           email: fd.get('email'),
           phone: fd.get('phone'),
           company: fd.get('company'),
@@ -54,8 +56,8 @@ export default function NProposal() {
       }
       setSent(true);
       track('generate_lead', 'proposal');
-    } catch {
-      setErr('Network error — try again or email team@balochdev.com');
+    } catch (error) {
+      setErr(error instanceof TypeError ? 'Network error — try again or email team@balochdev.com' : error.message);
     } finally {
       setBusy(false);
     }
@@ -100,6 +102,7 @@ export default function NProposal() {
               placeholder="Problem statement, users, must-haves, links to references or docs…"
               style={{ ...inputStyle, resize: 'vertical', minHeight: '180px' }}
             />
+            <LeadAttachments />
             <button disabled={busy} type="submit" className="ndx-btn ndx-btn-primary">
               Submit proposal
             </button>

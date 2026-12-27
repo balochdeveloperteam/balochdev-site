@@ -163,6 +163,7 @@ function CommentForm({ slug, parentId = null, onSuccess, onCancel, compact = fal
         value={content}
         onChange={(e) => setContent(e.target.value)}
       />
+      <small>Your name and comment are public. Your email stays private and goes to our team with your comment by email and Telegram.</small>
       {error ? <p className="ndx-blog-form-error">{error}</p> : null}
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="submit" className="ndx-btn ndx-btn-primary" disabled={busy}>

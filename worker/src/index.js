@@ -1,3 +1,5 @@
+import { retryLeads } from './services/leads.js';
+import { bodyLimit } from 'hono/body-limit';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { logger } from 'hono/logger';
@@ -58,6 +60,10 @@ app.get('/api/health', (c) => {
   });
 });
 
+for (const path of ['/api/forms/*','/api/contact','/api/estimate','/api/estimate/*']) {
+  app.use(path,bodyLimit({maxSize:4300000,onError:c=>c.json({error:'Request too large. Attach up to 3 MB total.'},413)}));
+}
+
 // Public + admin routes
 app.route('/api/blog/admin', blogAdmin);
 app.route('/api/blog/admin', adminEngagement);
@@ -88,4 +94,4 @@ app.onError((err, c) => {
   return c.json({ error: isProd ? 'Server error' : err?.message || 'Server error' }, 500);
 });
 
-export default app;
+export default { fetch:app.fetch, scheduled:retryLeads };

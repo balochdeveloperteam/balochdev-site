@@ -1,3 +1,4 @@
+import { notifyLead } from '../services/leads.js';
 import { Hono } from 'hono';
 import { getAdmin } from '../db.js';
 import { requireBlogAdmin } from '../middleware/auth.js';
@@ -192,6 +193,10 @@ publicEngagement.post(
         .update({ comment_count: (post.comment_count || 0) + 1 })
         .eq('id', post.id);
 
+      await notifyLead(c, {
+        kind: parentId ? 'reply' : 'comment', name: inserted.author_name, email: author_email.trim(),
+        message: plain, article:'https://balochdev.com/blog/'+encodeURIComponent(c.req.param('slug'))+'/',
+      });
       return c.json({ comment: mapPublicComment(inserted) }, 201);
     } catch (err) {
       return safeError(c, 500, err.message);

@@ -40,3 +40,10 @@ CLOUDINARY_CLOUD_NAME = "durazkwc0"
 #   GOOGLE_SHEETS_SPREADSHEET_ID (optional)
 #   GOOGLE_SHEETS_TAB_NAME       (optional)
 #   GOOGLE_SERVICE_ACCOUNT_JSON  (optional — paste service account JSON contents)
+
+[[send_email]]
+name = "LEAD_EMAIL"
+destination_address = "balochdeveloperteam505@gmail.com"
+
+[triggers]
+crons = ["*/10 * * * *"]

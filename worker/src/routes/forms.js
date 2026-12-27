@@ -1,13 +1,13 @@
+import { notifyLead } from '../services/leads.js';
+import { readFiles } from '../services/leadMessage.js';
 import { Hono } from 'hono';
 import { getAdmin } from '../db.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import {
-  sendTelegramHtml,
   appendGoogleSheetRow,
-  formatTelegramMessage,
   sheetRowFromPayload,
 } from '../services/notify.js';
-import { clientIp, safeError } from '../utils.js';
+import { clientIp, safeError, isValidEmail } from '../utils.js';
 
 async function handleFormPayload(c, form_type, body) {
   const admin = getAdmin(c);
@@ -19,7 +19,7 @@ async function handleFormPayload(c, form_type, body) {
     message,
     budget,
     timeline,
-    details,
+    details, attachments, projectType,
     form_type: _formTypeIgnored,
     website, // honeypot
     ...rest
@@ -28,11 +28,17 @@ async function handleFormPayload(c, form_type, body) {
   // Silent reject for bots
   if (website) return c.json({ ok: true });
 
-  if (!name || !email || !message) {
+  if (typeof name !== 'string' || !name.trim() || !isValidEmail(email) || typeof message !== 'string' || !message.trim() || message.length > 15000) {
     return c.json({ error: 'name, email, and message are required' }, 400);
   }
 
+  if (!admin) return c.json({error:'Could not save submission'},503);
+  let files;
+  try { files = readFiles(attachments); }
+  catch (error) { return c.json({error:error.message},400); }
   const meta = { ...rest };
+  if (projectType) meta.projectType = String(projectType).slice(0,300);
+  if (files.length) meta.files = files.map(({name,type,size})=>({name,type,size}));
   if (budget) meta.budget = budget;
   if (timeline) meta.timeline = timeline;
   if (details) meta.details = details;
@@ -48,17 +54,19 @@ async function handleFormPayload(c, form_type, body) {
     client_ip: clientIp(c),
   };
 
-  if (admin) {
-    const { error } = await admin.from('form_submissions').insert(payload);
-    if (error) return safeError(c, 500, error.message, 'Could not save submission');
-  }
-
-  const tg = await sendTelegramHtml(c.env, formatTelegramMessage(payload));
+  const { error } = await admin.from('form_submissions').insert(payload);
+  if (error) return safeError(c, 500, error.message, 'Could not save submission');
+  const queued = await notifyLead(c,{
+    kind:form_type, name:payload.name, email:email.trim(), phone:payload.phone, company:payload.company,
+    message:payload.message, projectType:meta.projectType || meta.project_type || meta.shape,
+    budget, timeline, details:typeof details === 'object' && details ? Object.entries(details).map(([k,v])=>k+' · '+String(v)).join('\n') : details, files,
+  });
+  if (!queued && files.length) return c.json({error:'Message saved. Please email the files to hello@balochdev.com.'},503);
   const sheet = await appendGoogleSheetRow(c.env, sheetRowFromPayload(payload));
 
   return c.json({
     ok: true,
-    telegram: tg.skipped ? 'disabled' : tg.ok ? 'sent' : 'failed',
+    notifications: queued ? 'accepted' : 'failed',
     sheets: sheet.skipped ? 'disabled' : sheet.ok ? 'appended' : 'failed',
   });
 }

@@ -1,39 +1,10 @@
 /**
- * Telegram + Google Sheets notifications. Both are optional — they no-op
- * when their respective env vars are not configured.
+ * Optional spreadsheet integration.
  *
  * Google Sheets uses a service account; provide GOOGLE_SERVICE_ACCOUNT_JSON
  * (the contents of the service-account JSON, not a file path), since Workers
  * has no filesystem.
  */
-
-export async function sendTelegramHtml(env, html) {
-  const token = env.TELEGRAM_BOT_TOKEN;
-  const chatId = env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return { ok: false, skipped: true };
-
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: html,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.ok === false) {
-      console.error('Telegram send failed', data);
-      return { ok: false, error: data.description || res.statusText };
-    }
-    return { ok: true };
-  } catch (e) {
-    console.error('Telegram error', e);
-    return { ok: false, error: e.message };
-  }
-}
 
 function base64UrlEncode(input) {
   let bin;
@@ -118,7 +89,7 @@ export async function appendGoogleSheetRow(env, row) {
     const accessToken = await getGoogleAccessToken(serviceAccount);
     const tab = env.GOOGLE_SHEETS_TAB_NAME || 'Sheet1';
     const range = encodeURIComponent(`${tab}!A:Z`);
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
 
     const res = await fetch(url, {
       method: 'POST',
@@ -138,31 +109,6 @@ export async function appendGoogleSheetRow(env, row) {
     console.error('Google Sheets error', e.message || e);
     return { ok: false, error: e.message };
   }
-}
-
-function escapeHtml(s) {
-  if (!s) return '';
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-export function formatTelegramMessage(payload) {
-  const lines = [
-    `<b>New ${escapeHtml(payload.form_type)}</b>`,
-    `<b>Name:</b> ${escapeHtml(payload.name)}`,
-    `<b>Email:</b> ${escapeHtml(payload.email)}`,
-  ];
-  if (payload.phone) lines.push(`<b>Phone:</b> ${escapeHtml(payload.phone)}`);
-  if (payload.company) lines.push(`<b>Company:</b> ${escapeHtml(payload.company)}`);
-  if (payload.message) lines.push(`<b>Message:</b>\n${escapeHtml(payload.message)}`);
-  if (payload.meta && Object.keys(payload.meta).length) {
-    lines.push(`<b>Meta:</b>\n<code>${escapeHtml(JSON.stringify(payload.meta))}</code>`);
-  }
-  lines.push(`<i>${new Date().toISOString()}</i>`);
-  return lines.join('\n');
 }
 
 export function sheetRowFromPayload(payload) {

@@ -23,7 +23,7 @@ export default function NPrivacy() {
         <div className="ndx-card" style={{ marginBottom: '1rem' }}>
           <h3>What we collect</h3>
           <p style={{ marginTop: '0.5rem', color: 'var(--ndx-muted)' }}>
-            Contact forms may collect name, email, phone, organisation, and message content. Analytics may log page paths and
+            We collect contact details, project briefs and submitted files. Our team receives form submissions, blog comments (including private email addresses), AI questions, replies and estimates via email and private Telegram. Files are held in private storage during delivery. Our AI provider receives submitted questions, project details and text excerpts for estimates. Please omit sensitive data. Analytics may log page paths and
             coarse technical data. Auth users (admins) have account metadata managed by Supabase Auth.
           </p>
         </div>
@@ -49,9 +49,9 @@ export default function NPrivacy() {
         <div className="ndx-card" style={{ marginBottom: '2rem' }}>
           <h3>Retention & security</h3>
           <p style={{ marginTop: '0.5rem', color: 'var(--ndx-muted)' }}>
-            Data is stored in Supabase (database &amp; files) and may be copied to operational tools (e.g. Telegram, Google
-            Workspace) your team configures. We apply standard modern controls; detailed subprocessors are listed in the full
-            policy pack.
+            We store enquiries, estimates and comments in Supabase. We remove temporary delivery copies after successful
+            delivery. If delivery fails repeatedly, we keep the copy for manual follow-up. Messages and files remain in
+            our team inbox and private Telegram chat. You can contact us to request deletion.
           </p>
         </div>
         <p style={{ fontSize: '0.875rem', color: 'var(--ndx-dim)' }}>
