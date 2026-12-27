@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { fetchPublishedPosts } from '../../lib/blogData';
-import { BLOG_CATEGORIES, blogCategoryUrl } from '../lib/blogCategories';
+import { TbSearch, TbChevronDown } from 'react-icons/tb';
+import { SITE_URL, ORGANIZATION_GRAPH_ID } from '../seo/siteSeo';
+import { BLOG_CATEGORIES } from '../lib/blogCategories';
 import { useBlogAds } from '../lib/useBlogAds';
 import Seo from '../seo/Seo';
 import BlogAdSlot from './blog/BlogAdSlot';
@@ -45,8 +47,9 @@ export default function NBlog() {
   const [loading, setLoading] = useState(posts.length === 0);
   const [unavailable, setUnavailable] = useState(false);
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState('newest');
-  const [tag, setTag] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const sort = SORT_OPTIONS.find(option => option.value === searchParams.get('sort'))?.value || 'newest';
+  const tag = searchParams.get('tag') || '';
 
   const category = searchParams.get('category') || '';
   const hasFilters = Boolean(category || tag || search.trim());
@@ -75,125 +78,95 @@ export default function NBlog() {
       if (category && p.category !== category) return false;
       if (tag && !(p.tags || []).includes(tag)) return false;
       if (!q) return true;
-      const hay = `${p.title} ${p.excerpt_plain || p.excerpt || ''}`.toLowerCase();
+      const hay = [p.title, p.excerpt_plain || p.excerpt, p.author_name, p.category, ...(p.tags || [])].join(' ').toLowerCase();
       return hay.includes(q);
     });
     return sortPosts(matched, sort);
   }, [posts, search, category, tag, sort]);
 
-  const setCategoryFilter = (cat) => {
+  function update(filters) {
     const next = new URLSearchParams(searchParams);
-    if (cat) next.set('category', cat);
-    else next.delete('category');
-    setSearchParams(next, { replace: true });
-    setTag('');
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setSearchParams(next, {replace:true});
+  }
+  function reset(){
+    setSearch('');
+    update({category:'', tag:'', sort:''});
+  }
+  const categories = [...new Set([...BLOG_CATEGORIES, ...posts.map(p => p.category)])]
+    .filter(c => c && posts.some(p=>p.category===c));
+  const lead = !hasFilters && sort==='newest' ? filtered[0] : null;
+  const results = lead ? filtered.slice(1) : filtered;
+  const title = 'BalochDev Blog | Software, design and Balochi technology';
+  const description = 'Read practical guides and project stories from BalochDev on building websites, mobile apps, business software and AI tools for Balochi speakers.';
+  const schema = {
+    '@context':'https://schema.org', '@type':'Blog', name:'BalochDev Blog',
+    url:SITE_URL+'/blog/', description, publisher:{'@id':ORGANIZATION_GRAPH_ID,'@type':'Organization',name:'BalochDev'},
+    blogPost:filtered.map(p=>({'@type':'BlogPosting',headline:p.title,url:SITE_URL+'/blog/'+p.slug+'/',
+      datePublished:p.published_at || undefined, dateModified:p.updated_at || undefined,
+      image:p.cover_image_url || undefined, articleSection:p.category || undefined})),
   };
-
-  const visibleCategories = useMemo(() => {
-    const fromPosts = new Set(posts.map((p) => p.category).filter(Boolean));
-    return BLOG_CATEGORIES.filter((c) => fromPosts.has(c) || category === c);
-  }, [posts, category]);
-
-  return (
-    <section className="ndx-section ndx-blog-feed">
-      <Seo
-        title={category ? `${category} — Blog — BalochDev` : 'Blog — BalochDev'}
-        description="Read BalochDev’s articles on software development, AI integration, mobile apps, and Balochi language technology."
-        canonicalPath="/blog/"
-        noindex={hasFilters}
-        type="website"
-      />
-      <div className="ndx-container">
-        <header className="ndx-blog-feed__header">
-          <h1 className="ndx-h1">BalochDev blog</h1>
-          <p className="ndx-lead">
-            Practical notes on building software, using AI, and making technology work in more languages.
-          </p>
-        </header>
-
-        <div className="ndx-blog-feed__main">
-          {ads?.blog_hero?.image_url ? (
-            <BlogAdSlot ad={ads.blog_hero} variant="hero" />
-          ) : (
-            <Link className="ndx-blog-house" to="/portfolio/">Explore BalochDev projects</Link>
-          )}
-
-          <div className="ndx-blog-feed__toolbar">
-            <input
-              type="search"
-              className="ndx-blog-feed__search"
-              placeholder="Search titles and excerpts…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search blog posts"
-            />
-            <select
-              className="ndx-blog-feed__sort"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="Sort posts"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="ndx-blog-feed__filters">
-            <button
-              type="button"
-              className={`ndx-blog-feed__chip${!category && !tag ? ' is-active' : ''}`}
-              aria-pressed={!category && !tag}
-              onClick={() => { setCategoryFilter(''); setTag(''); }}
-            >
-              All
-            </button>
-            {visibleCategories.map((c) => (
-              <Link
-                key={c}
-                to={blogCategoryUrl(c)}
-                className={`ndx-blog-feed__chip${category === c ? ' is-active' : ''}`}
-                aria-current={category === c ? 'true' : undefined}
-                onClick={() => setTag('')}
-              >
-                {c}
-              </Link>
-            ))}
-            {tags.slice(0, 8).map((t) => (
-              <button
-                key={t}
-                type="button"
-                className={`ndx-blog-feed__chip${tag === t ? ' is-active' : ''}`}
-                aria-pressed={tag === t}
-                onClick={() => { setTag(t); setCategoryFilter(''); }}
-              >
-                #{t}
-              </button>
-            ))}
-          </div>
-
-          {category ? (
-            <p className="ndx-blog-feed__active-filter">
-              Showing posts in <strong>{category}</strong>
-              {' · '}
-              <Link to="/blog/">Clear filter</Link>
-            </p>
-          ) : null}
-
-          {loading ? (
-            <p className="ndx-lead">Loading posts…</p>
-          ) : !filtered.length ? (
-            <p className="ndx-blog-empty">{unavailable ? 'Articles are temporarily unavailable. Please try again.' : 'No posts match your filters.'}</p>
-          ) : (
-            <div className="ndx-blog-grid">
-              {filtered.map((post, index) => <BlogCard key={post.slug} priority={index === 0} post={post} />)}
-            </div>
-          )}
-          <BlogAdSlot ad={ads?.post_sidebar_a} variant="sidebar" />
+  return <section className="ndx-blog-feed journal">
+    <Seo title={category ? category+' | BalochDev Blog' : title} description={description}
+      canonicalPath="/blog/" noindex={hasFilters||sort!=='newest'} jsonLd={schema}/>
+    <div className="v-paper">
+      <header className="v-wrap v15 journal-head">
+        <div>
+          <small>From the studio</small>
+          <h1>BalochDev <em>blog</em><span>.</span></h1>
+          <p>Practical guides and stories about software, design and Balochi language technology.</p>
+        </div>
+        <div className="journal-tools">
+          <div className="v-thread" aria-hidden="true"/>
+          <label className="journal-search"><TbSearch aria-hidden/>
+            <input type="search" value={search} onChange={e=>setSearch(e.target.value)}
+              placeholder="Search articles or authors" aria-label="Search blog posts"/>
+          </label>
+        </div>
+      </header>
+    </div>
+    <div className="v-wrap">
+      <button className="journal-toggle" type="button" onClick={()=>setFiltersOpen(value=>!value)}
+        aria-controls="journal-filters" aria-expanded={filtersOpen}>
+        Topics &amp; filters <TbChevronDown aria-hidden/>
+      </button>
+      <div id="journal-filters" className="journal-filters" data-open={filtersOpen}>
+        <nav aria-label="Filter by category">
+          {['',...categories].map(c=><button type="button" key={c}
+            aria-pressed={category===c && !tag}
+            onClick={()=>update({category:c,tag:''})}>{c||'All topics'}</button>)}
+        </nav>
+        <div className="journal-selects">
+          <label><select value={tag} onChange={e=>update({tag:e.target.value,category:''})} aria-label="Filter by tag">
+            <option value="">All tags</option>
+            {tags.map(t=><option key={t} value={t}>#{t}</option>)}
+          </select><TbChevronDown aria-hidden/></label>
+          <label><select value={sort} onChange={e=>update({sort:e.target.value==='newest'?'':e.target.value})} aria-label="Sort posts">
+            {SORT_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
+          </select><TbChevronDown aria-hidden/></label>
         </div>
       </div>
-    </section>
-  );
+      {(hasFilters||sort!=='newest')&&<div className="journal-count">
+        <span role="status">{filtered.length} {filtered.length===1?'article':'articles'}{tag?' tagged #'+tag:category?' in '+category:''}</span>
+        <button type="button" onClick={reset}>Clear filters ×</button>
+      </div>}
+      {loading?<p role="status" className="ndx-blog-empty">Loading articles…</p>:
+        !filtered.length?<p className="ndx-blog-empty">{unavailable?'Articles are temporarily unavailable. Please try again.':'No matches. Try another topic or a shorter search.'}</p>:
+        <>
+          {lead&&<BlogCard post={lead} featured priority/>}
+          <BlogAdSlot ad={ads?.blog_hero} variant="hero"/>
+          {lead&&results.length>0&&<h2 className="journal-more">More articles</h2>}
+          <div className="ndx-blog-grid">
+            {results.map((post,i)=><BlogCard key={post.slug} priority={!lead&&i===0} post={post}/>)}
+          </div>
+        </>}
+      <BlogAdSlot ad={ads?.post_sidebar_a} variant="sidebar"/>
+      <nav className="journal-end" aria-label="Explore the studio">
+        <Link to="/portfolio/">Explore our projects ↗</Link><Link to="/about/">Meet the team ↗</Link>
+      </nav>
+    </div>
+  </section>;
 }

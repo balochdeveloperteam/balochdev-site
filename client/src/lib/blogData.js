@@ -105,8 +105,10 @@ function mapFullPost(row, extras = {}) {
 
 async function fetchPublishedPostsFromApi() {
   const r = await fetch(apiUrl('/api/blog'));
-  const data = await r.json().catch(() => ({}));
-  return data.posts || [];
+  if (!r.ok) throw new Error('Article list unavailable');
+  const data = await r.json();
+  if (!Array.isArray(data?.posts)) throw new Error('Invalid article list');
+  return data.posts;
 }
 
 async function fetchPublishedPostBySlugFromApi(slug) {
