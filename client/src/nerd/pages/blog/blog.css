@@ -403,6 +403,7 @@ html[data-theme=light] .journal-filters select{color-scheme:light}
 
 /* Prose — mirrors admin editor output */
 .ndx-blog-prose {
+  overflow-wrap: anywhere;
   font-size: 1.0625rem;
   line-height: 1.75;
   color: var(--ndx-text);
