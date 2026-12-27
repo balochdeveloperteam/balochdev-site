@@ -58,7 +58,7 @@ async function handleFormPayload(c, form_type, body) {
   if (error) return safeError(c, 500, error.message, 'Could not save submission');
   const queued = await notifyLead(c,{
     kind:form_type, name:payload.name, email:email.trim(), phone:payload.phone, company:payload.company,
-    message:payload.message, projectType:meta.projectType || meta.project_type || meta.shape,
+    telegram:meta.telegram, message:payload.message, projectType:meta.projectType || meta.project_type || meta.shape,
     budget, timeline, details:typeof details === 'object' && details ? Object.entries(details).map(([k,v])=>k+' · '+String(v)).join('\n') : details, files,
   });
   if (!queued && files.length) return c.json({error:'Message saved. Please email the files to hello@balochdev.com.'},503);

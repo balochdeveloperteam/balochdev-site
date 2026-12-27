@@ -103,3 +103,15 @@ test('blog comment and reply notify privately without exposing the email in the 
   assert.match(messages[1],/tester@example.com/);
   assert.match(messages[1],/balochdev.com\/blog\/sample\//);
 });
+
+test('contact actions use supplied addresses and never infer usernames from phones',()=>{
+  const phone='+1 202 555 0146';
+  const alert=formatLead({...sample,phone,telegram:'@sample_user'});
+  assert.match(alert.telegram,/href="mailto:qa@example.com"/);
+  assert.match(alert.telegram,/href="https:\/\/t.me\/sample_user"/);
+  assert.ok(alert.text.includes(phone));
+  assert.ok(alert.telegram.includes(phone));
+  assert.ok(alert.text.includes('https://t.me/sample_user'));
+  assert.doesNotMatch(formatLead({...sample,phone}).telegram,/t\.me\//);
+  assert.doesNotMatch(formatLead({...sample,telegram:'bad" URL',email:'unsafe"@example.com'}).telegram,/href=/);
+});

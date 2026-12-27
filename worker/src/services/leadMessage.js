@@ -10,6 +10,10 @@ const line = v => clean(v).replace(/\s+/g, ' ');
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const currency = n => '$' + Number(n).toLocaleString('en-US');
 const range = (a,b) => [a,b].every(Number.isFinite) ? currency(a) + (a === b ? '' : ' – ' + currency(b)) : '';
+export const replyAddress = value => typeof value === 'string' && /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value.trim()) ? value.trim() : '';
+export const telegramHandle = value => typeof value === 'string'
+  ? value.trim().match(/^(?:@|https?:\/\/t\.me\/)?([a-z][a-z0-9_]{3,31})\/?$/i)?.[1] || ''
+  : '';
 
 export function readFiles(files = []) {
   if (!Array.isArray(files) || files.length > 3) throw Error('Attach up to 3 files.');
@@ -56,6 +60,8 @@ export function formatLead(job) {
   field('👤','Name',name);
   field('📧','Email',job.email);
   field('📞','Phone',job.phone);
+  const handle = telegramHandle(job.telegram);
+  if (handle) field('✈️','Telegram','https://t.me/'+handle);
   field('🏢','Company',job.company);
   field('🔗','Article',job.article);
   field('🛠','Project',job.projectType || report?.meta?.projectType);
@@ -96,7 +102,12 @@ export function formatLead(job) {
     const max = !compact ? Infinity : block ? 340 : 112;
     const short = value.length > max ? Array.from(value).slice(0,max/2).join('') + '…' : value;
     if (short !== value) clipped = true;
-    html.push((block ? '\n' : '')+icon+' <b>'+label+'</b>'+(block ? '\n<blockquote>'+escape(short)+'</blockquote>' : '  '+escape(short)));
+    let display = escape(short);
+    if (label === 'Email' && replyAddress(job.email)) {
+      display = '<a href="mailto:'+escape(job.email.trim())+'">'+escape(job.email.trim())+'</a>';
+    }
+    if (label === 'Telegram') display = '<a href="https://t.me/'+handle+'">@'+handle+'</a>';
+    html.push((block ? '\n' : '')+icon+' <b>'+label+'</b>'+(block ? '\n<blockquote>'+display+'</blockquote>' : '  '+display));
   }
   if (clipped && !report) docs.push(note(ref+'-full-message.txt',text));
   if (docs.length) html.push('\n📎 <b>'+docs.length+' document'+(docs.length===1?'':'s')+'</b> below'+(clipped?' · full text included':''));

@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { formatLead } from './leadMessage.js';
+import { formatLead, replyAddress } from './leadMessage.js';
 import { getAdmin } from '../db.js';
 
 const destination = 'balochdeveloperteam505@gmail.com';
@@ -32,7 +32,7 @@ export async function deliver(env, store, job) {
       await env.LEAD_EMAIL.send({
         from:{email:'hello@balochdev.com',name:'BalochDev Website'},
         to:destination, subject,text,
-        ...(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(job.email || '') ? {replyTo:job.email} : {}),
+        ...(replyAddress(job.email) ? {replyTo:replyAddress(job.email)} : {}),
         attachments:docs.map(f=>({filename:f.name,content:Buffer.from(f.base64,'base64'),type:f.type,disposition:'attachment'})),
       });
       job.emailSent = true;

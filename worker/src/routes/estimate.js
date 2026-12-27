@@ -1,5 +1,5 @@
 import { notifyLead } from '../services/leads.js';
-import { readFiles } from '../services/leadMessage.js';
+import { readFiles, telegramHandle } from '../services/leadMessage.js';
 import { Hono } from 'hono';
 import { getAdmin } from '../db.js';
 import { rateLimit } from '../middleware/rateLimit.js';
@@ -83,6 +83,9 @@ estimate.post(
     const share = async data => {
       if (body.shareWithTeam === true) await notifyLead(c,{
         kind:'chat', name: typeof body.name === 'string' ? body.name.slice(0,100) : '',
+        email:isValidEmail(body.email) ? body.email.trim() : '',
+        phone:typeof body.phone === 'string' ? body.phone.slice(0,40) : '',
+        telegram:telegramHandle(body.telegram),
         message:messages.at(-1).text, ...data,
       });
     };
@@ -205,7 +208,7 @@ estimate.post(
       const lead = {
         kind:'estimate', name:leadSnapshot.name, email:leadSnapshot.email, phone:phoneClean,
         company:leadSnapshot.company, budget:leadSnapshot.budget, timeline:leadSnapshot.timeline,
-        projectType:projectType || project_type, message:leadSnapshot.brief, files,
+        telegram:telegramHandle(body.telegram), projectType:projectType || project_type, message:leadSnapshot.brief, files,
       };
       let report;
       let model;
@@ -239,6 +242,7 @@ estimate.post(
       if (phoneClean && report?.meta) {
         report.meta.userPhone = phoneClean;
       }
+      if (lead.telegram && report?.meta) report.meta.telegram = lead.telegram;
 
       const { error: insertErr } = await admin.from('estimate_usage').insert({
         ...leadSnapshot,

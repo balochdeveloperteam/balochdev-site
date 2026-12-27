@@ -166,6 +166,7 @@ export default function NContact() {
           attachments: filePayload(await readLeadFiles(fd.getAll('attachments'))),
           email: fd.get('email'),
           phone: fd.get('phone'),
+          telegram: fd.get('telegram'),
           company: fd.get('company'),
           message: baseMessage, projectType: shape, budget, timeline,
         }),
@@ -289,7 +290,11 @@ export default function NContact() {
                   </label>
                   <label className="ndx-contact-field">
                     <span>Phone</span>
-                    <input name="phone" type="tel" autoComplete="tel" placeholder="Optional" />
+                    <input name="phone" type="tel" autoComplete="tel" placeholder="Include country code (optional)" />
+                  </label>
+                  <label className="ndx-contact-field">
+                    <span>Telegram (optional)</span>
+                    <input name="telegram" placeholder="@username" pattern="@?[a-zA-Z][a-zA-Z0-9_]{3,31}" title="Enter your Telegram username, e.g. @username" />
                   </label>
                 </div>
 

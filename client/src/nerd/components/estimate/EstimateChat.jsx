@@ -187,6 +187,9 @@ export default function EstimateChat({
   const [projects, setProjects] = useState(() => listEstimateProjects());
   const [attachments, setAttachments] = useState([]);
   const [chatName, setChatName] = useState('');
+  const [chatEmail, setChatEmail] = useState('');
+  const [chatPhone, setChatPhone] = useState('');
+  const [telegram, setTelegram] = useState('');
   const [attachBusy, setAttachBusy] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
@@ -337,6 +340,7 @@ export default function EstimateChat({
           name: finalAnswers.name,
           email: finalAnswers.email,
           phone: finalAnswers.phone || undefined,
+          telegram: telegram.trim(),
           budget: finalAnswers.budget || undefined,
           projectType: finalAnswers.projectType || undefined,
           brief: finalAnswers.brief,
@@ -414,6 +418,8 @@ export default function EstimateChat({
     const nextIndex = stepIndex + 1;
     if (nextIndex < STEPS.length) {
       setStepIndex(nextIndex);
+      if (STEPS[nextIndex].id === 'email') setDraft(chatEmail.trim());
+      if (STEPS[nextIndex].id === 'phone') setDraft(chatPhone.trim());
       append({ role: 'bot', text: resolveBotText(STEPS[nextIndex], nextAnswers) });
       if (STEPS[nextIndex].id === 'brief') {
         const briefFromChat = messages
@@ -443,6 +449,7 @@ export default function EstimateChat({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           shareWithTeam: true, name: chatName.trim(),
+          email: chatEmail.trim(), phone: chatPhone.trim(), telegram: telegram.trim(),
           messages: [...history, question].slice(-12).map(({ role, text }) => ({ role, text })),
         }),
       });
@@ -570,15 +577,28 @@ export default function EstimateChat({
 
         {!done ? (
           <form className="ndx-estimate-chat__composer" onSubmit={onFormSubmit}>
+            {(!creating || step?.id === 'brief') && (
+              <details className="ndx-estimate-chat__contact">
+                <summary>{creating ? 'Telegram username (optional)' : 'Add contact details for a reply (optional)'}</summary>
+                <div>
+                  {!creating && <>
+                    <input value={chatName} onChange={e=>setChatName(e.target.value)} maxLength={100}
+                      autoComplete="name" disabled={loading} placeholder="Your name" aria-label="Your name" />
+                    <input value={chatEmail} onChange={e=>setChatEmail(e.target.value)} maxLength={254}
+                      type="email" autoComplete="email" disabled={loading} placeholder="Email" aria-label="Email" />
+                    <input value={chatPhone} onChange={e=>setChatPhone(e.target.value)} maxLength={40}
+                      type="tel" autoComplete="tel" disabled={loading} placeholder="Phone with country code" aria-label="Phone" />
+                  </>}
+                  <input value={telegram} onChange={e=>setTelegram(e.target.value)} disabled={loading}
+                    placeholder="Telegram @username" aria-label="Telegram username" pattern="@?[a-zA-Z][a-zA-Z0-9_]{3,31}"
+                    title="Enter your Telegram username, e.g. @username" />
+                </div>
+              </details>
+            )}
             {!creating && (
-              <div className="ndx-estimate-chat__composer-row" style={{flexWrap:'wrap',alignItems:'center'}}>
-                <input value={chatName} onChange={e=>setChatName(e.target.value)} maxLength={100}
-                  autoComplete="name" disabled={loading} placeholder="Your name (optional)"
-                  aria-label="Your name (optional)" style={{minWidth:'10rem',minHeight:'2.5rem',padding:'0.6rem 0.8rem'}} />
                 <button type="button" className="ndx-btn ndx-estimate-chat__create" disabled={loading || quotaExhausted} onClick={startEstimate}>
                   Create estimate
                 </button>
-              </div>
             )}
             {canAttachFiles && attachments.length > 0 ? (
               <ul className="ndx-estimate-chat__files" aria-label="Attached files for this chat">

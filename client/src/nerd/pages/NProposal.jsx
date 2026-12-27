@@ -43,6 +43,7 @@ export default function NProposal() {
           attachments: filePayload(await readLeadFiles(fd.getAll('attachments'))),
           email: fd.get('email'),
           phone: fd.get('phone'),
+          telegram: fd.get('telegram'),
           company: fd.get('company'),
           message: fd.get('message'),
           budget: fd.get('budget'),
@@ -91,7 +92,8 @@ export default function NProposal() {
             ) : null}
             <input name="name" required placeholder="Your name" style={inputStyle} />
             <input name="email" type="email" required placeholder="Email" style={inputStyle} />
-            <input name="phone" placeholder="Phone / WhatsApp (optional)" style={inputStyle} />
+            <input name="phone" type="tel" autoComplete="tel" placeholder="Phone / WhatsApp with country code (optional)" style={inputStyle} />
+            <input name="telegram" placeholder="Telegram @username (optional)" pattern="@?[a-zA-Z][a-zA-Z0-9_]{3,31}" title="Enter your Telegram username, e.g. @username" style={inputStyle} />
             <input name="company" placeholder="Organisation (optional)" style={inputStyle} />
             <input name="budget" placeholder="Budget or funding stage (optional)" style={inputStyle} />
             <input name="timeline" placeholder="Ideal launch window (optional)" style={inputStyle} />
