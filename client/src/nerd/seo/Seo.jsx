@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { regionalSlug, localRoutes } from '../data/regionalServices.mjs';
 import { Helmet } from 'react-helmet-async';
 import { absoluteCanonicalUrl } from './canonicalUrl';
 import { DEFAULT_OG_IMAGE, SITE_URL } from './siteSeo';
@@ -8,6 +9,7 @@ import { DEFAULT_OG_IMAGE, SITE_URL } from './siteSeo';
 const initialSeoNodes = typeof document === 'undefined' ? [] : Array.from(document.head.querySelectorAll([
   'title',
   'link[rel="canonical"]',
+  'link[rel="alternate"][hreflang]',
   'meta[name="description"]',
   'meta[name="robots"]',
   'meta[name^="twitter:"]',
@@ -51,6 +53,8 @@ export default function Seo({
   jsonLd,
 }) {
   const canonical = absoluteCanonicalUrl(canonicalPath || '/');
+  const service = regionalSlug(canonicalPath || '/');
+  const translations=service?localRoutes(service):null;
   const imageAbsolute = resolveOgImage(ogImage);
   const ldPayload =
     jsonLd !== undefined && jsonLd !== null ? jsonLd : null;
@@ -63,6 +67,8 @@ export default function Seo({
   return (
     <Helmet>
       <title>{title}</title>
+      {translations && [...Object.entries(translations),['x-default',translations.en]].map(([lang,path])=>
+        <link key={lang} rel="alternate" hrefLang={lang} href={absoluteCanonicalUrl(path)}/>)}
       <meta name="description" content={description} />
       <link rel="canonical" href={canonical} />
 

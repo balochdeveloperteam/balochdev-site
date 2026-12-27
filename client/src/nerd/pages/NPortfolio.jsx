@@ -1,1 +1,1 @@
-export { default } from './Portfolio';
+export { Portfolio as default } from '../components/Stories';

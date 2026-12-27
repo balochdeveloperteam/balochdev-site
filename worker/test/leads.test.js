@@ -115,3 +115,35 @@ test('contact actions use supplied addresses and never infer usernames from phon
   assert.doesNotMatch(formatLead({...sample,phone}).telegram,/t\.me\//);
   assert.doesNotMatch(formatLead({...sample,telegram:'bad" URL',email:'unsafe"@example.com'}).telegram,/href=/);
 });
+
+test('a ticket is shared by the client, the saved record, private chat and email',async t=>{
+  const pending=[], saved=[], alerts=[], emails=[];
+  const env = {
+    SUPABASE_URL:'https://test.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'fake',
+    LEAD_EMAIL:{send:async m=>emails.push(m)},TELEGRAM_BOT_TOKEN:'test',TELEGRAM_CHAT_ID:'test',
+  };
+  t.mock.method(globalThis,'fetch',async(input,opts)=>{
+    const u=String(input.url||input);
+    if(u.includes('/rest/v1/form_submissions')) {
+      saved.push(JSON.parse(opts.body));return Response.json({});
+    }
+    if(u.includes('/storage/v1/'))return Response.json({});
+    if(u.includes('/sendMessage')){
+      alerts.push(opts.body.get('text'));return Response.json({ok:true,result:{message_id:4}});
+    }
+    throw Error('Unexpected request');
+  });
+  for (const form_type of ['proposal','contact']) {
+    const body={form_type,name:'Tester',email:'qa@example.com',phone:'+1 202 555 0146',message:'Test only',projectType:'Business app from $1,400',ticket:'override'};
+    const res=await app.fetch(new Request('https://example.com/api/forms/submit',{method:'POST',body:JSON.stringify(body)}),env,{waitUntil:p=>pending.push(p)});
+    await Promise.all(pending);
+    assert.equal(res.status,200);
+    const {ticket}=await res.json();
+    assert.match(ticket,/^BD-[A-F0-9]{12}$/);
+    assert.equal(ticket,saved.at(-1).meta.ticket);
+    assert.ok(emails.at(-1).subject.includes(ticket));
+    assert.ok(alerts.at(-1).includes(ticket));
+    assert.ok(alerts.at(-1).includes(body.projectType));
+  }
+  assert.notEqual(saved[0].meta.ticket,saved[1].meta.ticket);
+});

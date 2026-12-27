@@ -1,3 +1,4 @@
+import {studioIntro} from '../data/studioIntro.mjs';
 /** Canonical origin (no www): canonical link, og:url, and JSON-LD base URLs. */
 export const SITE_URL = 'https://balochdev.com';
 
@@ -61,8 +62,7 @@ export const DEFAULT_OG_IMAGE_PATH = '/og/balochdev_og.png';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og/balochdev_og.png`;
 
 /** Organization snippet for JSON-LD (distinct from social share raster). */
-const SITE_META_DESCRIPTION =
-  'BalochDev is a software studio based in Balochistan. We build custom websites, mobile apps, and multilingual AI products for clients worldwide.';
+const SITE_META_DESCRIPTION = studioIntro;
 
 /** Structured-data logo uses SVG (`client/public/brand/logo-orange.svg`); OG uses PNG above. */
 const LOGO_ABSOLUTE = `${SITE_URL}/brand/logo-orange.svg`;

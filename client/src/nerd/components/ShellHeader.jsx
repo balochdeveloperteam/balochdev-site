@@ -1,3 +1,4 @@
+import { Languages } from './Languages';
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { PRODUCTS } from '../data/studio';
@@ -12,7 +13,9 @@ const nav = [
     label: 'Services',
     children: [
       { to: '/services/web/', label: 'Websites & SaaS' },
-      { to: '/apps/', label: 'Mobile app development' },
+      { to: '/services/mobile-app-development/', label: 'Mobile app development' },
+      { to: '/services/desktop-development/', label: 'Desktop software' },
+      { to: '/services/#solutions', label: 'ERP, CRM & industry software' },
       { to: '/services/ai-development/', label: 'AI & automation' },
       { to: '/services/ecommerce/', label: 'E-commerce' },
       { to: '/services/ux-ui/', label: 'UX and UI design' },
@@ -45,6 +48,7 @@ const nav = [
     to: '/portfolio/',
     label: 'Projects',
     children: [
+      { to: '/portfolio/gbhsh/', label: 'Hoshab school', external: true },
       { to: '/projects/kebriya/', label: 'Kebriya' },
       { to: '/projects/doha-gardening/', label: 'Doha Gardening' },
       { to: '/projects/rimdan/', label: 'Rimdan DMS' },
@@ -66,6 +70,7 @@ const nav = [
       { to: '/contact/', label: 'Contact us' },
     ],
   },
+  { to: '/pricing/', label: 'Pricing' },
   { to: '/blog/', label: 'Blog' },
 ];
 
@@ -140,7 +145,7 @@ export default function ShellHeader() {
                       return (
                         <NavLink
                           key={`${child.to}-${child.label}`}
-                          to={child.to}
+                          to={child.to} reloadDocument={child.external}
                           aria-current={fragment ? (matchingSection ? 'location' : false) : 'page'}
                           onClick={() => setDesktopMenu(null)}
                           className={({ isActive }) => {
@@ -169,10 +174,11 @@ export default function ShellHeader() {
           </nav>
 
           <div className="ndx-header-right">
+            <Languages/>
             <div className="ndx-nav-cta">
               <BookCallButton className="ndx-btn">Book a call</BookCallButton>
               <NavLink to="/estimate/" className="ndx-btn ndx-btn-primary">
-                AI estimate
+                Estimate
               </NavLink>
               <button
                 ref={menuToggle}
@@ -227,7 +233,7 @@ export default function ShellHeader() {
                   {item.children.map((child) => (
                     <NavLink
                       key={`${child.to}-${child.label}`}
-                      to={child.to}
+                      to={child.to} reloadDocument={child.external}
                       onClick={() => setOpen(false)}
                       className={child.viewAll ? 'ndx-mobile-nav-group__all' : undefined}
                     >

@@ -33,8 +33,8 @@ export default function HomeProducts() {
       <div className="ndx-container ndx-front-wide">
         <header className="ndx-front-section__head">
           <div>
-            <h2 className="ndx-h2" id="our-products">Products we build for ourselves</h2>
-            <p>Multilingual AI, local services, and apps for everyday use.</p>
+            <h2 className="ndx-h2" id="our-products">Products you can use</h2>
+            <p>Try a web tool or install an app directly. No project request needed.</p>
           </div>
           <Link className="ndx-btn" to="/apps/#studio-apps">Explore all apps <TbArrowUpRight aria-hidden /></Link>
         </header>

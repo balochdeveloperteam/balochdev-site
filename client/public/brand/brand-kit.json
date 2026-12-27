@@ -1,16 +1,23 @@
 {
-  "brandKitVersion": "1.2",
-  "updated": "2026-12-03",
+  "brandKitVersion": "1.5",
+  "updated": "2026-12-27",
   "organization": {
     "tradeName": "BalochDev",
-    "alternateNames": ["Baloch Dev", "balochdev"],
+    "alternateNames": [
+      "Baloch Dev",
+      "balochdev"
+    ],
     "domain": "https://balochdev.com",
-    "tagline": "AI-first web & mobile, Supabase backends, Balochi language tech.",
+    "tagline": "Custom software for the way you work.",
     "emailTeam": "team@balochdev.com",
     "emailSupport": "support@balochdev.com",
     "canonicalHost": "https://balochdev.com",
-    "publicBrandPagePaths": ["https://balochdev.com/brand/", "https://balochdev.com/brand/brand-kit.json"],
-    "note": "Public brand assets live under balochdev.com/brand/"
+    "publicBrandPagePaths": [
+      "https://balochdev.com/brand/",
+      "https://balochdev.com/brand/brand-kit.json"
+    ],
+    "note": "Public brand assets live under balochdev.com/brand/",
+    "description": "BalochDev is a custom software studio in Balochistan. We build websites, mobile and desktop apps, SaaS platforms and business systems for clients worldwide."
   },
   "logos": {
     "hubAndSpokeMark": [
@@ -37,11 +44,29 @@
     "wordmark": {
       "description": "The site renders “Baloch” / “Dev.” as styled text next to the SVG mark using Neue Machina (same face as headings/body tokens; Syne/Chakra as fallbacks). Prefer the SVG mark + this wordmark from balochdev.com for partner materials.",
       "source": "/"
-    }
+    },
+    "version5": [
+      "https://balochdev.com/brand/v5/artboard-1.png",
+      "https://balochdev.com/brand/v5/balochdev-black.png",
+      "https://balochdev.com/brand/v5/balochdev-white.png",
+      "https://balochdev.com/brand/v5/balochdev.png",
+      "https://balochdev.com/brand/v5/orgenge-white.png",
+      "https://balochdev.com/brand/v5/orging-black1.png",
+      "https://balochdev.com/brand/v5/orginge.png",
+      "https://balochdev.com/brand/v5/small-png-1_.png",
+      "https://balochdev.com/brand/v5/small-png-2.png",
+      "https://balochdev.com/brand/v5/small-png-black.png",
+      "https://balochdev.com/brand/v5/small-png-black1.png",
+      "https://balochdev.com/brand/v5/small-png.png"
+    ]
   },
   "cssDesignTokensReference": {
     "file": "/src uses theme.css (build-time — see repository); production sites read tokens from deployed CSS variables.",
-    "themes": ["dark", "light", "dusk"],
+    "themes": [
+      "dark",
+      "light",
+      "dusk"
+    ],
     "tokens": {
       "light": {
         "background": "#e8ecff",
@@ -75,7 +100,10 @@
     "selfHostedBrandFont": "/fonts/Neue_Machina_Font_Family/neue-machina-regular-400.otf (@font-face format opentype; WOFF2 optional for smaller files)",
     "note": "Licensed .otf works in browsers via @font-face; convert matching weights to .woff2 for production if desired — see theme.css."
   },
-  "iconSets": ["Boxicons 2.x (CDN on site)", "react-icons where used in-app"],
+  "iconSets": [
+    "Boxicons 2.x (CDN on site)",
+    "react-icons where used in-app"
+  ],
   "usage": {
     "do": [
       "Use official SVGs from this folder or canonical URLs under https://balochdev.com/brand/",

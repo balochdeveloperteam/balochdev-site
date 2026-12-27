@@ -17,6 +17,9 @@ const TMP_BUNDLE = join(ROUTES_OUT_DIR, '__enumerate_bundle.tmp.mjs');
 const STATIC_PATHS = [
   '/',
   '/services',
+  '/pricing',
+  '/ar',
+  '/fa',
   '/brand',
   '/technologies',
   '/apps',
@@ -147,6 +150,10 @@ async function main() {
   /** @type {string[]} */
   const pathnameList = [...STATIC_PATHS];
 
+  const { solutions } = await import('../src/nerd/data/solutions.mjs');
+  const { regionalServices } = await import('../src/nerd/data/regionalServices.mjs');
+  for(const lang of ['fa','ar'])for(const slug of Object.keys(regionalServices))pathnameList.push('/'+lang+'/services/'+slug);
+  for(const item of solutions) pathnameList.push(item.path.slice(0,-1));
   for (const s of bundled.serviceDetailSlugs) pathnameList.push(`/services/${s}`);
   for (const id of bundled.practiceIds) pathnameList.push(`/services/practice/${id}`);
   for (const s of bundled.resourceSlugs) pathnameList.push(`/resources/${s}`);
@@ -167,7 +174,7 @@ async function main() {
 
   const counts = {
     static: STATIC_PATHS.length,
-    services: bundled.serviceDetailSlugs.length,
+    services: bundled.serviceDetailSlugs.length + solutions.length,
     practice: bundled.practiceIds.length,
     resources: bundled.resourceSlugs.length,
     tech: bundled.techPathnames.length,

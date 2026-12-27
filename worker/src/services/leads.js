@@ -81,7 +81,7 @@ export async function deliver(env, store, job) {
 }
 
 export async function notifyLead(c, data) {
-  const job = {...data,id:crypto.randomUUID(),created:new Date().toISOString(),attempts:0,sent:0};
+  const job = {...data,id:data.id || crypto.randomUUID(),created:new Date().toISOString(),attempts:0,sent:0};
   const store = getAdmin(c)?.storage.from(bucket);
   try {
     await save(store,job);

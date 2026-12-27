@@ -1,3 +1,4 @@
+import {studioIntro,servicesIntro} from '../data/studioIntro.mjs';
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import BookCallButton from "../components/bookCall/BookCallButton";
@@ -442,8 +443,7 @@ export default function AboutPage() {
                   <em>Client work across the US, UK, Canada &amp; EU.</em>
                 </h2>
                 <p className="ndx-about-presence__lead">
-                  BalochDev is a remote-first custom software studio based in Balochistan. We ship web, mobile,
-                  and AI products for international clients. We have offices in Quetta, Chabahar, Doha, and
+                  {studioIntro} {servicesIntro} We have offices in Quetta, Chabahar, Doha, and
                   Chelyabinsk, with remote delivery across time zones.
                 </p>
                 <p className="ndx-about-presence__hint">
@@ -591,7 +591,7 @@ export default function AboutPage() {
               Read these before you <em>book a call.</em>
             </h2>
             <p className="ndx-about-faq__sub">
-              Straight answers on location, team size, AI-first delivery, pricing, and ownership — then jump to
+              Straight answers on location, team size, software delivery, pricing, and ownership — then jump to
               the full FAQ if you need more.
             </p>
             <div className="ndx-about-faq__stack">

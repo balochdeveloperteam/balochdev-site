@@ -36,7 +36,9 @@ async function handleFormPayload(c, form_type, body) {
   let files;
   try { files = readFiles(attachments); }
   catch (error) { return c.json({error:error.message},400); }
-  const meta = { ...rest };
+  const id = crypto.randomUUID();
+  const ticket = 'BD-'+id.replaceAll('-','').slice(0,12).toUpperCase();
+  const meta = { ...rest, ticket };
   if (projectType) meta.projectType = String(projectType).slice(0,300);
   if (files.length) meta.files = files.map(({name,type,size})=>({name,type,size}));
   if (budget) meta.budget = budget;
@@ -57,7 +59,7 @@ async function handleFormPayload(c, form_type, body) {
   const { error } = await admin.from('form_submissions').insert(payload);
   if (error) return safeError(c, 500, error.message, 'Could not save submission');
   const queued = await notifyLead(c,{
-    kind:form_type, name:payload.name, email:email.trim(), phone:payload.phone, company:payload.company,
+    id, ticket, kind:form_type, name:payload.name, email:email.trim(), phone:payload.phone, company:payload.company,
     telegram:meta.telegram, message:payload.message, projectType:meta.projectType || meta.project_type || meta.shape,
     budget, timeline, details:typeof details === 'object' && details ? Object.entries(details).map(([k,v])=>k+' · '+String(v)).join('\n') : details, files,
   });
@@ -66,6 +68,7 @@ async function handleFormPayload(c, form_type, body) {
 
   return c.json({
     ok: true,
+    ticket,
     notifications: queued ? 'accepted' : 'failed',
     sheets: sheet.skipped ? 'disabled' : sheet.ok ? 'appended' : 'failed',
   });

@@ -1,3 +1,4 @@
+import {studioIntro} from '../data/studioIntro.mjs';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -89,9 +90,12 @@ export default function NBrand() {
         <h1 className="ndx-h1">BalochDev brand guidelines</h1>
 
         <p className="ndx-lead" style={{ marginBottom: '1.25rem' }}>
-          Download the official BalochDev logos and find the colours, typography, and usage rules for partner websites, press coverage, and event materials.
+          {studioIntro} Download the official BalochDev logos and find the colours, typography, and usage rules for partner websites, press coverage, and event materials.
         </p>
 
+        <h2 className="ndx-h2">Logo 5.0</h2>
+        <div className="v-logos">{["artboard-1.png","balochdev-black.png","balochdev-white.png","balochdev.png","orgenge-white.png","orging-black1.png","orginge.png","small-png-1_.png","small-png-2.png","small-png-black.png","small-png-black1.png","small-png.png"].map((asset,i)=><a key={asset} href={"/brand/v5/"+asset} download>
+          <img loading="lazy" src={"/brand/v5/"+asset} style={{background: /white/.test(asset)?"#0c1543":"#e8ecff"}} alt={"BalochDev official logo 5.0 variant "+(i+1)}/>Download PNG · {i+1} ↓</a>)}</div>
         <div className="ndx-hero-btns" style={{ marginBottom: '1.5rem' }}>
           <a href={relBrand('brand-kit.json')} download className="ndx-btn ndx-btn-primary">Download the brand kit JSON</a>
           <a href={relBrand('favicon.svg')} download className="ndx-btn">Download the favicon</a>
@@ -218,7 +222,7 @@ export default function NBrand() {
             <strong>JetBrains Mono</strong> for code. Respect your font licence whenever you reproduce or distribute files.
           </p>
           <div style={{ fontFamily: 'var(--ndx-font-brand)', fontSize: '1.5rem', marginTop: '0.65rem', lineHeight: 1.2 }}>
-            BalochDev · AI-first engineering
+            BalochDev · Custom software for the way you work.
           </div>
           <div style={{ fontFamily: 'var(--ndx-font-sans)', marginTop: '0.65rem', color: 'var(--ndx-muted)' }}>
             Body and UI typography sample (same stack).

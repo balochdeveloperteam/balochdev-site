@@ -2,6 +2,14 @@ import { PAYMENT_SUMMARY } from './payments';
 
 export const HOME_FAQS = [
   {
+    q: 'Do I need a custom project or an existing app?',
+    a: 'Choose a product to try an existing tool like Bezan AI or Darman. If your team needs its own website, app or business system, choose a starting plan and send us a brief. Requesting a quote is free.',
+  },
+  {
+    q: 'What changes the starting price?',
+    a: 'The website plan covers one landing page. More pages, additional workflows, data migration and links to other systems can change the price. We agree on the scope and quote in writing before work begins.',
+  },
+  {
     q: 'What documents will I receive?',
     a: 'You receive a contract, order confirmation, invoice, and functionality document. Together they record the terms, milestones, payments, and how the product should work.',
   },

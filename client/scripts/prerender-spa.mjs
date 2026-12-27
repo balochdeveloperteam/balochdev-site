@@ -483,7 +483,7 @@ async function prepareRouteSnapshot(page, base, pathname, absUrlForHelmet) {
     { timeout: 120_000 },
   );
 
-  await page.waitForFunction(() => !document.querySelector('.ndx-boot'), { timeout: 12_000 });
+  await page.waitForFunction(() => !document.querySelector('.ndx-boot, [data-route-loading]'), { timeout: 12_000 });
   await page.waitForTimeout(400);
   await stabilizeHeadTags(page, absUrlForHelmet);
 }
@@ -518,9 +518,9 @@ async function waitForPreviewReady(host, port, tries = 80) {
 }
 
 function startPreview(port) {
-  return spawn('npx', ['vite', 'preview', '--host', PREVIEW_HOST, '--port', String(port), '--strictPort'], {
+  return spawn(process.execPath, [path.join(CLIENT_ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', PREVIEW_HOST, '--port', String(port), '--strictPort'], {
     cwd: CLIENT_ROOT,
-    shell: true,
+    shell: false,
     stdio: 'inherit',
     env: { ...process.env },
   });
@@ -787,7 +787,7 @@ async function main() {
         { timeout: 120_000 },
       );
 
-      await page.waitForFunction(() => !document.querySelector('.ndx-boot'), { timeout: 12_000 });
+      await page.waitForFunction(() => !document.querySelector('.ndx-boot, [data-route-loading]'), { timeout: 12_000 });
 
       if (pathname === '/blog' && blogIndexPosts.length) {
         await page.waitForFunction(

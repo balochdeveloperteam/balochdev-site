@@ -1,3 +1,4 @@
+import Ticket from '../components/Ticket';
 import LeadAttachments, { readLeadFiles, filePayload } from '../components/LeadAttachments';
 import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
@@ -55,7 +56,7 @@ export default function NProposal() {
         setErr(data?.error || 'We could not confirm submission. Please try again.');
         return;
       }
-      setSent(true);
+      setSent(data.ticket || true);
       track('generate_lead', 'proposal');
     } catch (error) {
       setErr(error instanceof TypeError ? 'Network error — try again or email team@balochdev.com' : error.message);
@@ -109,11 +110,12 @@ export default function NProposal() {
               Submit proposal
             </button>
             <p style={{ fontSize: '0.8125rem', color: 'var(--ndx-dim)' }}>
-              We may route this to Telegram and your Google Sheet if configured server-side; primary store is Supabase.
+              No payment is taken. Save the ticket number after you submit.
             </p>
           </form>
         ) : (
           <>
+            <Ticket value={sent}/>
             <p className="ndx-lead" style={{ marginTop: '2rem' }}>
               Received. A project lead will reach out shortly. For urgent support:{' '}
               <a href="mailto:support@balochdev.com" style={{ color: 'var(--ndx-accent)' }}>

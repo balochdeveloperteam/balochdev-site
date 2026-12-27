@@ -1,3 +1,4 @@
+import {studioIntro,servicesIntro} from './studioIntro.mjs';
 /**
  * Dedicated /faq page — competitor-breadth Q&As adapted for BalochDev.
  * Shape matches FaqAccordion: { q, a }.
@@ -17,7 +18,7 @@ export const FAQ_CATEGORIES = [
     items: [
       {
         q: 'What is BalochDev?',
-        a: 'BalochDev is an AI-first custom software studio. We design and build web apps, mobile apps, and AI products for international clients — and we advance Balochi language technology with community partners. Claude Code, agents, and modern frameworks sit inside our toolchain so a focused senior team ships faster without skipping review.',
+        a: studioIntro+' '+servicesIntro+' We also work with community partners on Balochi language technology.',
       },
       {
         q: 'Where is BalochDev based?',
@@ -32,7 +33,7 @@ export const FAQ_CATEGORIES = [
         a: 'Our core team covers engineering, product design, and content, with additional specialists available depending on what your project needs.',
       },
       {
-        q: 'What does “AI-first” actually mean here?',
+        q: 'How do you use AI during development?',
         a: 'Claude Code, agents, and modern frameworks sit inside our toolchain on every project. They compress scoping, build, and review loops — they do not replace senior architecture, compliance judgment, or code ownership.',
       },
       {
@@ -98,7 +99,7 @@ export const FAQ_CATEGORIES = [
   },
   {
     id: 'ai-first',
-    title: 'AI-first development',
+    title: 'AI and automation',
     blurb: 'How AI actually shows up in the work — honestly.',
     items: [
       {

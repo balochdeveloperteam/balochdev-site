@@ -49,7 +49,7 @@ export function formatLead(job) {
   const {kind, id, created, report, files = []} = job;
   const title = titles[kind];
   const name = line(job.name) || 'Visitor (name not provided)';
-  const ref = 'BD-' + id.slice(0,8).toUpperCase();
+  const ref = job.ticket || 'BD-' + id.slice(0,8).toUpperCase();
   const stamp = created.slice(0,16).replace('T',' ') + ' UTC';
   const docs = [...files];
   const rows = [];

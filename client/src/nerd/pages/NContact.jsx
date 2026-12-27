@@ -1,3 +1,7 @@
+import { useSearchParams } from 'react-router-dom';
+import { plans, Channels } from '../components/Offer';
+import { solutionBySlug } from '../data/solutions.mjs';
+import Ticket from '../components/Ticket';
 import LeadAttachments, { readLeadFiles, filePayload } from '../components/LeadAttachments';
 import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
@@ -138,6 +142,10 @@ function ChipGroup({ label, options, value, onChange }) {
 }
 
 export default function NContact() {
+  const [params] = useSearchParams();
+  const plan = plans.find((_,i)=>String(i)===params.get('plan'));
+  const service = solutionBySlug[params.get('service')]?.title;
+  const selected = plan ? plan[0]+' from '+plan[1] : service;
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -168,7 +176,7 @@ export default function NContact() {
           phone: fd.get('phone'),
           telegram: fd.get('telegram'),
           company: fd.get('company'),
-          message: baseMessage, projectType: shape, budget, timeline,
+          message: baseMessage, projectType: [selected,shape].filter(Boolean).join(' · '), budget, timeline,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -176,7 +184,7 @@ export default function NContact() {
         setErr(data?.error || 'We could not confirm submission. Please try again.');
         return;
       }
-      setSent(true);
+      setSent(data.ticket || true);
       track('generate_lead', 'contact');
     } catch (error) {
       setErr(error instanceof TypeError ? `Network error — email ${CONTACT_EMAIL}` : error.message);
@@ -246,18 +254,19 @@ export default function NContact() {
           <div className="ndx-contact-form-intro">
             <p className="ndx-eyebrow">Start the conversation</p>
             <h2 className="ndx-h2">
-              Same form · <em>two paths.</em>
+              {selected || 'Tell us what you need.'}
             </h2>
             <p className="ndx-group-sub">
               ~90 seconds. Book a call, or send a note — we reply from{' '}
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
+            <Channels/>
           </div>
 
           <div className="ndx-contact-card ndx-card">
             {sent ? (
               <div className="ndx-contact-card__success">
-                <p className="ndx-eyebrow">Received</p>
+                <Ticket value={sent}/>
                 <h3 className="ndx-h2">Thanks — we got your note.</h3>
                 <p className="ndx-lead">We will follow up shortly from {CONTACT_EMAIL}.</p>
                 <div className="ndx-contact-card__actions">
@@ -269,6 +278,7 @@ export default function NContact() {
               </div>
             ) : (
               <form className="ndx-contact-card__form" onSubmit={onSubmit}>
+                {selected&&<p><strong>{selected}</strong> · Request only, no payment.</p>}
                 {err ? (
                   <p className="ndx-contact-card__error" role="alert">
                     {err}

@@ -11,7 +11,7 @@ const THEME_MARK = {
   dusk: logoOrange,
 };
 
-export default function BrandLogo({ variant = 'header' }) {
+export default function BrandLogo({ variant = 'header', home = '/' }) {
   const theme = useDataTheme();
   const isFooter = variant === 'footer';
   const isHero = variant === 'hero';
@@ -26,7 +26,7 @@ export default function BrandLogo({ variant = 'header' }) {
     .join(' ');
 
   return (
-    <NavLink to="/" className={className} aria-label="BalochDev home">
+    <NavLink to={home} className={className} aria-label="BalochDev home">
       <span className="ndx-brand-logo__mark-wrap" aria-hidden="true">
         <img
           src={src}

@@ -1,3 +1,5 @@
+import { regionalServices, localRoutes } from '../src/nerd/data/regionalServices.mjs';
+import {studioIntro,servicesIntro} from '../src/nerd/data/studioIntro.mjs';
 /**
  * Generate sitemap-routes.json, robots.txt, and llms.txt into dist/ after `vite build`.
  * Public sitemap.xml is served dynamically by functions/sitemap.xml.js (live blog URLs).
@@ -217,16 +219,25 @@ function buildLlmsTxt(blogPosts = []) {
     const url = absoluteCanonicalUrl(`/resources/${slug}`);
     return `- [${guide.title}](${url}) — ${guide.description}`;
   });
+  const translations = ['ar', 'fa'].map(lang =>
+    Object.entries(regionalServices).map(([slug, entry]) =>
+      '- ['+entry[lang][0]+']('+absoluteCanonicalUrl(localRoutes(slug)[lang])+')'
+    ).join('\n')
+  ).join('\n\n');
   const header = `# BalochDev
 
-BalochDev is an AI-first software studio. The team ships custom web apps, mobile apps, AI agents, RAG systems, LLM-powered chatbots, and related integrations for global clients (including the US, UK, and Canada).
+${studioIntro} ${servicesIntro}
 
 The studio also develops Balochi-language products, including Bezan AI for multilingual AI tools and Suroz AI for music creation.
 
 ## Key URLs
 
 - [Home](${SITE_URL}/) — Studio overview, services, and recent work.
-- [Services](${absoluteCanonicalUrl('/services')}) — Web, mobile, AI, automation, and integration services.
+- [Services](${absoluteCanonicalUrl('/services')}) — Websites, mobile and desktop apps, business systems, SaaS and automation.
+- [Pricing](${absoluteCanonicalUrl('/pricing')}) — Starting prices in USD and enquiry options.
+- [Result day in Hoshab](${absoluteCanonicalUrl('/portfolio/gbhsh')}) — School exam results case study.
+- [العربية](${absoluteCanonicalUrl('/ar')}) — الخدمات والأسعار وطلب عرض سعر.
+- [فارسی](${absoluteCanonicalUrl('/fa')}) — خدمات، قیمت و درخواست مشاوره.
 - [Technologies](${absoluteCanonicalUrl('/technologies')}) — Stack we work with (React, Next.js, Node, Supabase, AI tooling).
 - [Portfolio](${absoluteCanonicalUrl('/portfolio')}) — Selected client and partner projects.
 - [Apps](${absoluteCanonicalUrl('/apps')}) — BalochDev-built apps and tools.
@@ -237,6 +248,10 @@ The studio also develops Balochi-language products, including Bezan AI for multi
 - [Estimate](${absoluteCanonicalUrl('/estimate')}) — AI-assisted project estimate.
 - [Contact](${absoluteCanonicalUrl('/contact')}) — Get in touch.
 - [Brand guidelines](${absoluteCanonicalUrl('/brand')}) — Official logos, colours, typography, and attribution.
+
+## Arabic and Persian service pages
+
+${translations}
 
 ## Engineering guides
 
@@ -280,6 +295,7 @@ async function main() {
   /** @type {string[]} */
   const publicPaths = [];
 
+  manifestUrls.push(absoluteCanonicalUrl('/portfolio/gbhsh/'));
   for (const abs of manifestUrls) {
     const pathname = pathnameFromAbsoluteUrl(abs);
     const barePrivate = pathname.replace(/\/+$/, '') || '/';

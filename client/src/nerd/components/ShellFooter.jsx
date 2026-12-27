@@ -79,6 +79,7 @@ export default function ShellFooter() {
   return (
     <>
       {!isPrivateSitePath(pathname.toLowerCase()) && <CommunitySection />}
+      <div className="v-mist v-footer-mist" aria-hidden="true"/>
       <footer className="ndx-footer">
         <div className="ndx-footer-inner">
           <div>

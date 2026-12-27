@@ -17,6 +17,13 @@ export default function ScrollToTop() {
         const frame = requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
         return () => cancelAnimationFrame(frame);
       }
+      const observer = new MutationObserver(() => {
+        const node = document.getElementById(id);
+        if (node) { observer.disconnect(); node.scrollIntoView({block:"start"}); }
+      });
+      observer.observe(document.body,{childList:true,subtree:true});
+      const stop=window.setTimeout(()=>observer.disconnect(),6000);
+      return ()=>{observer.disconnect();window.clearTimeout(stop)};
     }
 
     const lenis = typeof window !== "undefined" ? window.ndxLenis : null;

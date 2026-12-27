@@ -1,5 +1,8 @@
+import { regionalSlug } from './nerd/data/regionalServices.mjs';
+import { Regional } from './nerd/components/Languages';
+import {Pricing} from './nerd/components/Offer';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useParams, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useParams, useLocation, Navigate } from 'react-router-dom';
 import ShellHeader from './nerd/components/ShellHeader';
 import ShellFooter from './nerd/components/ShellFooter';
 import { BookCallProvider } from './nerd/components/bookCall/BookCallContext';
@@ -15,37 +18,37 @@ import BootSplash from './nerd/components/BootSplash';
 import GlobalScrollReveal from './nerd/components/GlobalScrollReveal';
 import NHome from './nerd/pages/NHome';
 import NServices from './nerd/pages/NServices';
-import NTechnologies from './nerd/pages/NTechnologies';
-import TechnologyAiLanding from './nerd/pages/TechnologyAiLanding';
-import NApps from './nerd/pages/NApps';
+const NTechnologies = lazy(() => import('./nerd/pages/NTechnologies'));
+const TechnologyAiLanding = lazy(() => import('./nerd/pages/TechnologyAiLanding'));
+const NApps = lazy(() => import('./nerd/pages/NApps'));
 import NIndustries from './nerd/pages/NIndustries';
 import NPortfolio from './nerd/pages/NPortfolio';
 import NProjectPage from './nerd/pages/NProjectPage';
-import NAbout from './nerd/pages/NAbout';
-import NFaq from './nerd/pages/NFaq';
-import NBlog from './nerd/pages/NBlog';
-import NBlogPost from './nerd/pages/NBlogPost';
-import NAdvertise from './nerd/pages/NAdvertise';
-import NContact from './nerd/pages/NContact';
-import NEstimate from './nerd/pages/NEstimate';
-import NProposal from './nerd/pages/NProposal';
-import NServicePage from './nerd/pages/NServicePage';
-import ServicePracticeLanding from './nerd/pages/ServicePracticeLanding';
-import NResourcePage from './nerd/pages/NResourcePage';
-import NBrand from './nerd/pages/NBrand';
-import NPrivacy from './nerd/pages/legal/NPrivacy';
-import NTerms from './nerd/pages/legal/NTerms';
-import NRefund from './nerd/pages/legal/NRefund';
-import NFulfilment from './nerd/pages/legal/NFulfilment';
-import AdminLogin from './nerd/pages/admin/AdminLogin';
-import AdminGuard from './nerd/pages/admin/AdminGuard';
-import TeamGuard from './nerd/pages/team/TeamGuard';
-import TeamLayout from './nerd/pages/team/TeamLayout';
-import TeamDashboard from './nerd/pages/team/TeamDashboard';
-import TeamMembers from './nerd/pages/team/TeamMembers';
-import TeamMyRole from './nerd/pages/team/TeamMyRole';
-import TeamPolicies from './nerd/pages/team/TeamPolicies';
-import TeamWeeklyHours from './nerd/pages/team/TeamWeeklyHours';
+const NAbout = lazy(() => import('./nerd/pages/NAbout'));
+const NFaq = lazy(() => import('./nerd/pages/NFaq'));
+const NBlog = lazy(() => import('./nerd/pages/NBlog'));
+const NBlogPost = lazy(() => import('./nerd/pages/NBlogPost'));
+const NAdvertise = lazy(() => import('./nerd/pages/NAdvertise'));
+const NContact = lazy(() => import('./nerd/pages/NContact'));
+const NEstimate = lazy(() => import('./nerd/pages/NEstimate'));
+const NProposal = lazy(() => import('./nerd/pages/NProposal'));
+const NServicePage = lazy(() => import('./nerd/pages/NServicePage'));
+const ServicePracticeLanding = lazy(() => import('./nerd/pages/ServicePracticeLanding'));
+const NResourcePage = lazy(() => import('./nerd/pages/NResourcePage'));
+const NBrand = lazy(() => import('./nerd/pages/NBrand'));
+const NPrivacy = lazy(() => import('./nerd/pages/legal/NPrivacy'));
+const NTerms = lazy(() => import('./nerd/pages/legal/NTerms'));
+const NRefund = lazy(() => import('./nerd/pages/legal/NRefund'));
+const NFulfilment = lazy(() => import('./nerd/pages/legal/NFulfilment'));
+const AdminLogin = lazy(() => import('./nerd/pages/admin/AdminLogin'));
+const AdminGuard = lazy(() => import('./nerd/pages/admin/AdminGuard'));
+const TeamGuard = lazy(() => import('./nerd/pages/team/TeamGuard'));
+const TeamLayout = lazy(() => import('./nerd/pages/team/TeamLayout'));
+const TeamDashboard = lazy(() => import('./nerd/pages/team/TeamDashboard'));
+const TeamMembers = lazy(() => import('./nerd/pages/team/TeamMembers'));
+const TeamMyRole = lazy(() => import('./nerd/pages/team/TeamMyRole'));
+const TeamPolicies = lazy(() => import('./nerd/pages/team/TeamPolicies'));
+const TeamWeeklyHours = lazy(() => import('./nerd/pages/team/TeamWeeklyHours'));
 import NNotFound from './nerd/pages/NNotFound';
 
 const AdminOverview = lazy(() => import('./nerd/pages/admin/AdminOverview'));
@@ -67,7 +70,11 @@ function NBlogPostRoute() {
   return <NBlogPost key={slug ?? ''} />;
 }
 
+import './nerd/studio15.css';
 function AppRoutes() {
+  const {pathname}=useLocation();
+  const local=pathname.match(/^\/(ar|fa)(?:\/|$)/);
+  if(local&&(pathname.length<=4||regionalSlug(pathname)))return <><GoogleAnalytics/><Regional key={pathname} lang={local[1]}/></>;
   return (
     <>
       <PreferTrailingSlash />
@@ -77,7 +84,8 @@ function AppRoutes() {
       <div className="ndx-app-stack">
         <ShellHeader />
         <main className="ndx-main">
-          <Routes>
+          <Suspense fallback={<p data-route-loading role="status" className="ndx-container">Loading…</p>}><Routes>
+            <Route path="/pricing/" element={<Pricing page/>} />
             <Route path="/" element={<NHome />} />
             {/* Trailing-slash public routes (match Cloudflare Pages …/index.html URLs) */}
             <Route path="/services/" element={<NServices />} />
@@ -149,7 +157,7 @@ function AppRoutes() {
               </Route>
             </Route>
             <Route path="*" element={<NNotFound />} />
-          </Routes>
+          </Routes></Suspense>
           <GlobalScrollReveal />
         </main>
         <ShellFooter />
