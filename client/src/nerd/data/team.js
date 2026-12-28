@@ -1,13 +1,13 @@
 import imgAdeel from '../../assets/our team/portraits/adeel-azeem.webp';
 import imgShaban from '../../assets/our team/portraits/shaban-rashid.webp';
 import imgMeerDost from '../../assets/our team/portraits/meerdost-rahim.webp';
-import imgShamuddin from '../../assets/our team/portraits/shamuddin-baluch.webp';
-import imgNazanin from '../../assets/our team/portraits/nazanin-kamali.webp';
+import imgShams from '../../assets/our team/portraits/shams-ud-din.webp';
+import imgNazanin from '../../assets/our team/portraits/nazanin-kamalzehi.webp';
 import imgSadia from '../../assets/our team/portraits/sadia-baloch.webp';
 import imgHalima from '../../assets/our team/portraits/halima-baloch.webp';
 import imgTayaab from '../../assets/our team/portraits/tayaab-baloch.webp';
 import imgHamed from '../../assets/our team/portraits/hamed-raeisi.webp';
-import imgSardar from '../../assets/our team/portraits/sardar-askani.webp';
+import imgImran from '../../assets/our team/portraits/imran-askani.webp';
 
 /** @typedef {{ name: string, role: string, bio: string, image: string | null }} TeamMember */
 /** @type {TeamMember[]} */
@@ -31,13 +31,13 @@ export const TEAM_MEMBERS = [
     image: imgMeerDost,
   },
   {
-    name: 'Shamuddin Baluch',
+    name: 'Shams Ud Din',
     role: 'SEO & Content Specialist',
     bio: 'Writes blog posts, builds links to our work and manages LinkedIn. He also answers customer questions.',
-    image: imgShamuddin,
+    image: imgShams,
   },
   {
-    name: 'Nazanin Kamali',
+    name: 'Nazanin Kamalzehi',
     role: 'Lead Video Creator',
     bio: 'Leads video production and helps the team find new clients through its content.',
     image: imgNazanin,
@@ -67,10 +67,10 @@ export const TEAM_MEMBERS = [
     image: imgHamed,
   },
   {
-    name: 'Sardar Askani',
+    name: 'Imran Askani',
     role: 'Sales Representative',
     bio: 'Works with businesses in Iranshahr, from the first visit through project discussions and ongoing client support.',
-    image: imgSardar,
+    image: imgImran,
   },
 ];
 
