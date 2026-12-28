@@ -296,6 +296,7 @@ async function main() {
   const publicPaths = [];
 
   manifestUrls.push(absoluteCanonicalUrl('/portfolio/gbhsh/'));
+  manifestUrls.push(absoluteCanonicalUrl('/portfolio/gbhsh/checklist/'));
   for (const abs of manifestUrls) {
     const pathname = pathnameFromAbsoluteUrl(abs);
     const barePrivate = pathname.replace(/\/+$/, '') || '/';

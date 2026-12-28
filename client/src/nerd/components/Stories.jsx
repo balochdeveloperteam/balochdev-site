@@ -83,7 +83,7 @@ const motifs={
 };
 function Destinations({p}) {
   return <>
-    {p.liveUrl&&<a href={p.liveUrl} target="_blank" rel="noopener noreferrer">{p.underDevelopment?'Open preview':'Visit live site'} ↗</a>}
+    {p.liveUrl&&<a href={p.liveUrl} target="_blank" rel="noopener noreferrer">{p===school?'Visit GBHS Hoshab':p.underDevelopment?'Open preview':'Visit live site'} ↗</a>}
     {p.androidUrl&&<a href={p.androidUrl} target="_blank" rel="noopener noreferrer">Google Play ↗</a>}
     {p.previewRequiresAccess&&<Link to={'/contact/?project='+p.slug+'#contact-form'}>Request a demo ↗</Link>}
   </>;

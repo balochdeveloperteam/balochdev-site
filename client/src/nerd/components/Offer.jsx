@@ -128,6 +128,10 @@ export function Solution({item:s}){
       <div><p>{pilot}</p><ul>{s.modules.map(m=><li key={m}><TbCheck aria-hidden/>{m}</li>)}</ul></div>
     </section>
     {project && <div className="v-wrap service-proof"><WorkExample slug={s.slug}/></div>}
+    {s.slug==='school' && <nav className="v-wrap v-links" aria-label="School project resources">
+      <a href="https://www.gbhsh.edu.pk/" target="_blank" rel="noopener noreferrer">Visit GBHS Hoshab ↗</a>
+      <a href="/portfolio/gbhsh/checklist/">Printable result day checklist ↗</a>
+    </nav>}
     {erp ? <ErpExample/> : <section className="v-wrap service-day"><small>Example workflow</small><p>{s.flow}</p></section>}
     <section id="pricing" className="v-pricing"><div className="v-wrap v-chapter">
       <div><small>{plan} · Starting price in USD</small><h2>From {price}</h2></div>
